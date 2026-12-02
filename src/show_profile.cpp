@@ -84,3 +84,20 @@ Profile1 decodeProfile1(const uint8_t ch[PROFILE1_CHANNELS])
     p.crossfadeMs = x == 0 ? CROSSFADE_TIME : x == 1 ? 0 : (uint16_t)((uint32_t)(x - 1) * 10000 / 254);
     return p;
 }
+
+bool artnetMergeDmx(uint8_t dst[PROFILE1_CHANNELS], const uint8_t *data, uint16_t size, uint16_t startAddress)
+{
+    bool changed = false;
+    for (uint16_t i = 0; i < PROFILE1_CHANNELS; i++)
+    {
+        uint32_t at = (uint32_t)startAddress - 1 + i; // 0-based slot in the packet
+        if (startAddress == 0 || at >= size)
+            break; // desks may send short packets: the rest keep their value
+        if (dst[i] != data[at])
+        {
+            dst[i] = data[at];
+            changed = true;
+        }
+    }
+    return changed;
+}

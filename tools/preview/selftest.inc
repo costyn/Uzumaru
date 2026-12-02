@@ -138,6 +138,62 @@ static std::string selftest_listsResolve()
     return "";
 }
 
+static std::string selftest_shortPacket()
+{
+    uint8_t dst[PROFILE1_CHANNELS] = {0};
+    const uint8_t data[2] = {255, 7};
+    if (!artnetMergeDmx(dst, data, 2, 1)) return "should report a change";
+    if (dst[0] != 255 || dst[1] != 7) return "first two channels";
+    for (int i = 2; i < PROFILE1_CHANNELS; i++)
+        if (dst[i] != 0) return "channels past the packet changed";
+    return "";
+}
+
+static std::string selftest_startAddress()
+{
+    uint8_t dst[PROFILE1_CHANNELS] = {0};
+    uint8_t data[512] = {0};
+    for (int i = 0; i < 10; i++)
+        data[4 + i] = i + 1;
+    artnetMergeDmx(dst, data, 512, 5);
+    for (int i = 0; i < 10; i++)
+        if (dst[i] != i + 1) return "channel " + std::to_string(i + 1);
+    return "";
+}
+
+static std::string selftest_packetBeforeStart()
+{
+    uint8_t dst[PROFILE1_CHANNELS] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    uint8_t data[400] = {0};
+    if (artnetMergeDmx(dst, data, 400, 500)) return "reported a change";
+    for (int i = 0; i < 10; i++)
+        if (dst[i] != i + 1) return "changed";
+    return "";
+}
+
+static std::string selftest_lastChannelsOfUniverse()
+{
+    // start 507: channels 1-6 in the packet, 7-10 would be past 512
+    uint8_t dst[PROFILE1_CHANNELS] = {0};
+    uint8_t data[512];
+    memset(data, 9, sizeof data);
+    artnetMergeDmx(dst, data, 512, 507);
+    for (int i = 0; i < 6; i++)
+        if (dst[i] != 9) return "channel " + std::to_string(i + 1);
+    for (int i = 6; i < 10; i++)
+        if (dst[i] != 0) return "read past the packet";
+    return "";
+}
+
+static std::string selftest_idempotentApply()
+{
+    uint8_t dst[PROFILE1_CHANNELS] = {0};
+    const uint8_t data[10] = {200, 10, 0, 0, 1, 2, 3, 4, 5, 6};
+    if (!artnetMergeDmx(dst, data, 10, 1)) return "first packet";
+    if (artnetMergeDmx(dst, data, 10, 1)) return "same packet again reported a change";
+    return "";
+}
+
 #define SELFTEST(fn) {#fn, fn}
 static const struct
 {
@@ -156,6 +212,11 @@ static const struct
     SELFTEST(selftest_colourChannels),
     SELFTEST(selftest_crossfade),
     SELFTEST(selftest_listsResolve),
+    SELFTEST(selftest_shortPacket),
+    SELFTEST(selftest_startAddress),
+    SELFTEST(selftest_packetBeforeStart),
+    SELFTEST(selftest_lastChannelsOfUniverse),
+    SELFTEST(selftest_idempotentApply),
 };
 
 static int runSelftests()

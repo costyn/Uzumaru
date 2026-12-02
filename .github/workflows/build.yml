@@ -23,8 +23,10 @@ jobs:
       - run: pip install platformio
       - name: Update platform and libraries to the latest allowed versions
         run: pio pkg install && pio pkg update
-      - name: Build firmware (Atom S3 Lite and Atom Lite)
-        run: pio run -e m5stack_atomlite_s3 -e m5stack_atomlite
+      - name: Build firmware (Atom S3 Lite, Atom Lite and the Show edition)
+        run: pio run -e m5stack_atomlite_s3 -e m5stack_atomlite -e m5stack_atoms3_show
+      - name: DMX chart is up to date
+        run: tools/preview/build.sh && .pio/preview/preview --dmx-chart | diff -u docs/show/DMX_CHART.md -
       - name: Build with beatsense enabled
         run: PLATFORMIO_BUILD_FLAGS=-DUZUMARU_BEATSENSE pio run -e m5stack_atomlite_s3
       - name: No GPS location in committed photos
@@ -49,6 +51,7 @@ jobs:
       - name: Render every pattern on the desktop
         run: |
           tools/preview/build.sh
+          .pio/preview/preview --selftest
           for p in $(.pio/preview/preview --list | grep -v '#'); do
             .pio/preview/preview "$p" 2 7 12 10 > /dev/null
           done

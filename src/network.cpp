@@ -1,0 +1,64 @@
+#ifdef UZUMARU_ARTNET
+#include <ETH.h>
+#include <SPI.h>
+#include <WiFi.h>
+
+#include "network.h"
+#include "globals.h"
+
+static SPIClass s_ethSPI(HSPI); // a dedicated SPI bus for the W5500
+static bool s_connected = false;
+
+static void onNetworkEvent(arduino_event_id_t event, arduino_event_info_t)
+{
+    const char *SGN = "network";
+    switch (event)
+    {
+    case ARDUINO_EVENT_ETH_START:
+    {
+        // uzumaru-show-XXXX, from the last two MAC bytes, so two lamps differ
+        uint8_t mac[6];
+        ETH.macAddress(mac);
+        char hostname[24];
+        snprintf(hostname, sizeof hostname, "uzumaru-show-%02x%02x", mac[4], mac[5]);
+        ETH.setHostname(hostname);
+        Serial.printf("%s: %s: Ethernet started as %s\n", timeToString().c_str(), SGN, hostname);
+        break;
+    }
+    case ARDUINO_EVENT_ETH_CONNECTED:
+        Serial.printf("%s: %s: link up\n", timeToString().c_str(), SGN);
+        break;
+    case ARDUINO_EVENT_ETH_GOT_IP:
+        s_connected = true;
+        Serial.printf("%s: %s: got IP %s\n", timeToString().c_str(), SGN, ETH.localIP().toString().c_str());
+        break;
+    case ARDUINO_EVENT_ETH_DISCONNECTED:
+        s_connected = false;
+        Serial.printf("%s: %s: link down\n", timeToString().c_str(), SGN);
+        break;
+    case ARDUINO_EVENT_ETH_STOP:
+        s_connected = false;
+        Serial.printf("%s: %s: Ethernet stopped\n", timeToString().c_str(), SGN);
+        break;
+    default:
+        break;
+    }
+}
+
+void networkSetup()
+{
+    // Ethernet only: the radios stay off
+    WiFi.mode(WIFI_OFF);
+    btStop();
+    s_ethSPI.begin(W5500_SCK, W5500_MISO, W5500_MOSI, W5500_CS);
+    Network.onEvent(onNetworkEvent);
+    // The INT pin matters: without it the driver misses incoming packets (DHCP replies).
+    if (!ETH.begin(ETH_PHY_W5500, 0, W5500_CS, W5500_INT, W5500_RST, s_ethSPI))
+        Serial.printf("%s: network: W5500 not found (check the wiring)\n", timeToString().c_str());
+}
+
+bool networkConnected()
+{
+    return s_connected;
+}
+#endif

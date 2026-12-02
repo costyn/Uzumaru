@@ -4,6 +4,7 @@
 #define BOARD_ATOM_H
 
 #define BOARD_NAME "M5Stack Atom Lite"
+#define HAS_ENCODER 1
 #define DATA_PIN 22 // LED data out
 #define I2C_SDA_PIN 33
 #define I2C_SCL_PIN 23

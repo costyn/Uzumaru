@@ -6,7 +6,9 @@
 // The board is chosen by the PlatformIO environment (see platformio.ini). This
 // file is included after FastLED.h: FastLED uses DATA_PIN as a template
 // parameter name, so the macro must not exist before FastLED is included.
-#if defined(UZUMARU_BOARD_ATOM_S3)
+#if defined(UZUMARU_BOARD_ATOM_S3_SHOW)
+#include "boards/atom_s3_show.h"
+#elif defined(UZUMARU_BOARD_ATOM_S3)
 #include "boards/atom_s3.h"
 #elif defined(UZUMARU_BOARD_ATOM)
 #include "boards/atom.h"

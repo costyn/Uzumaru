@@ -24,7 +24,13 @@
 #include "palettes.h"
 #include "controls.h"
 #include "color_override.h"
+#if HAS_ENCODER
 #include "encoder.h"
+#endif
+#ifdef UZUMARU_ARTNET
+#include "network.h"
+#include "artnet.h"
+#endif
 #include "audio.h"
 
 void changeToBrightness();
@@ -73,10 +79,16 @@ Task _taskChangePalette(SECONDS_PER_PALETTE *TASK_SECOND, TASK_FOREVER, &changeP
 Task _taskBlendPalette(BLEND_INTERVAL_MS *TASK_MILLISECOND, TASK_FOREVER, &blendPalette);
 // Initiates patttern change every SECONDS_PER_PATTERN seconds
 Task _taskChangePattern(SECONDS_PER_PATTERN *TASK_SECOND, TASK_FOREVER, &autoNextPattern);
+#if HAS_ENCODER
 // Reads the rotary encoder
 Task _taskReadEncoder(10 * TASK_MILLISECOND, TASK_FOREVER, &readEncoder);
 // Animates the encoder LED, when the encoder is idle (not being turned)
 Task _taskEncoderAnimation(25 * TASK_MILLISECOND, TASK_FOREVER, &updateEncoderIdleAnimation);
+#endif
+#ifdef UZUMARU_ARTNET
+// Reads Art-Net packets (a desk sends ~44 per second)
+Task _taskArtnet(2 * TASK_MILLISECOND, TASK_FOREVER, &artnetPoll);
+#endif
 
 void setup()
 {
@@ -88,8 +100,14 @@ void setup()
   delay(500); // power-up delay; let the encoder start up and other stuff settle
   Serial.printf("%s: setup(): %s, LEDs on GPIO %d, reset reason: %s\n", timeToString().c_str(),
                 BOARD_NAME, DATA_PIN, resetReasonName());
+#if HAS_ENCODER
   encoderSetup();
   Serial.printf("%s: setup(): encoder ready\n", timeToString().c_str());
+#endif
+#ifdef UZUMARU_ARTNET
+  networkSetup(); // DHCP completes in the background; the lamp runs meanwhile
+  artnetSetup();
+#endif
 
   _runner.init();
   _runner.addTask(_taskChangeToBrightness);
@@ -97,8 +115,13 @@ void setup()
   _runner.addTask(_taskChangePalette);
   _runner.addTask(_taskChangePattern);
   _runner.addTask(_taskBlendPalette);
+#if HAS_ENCODER
   _runner.addTask(_taskReadEncoder);
   _runner.addTask(_taskEncoderAnimation);
+#endif
+#ifdef UZUMARU_ARTNET
+  _runner.addTask(_taskArtnet);
+#endif
 
   _runner.addTask(_taskBufferCrossfade);
   _taskBufferCrossfade.setOnDisable(&bufferBlendDone);
@@ -108,8 +131,13 @@ void setup()
   _taskChangePalette.enable();
   _taskChangePattern.enableDelayed(SECONDS_PER_PATTERN * TASK_SECOND); // Don't do this immediately
   _taskBlendPalette.enable();
+#if HAS_ENCODER
   _taskReadEncoder.enable();
   _taskEncoderAnimation.enable();
+#endif
+#ifdef UZUMARU_ARTNET
+  _taskArtnet.enable();
+#endif
 
   // Seed both random generators from the ESP32's hardware RNG
   // (analogRead(32) only worked on the classic ESP32; the S3 has no ADC on GPIO 32)
