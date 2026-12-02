@@ -4,6 +4,6 @@
 #define ARTNET_H
 
 void artnetSetup();
-void artnetPoll(); // task callback: reads waiting packets
+void artnetPoll(); // task callback: reads the waiting packets (up to 16)
 
 #endif

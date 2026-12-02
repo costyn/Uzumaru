@@ -33,6 +33,17 @@ struct Profile1
 
 Profile1 decodeProfile1(const uint8_t ch[PROFILE1_CHANNELS]);
 
+// Which parts of the decoded profile differ, so only those controls are touched
+// (re-setting an unchanged crossfade time would stall a running crossfade).
+#define PROFILE1_CHANGED_BRIGHTNESS 0x01
+#define PROFILE1_CHANGED_GOBO 0x02
+#define PROFILE1_CHANGED_SPEED 0x04
+#define PROFILE1_CHANGED_MACRO 0x08
+#define PROFILE1_CHANGED_COLOUR 0x10
+#define PROFILE1_CHANGED_CROSSFADE 0x20
+#define PROFILE1_CHANGED_ALL 0x3F
+uint8_t profile1Changes(const Profile1 &a, const Profile1 &b);
+
 // Copy the profile's channels present in an Art-Net packet (DMX data, `size`
 // bytes, our channels starting at 1-based `startAddress`) into dst; channels
 // the packet doesn't reach keep their value. True if anything changed.

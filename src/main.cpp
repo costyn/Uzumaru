@@ -279,12 +279,18 @@ void controlSelectPattern(uint8_t index)
   startTransitionTo(index);
 }
 
-void controlSetAutoplay(bool on)
+void controlSetAutoplay(bool on, bool nextNow)
 {
-  if (on)
-    _taskChangePattern.enableIfNot();
-  else
+  if (!on)
+  {
     _taskChangePattern.disable();
+    return;
+  }
+  s_pendingPattern = -1; // the playlist takes over from a gobo still waiting for its turn
+  if (nextNow)
+    _taskChangePattern.enableIfNot();
+  else if (!_taskChangePattern.isEnabled())
+    _taskChangePattern.enableDelayed(SECONDS_PER_PATTERN * TASK_SECOND);
 }
 
 bool controlAutoplay()
@@ -330,9 +336,12 @@ void controlSelectPalette(int16_t index)
 
 void controlSetCrossfadeMs(uint16_t ms)
 {
+  if (ms == s_crossfadeMs)
+    return;
   s_crossfadeMs = ms;
+  // Nodelay + KEEP: a running crossfade keeps its next step (setInterval() would postpone it)
   if (ms > 0)
-    _taskBufferCrossfade.setInterval(max(1, ms / CROSSFADE_STEPS) * TASK_MILLISECOND);
+    _taskBufferCrossfade.setIntervalNodelay(max(1, ms / CROSSFADE_STEPS) * TASK_MILLISECOND, TASK_INTERVAL_KEEP);
 }
 
 void controlSetColorOverride(const ColorOverride &o)

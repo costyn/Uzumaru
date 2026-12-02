@@ -194,6 +194,36 @@ static std::string selftest_idempotentApply()
     return "";
 }
 
+static std::string selftest_changesDimmerOnly()
+{
+    // A desk fading the dimmer must not touch the crossfade (it would stall a running fade)
+    uint8_t ch[PROFILE1_CHANNELS] = {10, 4, 0, 0, 0, 0, 0, 0, 0, 200};
+    Profile1 a = decodeProfile1(ch);
+    ch[0] = 11;
+    Profile1 b = decodeProfile1(ch);
+    uint8_t m = profile1Changes(a, b);
+    return m == PROFILE1_CHANGED_BRIGHTNESS ? "" : "mask " + std::to_string(m);
+}
+
+static std::string selftest_changesEachField()
+{
+    uint8_t base[PROFILE1_CHANNELS] = {0};
+    Profile1 a = decodeProfile1(base);
+    const uint8_t expect[PROFILE1_CHANNELS] = {
+        PROFILE1_CHANGED_BRIGHTNESS, PROFILE1_CHANGED_GOBO, PROFILE1_CHANGED_SPEED, PROFILE1_CHANGED_MACRO,
+        PROFILE1_CHANGED_COLOUR, PROFILE1_CHANGED_COLOUR, PROFILE1_CHANGED_COLOUR, PROFILE1_CHANGED_COLOUR,
+        PROFILE1_CHANGED_COLOUR, PROFILE1_CHANGED_CROSSFADE};
+    for (int i = 0; i < PROFILE1_CHANNELS; i++)
+    {
+        uint8_t ch[PROFILE1_CHANNELS] = {0};
+        ch[i] = 200;
+        uint8_t m = profile1Changes(a, decodeProfile1(ch));
+        if (m != expect[i]) return "channel " + std::to_string(i + 1) + " mask " + std::to_string(m);
+    }
+    if (profile1Changes(a, a) != 0) return "no change should give 0";
+    return "";
+}
+
 #define SELFTEST(fn) {#fn, fn}
 static const struct
 {
@@ -217,6 +247,8 @@ static const struct
     SELFTEST(selftest_packetBeforeStart),
     SELFTEST(selftest_lastChannelsOfUniverse),
     SELFTEST(selftest_idempotentApply),
+    SELFTEST(selftest_changesDimmerOnly),
+    SELFTEST(selftest_changesEachField),
 };
 
 static int runSelftests()

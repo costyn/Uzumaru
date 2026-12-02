@@ -56,4 +56,10 @@ pio device monitor
 4. Try a gobo and a colour: `python3 tools/artnet_send.py 192.168.x.y 255 1 0 0 255 0 0 255` (Uzumaki, red override).
 5. A lighting desk or Resolume should list the lamp as "Uzumaru Show" when it polls the network.
 
+6. While a crossfade runs, move the dimmer up and down (e.g. with `--repeat 44`): the fade should carry on at its
+   normal pace. Set gobo 5, then send gobo 0: the lamp should stay on gobo 5 and continue the playlist from there.
+
+Note: `artnet_send.py` sends every channel up to the last one you give, and pads to an even count, so a single
+value (`... 255`) also sets channel 2 to 0, i.e. back to autoplay.
+
 When Art-Net stops, the lamp keeps its last look; after a power cycle it runs its own playlist until Art-Net returns.

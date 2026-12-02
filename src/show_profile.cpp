@@ -101,3 +101,22 @@ bool artnetMergeDmx(uint8_t dst[PROFILE1_CHANNELS], const uint8_t *data, uint16_
     }
     return changed;
 }
+
+uint8_t profile1Changes(const Profile1 &a, const Profile1 &b)
+{
+    uint8_t m = 0;
+    if (a.brightness != b.brightness)
+        m |= PROFILE1_CHANGED_BRIGHTNESS;
+    if (a.gobo != b.gobo)
+        m |= PROFILE1_CHANGED_GOBO;
+    if (a.speed != b.speed)
+        m |= PROFILE1_CHANGED_SPEED;
+    if (a.macro != b.macro)
+        m |= PROFILE1_CHANGED_MACRO;
+    if (a.colour.colour != b.colour.colour || a.colour.amount != b.colour.amount ||
+        a.colour.desaturate != b.colour.desaturate)
+        m |= PROFILE1_CHANGED_COLOUR;
+    if (a.crossfadeMs != b.crossfadeMs)
+        m |= PROFILE1_CHANGED_CROSSFADE;
+    return m;
+}

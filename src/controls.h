@@ -23,7 +23,9 @@ void controlSetSpeed(float speed); // clamped to MIN/MAX_ANIMATION_SPEED
 void controlStepPattern(int8_t direction);
 // Crossfade to gPatterns[index]. Does nothing if it is already showing or fading in.
 void controlSelectPattern(uint8_t index);
-void controlSetAutoplay(bool on); // never restarts a running timer
+// Never restarts a running timer. on + nextNow: change pattern straight away
+// (the knob); otherwise the current pattern gets a full SECONDS_PER_PATTERN.
+void controlSetAutoplay(bool on, bool nextNow = true);
 bool controlAutoplay();
 // -1 = automatic palette cycling, else gGradientPalettes[index] (blended in).
 void controlSelectPalette(int16_t index);
