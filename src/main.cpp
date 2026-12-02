@@ -22,6 +22,7 @@
 
 #include "globals.h"
 #include "palettes.h"
+#include "controls.h"
 #include "encoder.h"
 #include "audio.h"
 
@@ -53,6 +54,10 @@ CRGBPalette16 gTargetPalette;
 RenderBuffer _renderBuffer = BUFFER1;
 
 uint8_t _bufferBlendAmount = 0; // blending between buffers
+ColorOverride g_colorOverride = {CRGB::Black, 0, 0};
+static uint16_t s_crossfadeMs = CROSSFADE_TIME;
+// A pattern selected while a crossfade runs; started when it ends (-1 = none)
+static int16_t s_pendingPattern = -1;
 
 Scheduler _runner;
 // This task smoothly changes the brightness to the target brightness
@@ -163,26 +168,22 @@ void runPattern()
 
 void autoNextPattern()
 {
-  changePattern(1);
+  controlStepPattern(1);
 }
 
-// Crossfade to the next (direction 1) or previous (direction -1) pattern.
-void changePattern(int8_t direction)
+static uint8_t activePatternNumber()
 {
-  constexpr const char *SGN = "changePattern()";
+  return _renderBuffer == BUFFER1 ? gBuffer1PatternNumber : gBuffer2PatternNumber;
+}
 
-  bool fading = _taskBufferCrossfade.isEnabled();
-  uint8_t activePattern = _renderBuffer == BUFFER1 ? gBuffer1PatternNumber : gBuffer2PatternNumber;
-  uint8_t incomingPattern = _renderBuffer == BUFFER1 ? gBuffer2PatternNumber : gBuffer1PatternNumber;
+static uint8_t incomingPatternNumber()
+{
+  return _renderBuffer == BUFFER1 ? gBuffer2PatternNumber : gBuffer1PatternNumber;
+}
 
-  // While a crossfade is running, step on from the pattern that is fading in,
-  // so quick knob turns walk through the playlist instead of repeating one step.
-  uint8_t next = fading ? incomingPattern : activePattern;
-  do
-  {
-    next = (next + gPatternCount + direction) % gPatternCount;
-  } while (next == activePattern); // never render one pattern into both buffers
-
+// Put `next` in the hidden buffer and crossfade to it, or cut when the crossfade time is 0.
+static void startTransitionTo(uint8_t next)
+{
   // The incoming buffer gets a new pattern, which may need to reset its state
   if (_renderBuffer == BUFFER1)
   {
@@ -194,10 +195,119 @@ void changePattern(int8_t direction)
     gBuffer1PatternNumber = next;
     g_buffer1InitNeeded = 1;
   }
+  if (s_crossfadeMs == 0)
+  {
+    // Jump to the end of the fade; bufferBlendDone() swaps the buffers.
+    _bufferBlendAmount = _renderBuffer == BUFFER1 ? CROSSFADE_STEPS : 0;
+    if (_taskBufferCrossfade.isEnabled())
+      _taskBufferCrossfade.disable(); // calls bufferBlendDone()
+    else
+      bufferBlendDone();
+    return;
+  }
+  _taskBufferCrossfade.enableIfNot();
+}
+
+// Crossfade to the next (direction 1) or previous (direction -1) pattern.
+void controlStepPattern(int8_t direction)
+{
+  constexpr const char *SGN = "controlStepPattern()";
+
+  bool fading = _taskBufferCrossfade.isEnabled();
+  uint8_t activePattern = activePatternNumber();
+  uint8_t incomingPattern = incomingPatternNumber();
+
+  // While a crossfade is running, step on from the pattern that is fading in,
+  // so quick knob turns walk through the playlist instead of repeating one step.
+  uint8_t next = fading ? incomingPattern : activePattern;
+  do
+  {
+    next = (next + gPatternCount + direction) % gPatternCount;
+  } while (next == activePattern); // never render one pattern into both buffers
+
   // say straight away where we're going, not only once the crossfade is done
   Serial.printf("%s: %s: %s -> %u/%u %s (crossfading)\n", timeToString().c_str(), SGN,
                 direction > 0 ? "next" : "previous", (unsigned)next + 1, (unsigned)gPatternCount, gPatterns[next].name);
-  _taskBufferCrossfade.enableIfNot();
+  s_pendingPattern = -1;
+  startTransitionTo(next);
+}
+
+void controlSelectPattern(uint8_t index)
+{
+  if (index >= gPatternCount)
+    return;
+  if (_taskBufferCrossfade.isEnabled())
+  {
+    // Swapping the incoming pattern mid-fade would jump: start it when this fade ends.
+    s_pendingPattern = index == incomingPatternNumber() ? -1 : index;
+    return;
+  }
+  if (index == activePatternNumber())
+    return;
+  Serial.printf("%s: controlSelectPattern(): -> %u/%u %s\n", timeToString().c_str(),
+                (unsigned)index + 1, (unsigned)gPatternCount, gPatterns[index].name);
+  startTransitionTo(index);
+}
+
+void controlSetAutoplay(bool on)
+{
+  if (on)
+    _taskChangePattern.enableIfNot();
+  else
+    _taskChangePattern.disable();
+}
+
+bool controlAutoplay()
+{
+  return _taskChangePattern.isEnabled();
+}
+
+void controlSetBrightness(uint8_t level, bool immediate)
+{
+  g_targetBrightness = level;
+  if (immediate)
+  {
+    g_currentBrightness = level;
+    FastLED.setBrightness(level);
+  }
+  else
+  {
+    _taskChangeToBrightness.enableIfNot();
+  }
+}
+
+void controlSetSpeed(float speed)
+{
+  g_animationSpeed = constrain(speed, MIN_ANIMATION_SPEED, MAX_ANIMATION_SPEED);
+}
+
+void controlSelectPalette(int16_t index)
+{
+  if (index < 0)
+  {
+    _taskChangePalette.enableIfNot();
+    return;
+  }
+  if (index >= gGradientPaletteCount)
+    return;
+  _taskChangePalette.disable();
+  if (gCurrentPaletteNumber == index)
+    return;
+  gCurrentPaletteNumber = index;
+  gTargetPalette = gGradientPalettes[index]; // _taskBlendPalette blends towards it
+  printPatternAndPalette();
+}
+
+void controlSetCrossfadeMs(uint16_t ms)
+{
+  s_crossfadeMs = ms;
+  if (ms > 0)
+    _taskBufferCrossfade.setInterval(max(1, ms / CROSSFADE_STEPS) * TASK_MILLISECOND);
+}
+
+void controlSetColorOverride(const ColorOverride &o)
+{
+  g_colorOverride = o;
 }
 
 void bufferCrossfade()
@@ -221,6 +331,12 @@ void bufferBlendDone()
 
   Serial.printf("%s: %s: crossfade done, rendering to buffer %s\n", timeToString().c_str(), SGN, _renderBuffer == BUFFER1 ? "1" : "2");
   printPatternAndPalette();
+  if (s_pendingPattern >= 0)
+  {
+    uint8_t pending = s_pendingPattern;
+    s_pendingPattern = -1;
+    controlSelectPattern(pending);
+  }
 }
 
 void printPatternAndPalette()

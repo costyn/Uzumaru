@@ -1,4 +1,5 @@
 #include "encoder.h"
+#include "controls.h"
 
 /*
     encoderSetup
@@ -92,27 +93,14 @@ static void encoder_onChange(i2cEncoderLibV2 *obj)
             step = 10; // Biggest steps at high brightness
         }
 
-        if (increasing)
-        {
-            g_targetBrightness = min(MAX_BRIGHTNESS, g_targetBrightness + step);
-        }
-        else
-        {
-            g_targetBrightness = max(MIN_BRIGHTNESS, g_targetBrightness - step);
-        }
-        _taskChangeToBrightness.enableIfNot();
+        controlSetBrightness(increasing ? min(MAX_BRIGHTNESS, g_targetBrightness + step)
+                                        : max(MIN_BRIGHTNESS, g_targetBrightness - step),
+                             false);
         break;
 
     case SPEED:
         setEncoderColor(obj, SPEED);
-        if (increasing)
-        {
-            g_animationSpeed = min(MAX_ANIMATION_SPEED, g_animationSpeed + ANIMATION_SPEED_STEP);
-        }
-        else
-        {
-            g_animationSpeed = max(MIN_ANIMATION_SPEED, g_animationSpeed - ANIMATION_SPEED_STEP);
-        }
+        controlSetSpeed(g_animationSpeed + (increasing ? ANIMATION_SPEED_STEP : -ANIMATION_SPEED_STEP));
         Serial.printf("%s: %s: Animation Speed: %.2f\n", timeToString().c_str(), SGN, g_animationSpeed);
         break;
 
@@ -121,7 +109,7 @@ static void encoder_onChange(i2cEncoderLibV2 *obj)
         setEncoderColor(obj, PLAYLIST);
         // A knob that wobbles at a detent can report next and previous in one
         // movement: ignore a step back the other way that follows too soon.
-        // (changePattern() prints the pattern it switches to.)
+        // (controlStepPattern() prints the pattern it switches to.)
         static uint32_t lastStepMs = 0;
         static int8_t lastDirection = 0;
         int8_t direction = increasing ? 1 : -1;
@@ -133,7 +121,7 @@ static void encoder_onChange(i2cEncoderLibV2 *obj)
         }
         lastStepMs = now;
         lastDirection = direction;
-        changePattern(direction);
+        controlStepPattern(direction);
         // Give the chosen pattern a full SECONDS_PER_PATTERN. delay() rather than
         // restartDelayed(), which would re-enable a paused auto-change.
         _taskChangePattern.delay();
@@ -169,16 +157,16 @@ static void encoder_doubleClick(i2cEncoderLibV2 *obj)
     constexpr const char *SGN = "encoder_doubleClick()";
     if (g_encoderState == PLAYLIST)
     {
-        if (_taskChangePattern.isEnabled())
+        if (controlAutoplay())
         {
             obj->writeRGBCode(0x0000FF); // Dark Blue
-            _taskChangePattern.disable();
+            controlSetAutoplay(false);
             Serial.printf("%s: %s: Disabling change pattern\n", timeToString().c_str(), SGN);
         }
         else
         {
             obj->writeRGBCode(0xFFFFFF); // White
-            _taskChangePattern.enableIfNot();
+            controlSetAutoplay(true);
             Serial.printf("%s: %s: Initiating change pattern\n", timeToString().c_str(), SGN);
         }
     }

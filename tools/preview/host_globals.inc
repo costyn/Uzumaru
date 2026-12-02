@@ -15,7 +15,6 @@ CRGBPalette16 gTargetPalette;
 RenderBuffer _renderBuffer = BUFFER1;
 uint8_t _bufferBlendAmount = 0;
 Task _taskChangeToBrightness, _taskChangePattern, _taskEncoderAnimation;
-void changePattern(int8_t) {}
 std::string timeToString() { return ""; }
 float fmap(float x, float a, float b, float c, float d) { return x / (b - a) * (d - c) + c; }
 

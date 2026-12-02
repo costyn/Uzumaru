@@ -56,7 +56,6 @@ extern Task _taskEncoderAnimation;
 // wrap-around is well defined (a direct float -> uint16_t cast is not).
 inline uint16_t animTime16(double k) { return (uint16_t)(int64_t)(g_timeAccumulator * k); }
 
-void changePattern(int8_t direction = 1);
 std::string timeToString();
 float fmap(float x, float a, float b, float c, float d);
 
