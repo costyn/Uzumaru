@@ -23,6 +23,7 @@
 #include "globals.h"
 #include "palettes.h"
 #include "controls.h"
+#include "color_override.h"
 #include "encoder.h"
 #include "audio.h"
 
@@ -162,6 +163,7 @@ void runPattern()
   gPatterns[gBuffer2PatternNumber].render(buffer2);
 
   blend(buffer1, buffer2, leds, NUM_LEDS, _bufferBlendAmount);
+  applyColorOverride(leds, NUM_LEDS, g_colorOverride);
 
   FastLED.show();
 }

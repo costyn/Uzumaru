@@ -38,6 +38,7 @@ uint32_t micros() { return s_nowMs * 1000; }
 } // namespace fl
 
 #include HOST_GLOBALS
+#include "selftest.inc"
 
 int main(int argc, char **argv)
 {
@@ -46,6 +47,8 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: %s --list | <pattern> [seconds] [palette] [frame-ms] [stride] [speed]\n", argv[0]);
         return 2;
     }
+    if (!strcmp(argv[1], "--selftest"))
+        return runSelftests();
     if (!strcmp(argv[1], "--list"))
     {
         for (int i = 0; i < hostPatternCount(); i++)
@@ -82,6 +85,14 @@ int main(int argc, char **argv)
     s_nowMs = 1000; // EVERY_N_MILLISECONDS timers start at 0
     hostResetPatternState();
 
+    // PREVIEW_OVERRIDE=r,g,b,amount,desaturate: show the Show edition's colour override
+    ColorOverride override = {CRGB::Black, 0, 0};
+    if (const char *ov = getenv("PREVIEW_OVERRIDE"))
+    {
+        unsigned r, g, b, amount, desat;
+        if (sscanf(ov, "%u,%u,%u,%u,%u", &r, &g, &b, &amount, &desat) == 5)
+            override = {CRGB(r, g, b), (uint8_t)amount, (uint8_t)desat};
+    }
     int frames = (int)(seconds * 1000 / frameMs);
     uint32_t lastUpdate = s_nowMs;
     for (int f = 0; f < frames; f++)
@@ -92,6 +103,7 @@ int main(int argc, char **argv)
         lastUpdate = s_nowMs;
         audioUpdate();
         hostRender(pattern, buffer1);
+        applyColorOverride(buffer1, NUM_LEDS, override);
         if (f % stride == 0)
             fwrite(buffer1, 3, NUM_LEDS, stdout);
     }
