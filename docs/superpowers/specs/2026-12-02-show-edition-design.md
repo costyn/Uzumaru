@@ -83,15 +83,18 @@ Ten channels from the start address. "Gobo" = one of the built-in patterns.
 |----|----------|--------|
 | 1 | Dimmer | 0 = black ... 255 = full (`MAX_BRIGHTNESS`, power-limited to 2000 mA). Applied directly, no easing: desks do their own fades |
 | 2 | Gobo (pattern) | 0 = autoplay (the playlist, 123 s per pattern); then 3 values per gobo: 1-3 = gobo 1, 4-6 = gobo 2, ... (room for 85) |
-| 3 | Speed | 128 = stopped; 129-255 forward, up to `MAX_ANIMATION_SPEED`; 127-0 reverse, down to `MIN_ANIMATION_SPEED`. Small dead zone around 128 |
+| 3 | Speed | 0 = default speed (0.08, as the home lamp); 1-126 reverse (1 = fastest, `MIN_ANIMATION_SPEED`); 127-129 = stopped; 130-255 forward (255 = fastest, `MAX_ANIMATION_SPEED`) |
 | 4 | Colour macro (palette) | 0 = automatic palette cycling (19 s); then 3 values per palette, as ch 2 |
 | 5 | Override colour red | 0-255 |
 | 6 | Override colour green | 0-255 |
 | 7 | Override colour blue | 0-255 |
 | 8 | Override amount | 0 = the gobo's own colours ... 255 = fully the override colour |
-| 9 | Saturation | 255 = normal ... 0 = white |
-| 10 | Crossfade time | 0 = hard cut ... 255 = 10 s between gobos (default 4 s is about 102) |
+| 9 | Desaturate | 0 = normal colours ... 255 = white |
+| 10 | Crossfade time | 0 = default (4 s, as the home lamp); 1 = hard cut; 2-255 = up to 10 s between gobos |
 
+- **0 means default on every channel** (lighting-fixture convention): a desk with every channel at 0 except the
+  dimmer gets the home-lamp look, not a white, reversed or hard-cutting one. (Changed during planning, 2 December:
+  the first map had speed 128 = stop and saturation 255 = normal, so an all-zero desk ran full reverse and white.)
 - **Stable numbering:** gobo and macro numbers must not shift when patterns or palettes are added, or saved desk
   scenes break. The Show edition keeps its own ordered gobo list and macro list; new entries are appended, never
   inserted. Values past the end of a list clamp to the last entry.
@@ -108,9 +111,9 @@ for every pattern, including those that don't use palettes (fire, rainbows), and
 Per LED, with `v = max(r, g, b)` (the pattern's brightness at that LED):
 1. tinted = override colour scaled by `v` (the gobo becomes a shape lit in the desk's colour);
 2. out = blend(original, tinted, amount);
-3. out = blend(out, grey of level `v`, 255 - saturation).
+3. out = blend(out, grey of level `v`, desaturate).
 
-At amount 0 and saturation 255 the frame is untouched, bit for bit (skip the pass entirely). 8-bit FastLED math
+At amount 0 and desaturate 0 the frame is untouched, bit for bit (skip the pass entirely). 8-bit FastLED math
 (`scale8`, `blend`), no floats. Lives in its own small file as a pure function so the desktop renderer can test it.
 
 ## Code structure
@@ -136,7 +139,7 @@ Only the owner can see the lamp; status words below mean exactly what ran.
 - Home lamp unchanged: render every pattern with the desktop renderer before and after the control-layer refactor and
   compare bytes (must be identical).
 - Colour override: render gobos with several override/saturation settings on the desktop and look at the stills; check
-  amount 0 / saturation 255 is identical to no override.
+  amount 0 / desaturate 0 is identical to no override.
 - DMX mapping: a desktop test that feeds channel values through the mapping and checks the resulting controls.
 - Art-Net end to end without the lamp: not possible here (no W5500). A small script that sends Art-Net packets
   (Python) is included so the owner can test from a laptop.
