@@ -71,7 +71,17 @@ colorwaves, pride: slightly less saturated, `nblend` rounds differently). The S3
 **Boot diagnostics:** `setup()` blanks the LEDs first, then prints the board, LED pin, reset reason (BROWNOUT, PANIC,
 WATCHDOG...) and each setup stage; with USB serial it waits up to 2 s for a computer.
 
+**Show edition (December 2026):** a third build, `m5stack_atoms3_show`: PoE, W5500 Ethernet and Art-Net DMX profile 1
+(dimmer, gobo, speed, colour macro, override colour/amount, desaturate, crossfade) instead of the encoder. Compiles and
+its logic passes the desktop self-tests; **untested on hardware** (Ethernet, DHCP, Art-Net, LED output, 2000 mA budget).
+The W5500 pins in `boards/atom_s3_show.h` are placeholders until the owner picks them. A control layer (`controls.h`)
+now sits between the inputs and the runtime; the encoder uses it, meant to behave exactly as before (untested on
+hardware). Design, status checklist and later steps (pixel mode, static IP via the friend's dashboard, Art-Net on the
+home lamp over WiFi): `docs/superpowers/specs/2026-12-02-show-edition-design.md`. espressif32 is pinned to 8.x: 9.0
+(Arduino-ESP32 4.0) breaks the S3 build through FastLED 3.9.15.
+
 **Open:**
+- Show edition: the owner's first test at the lamp (`docs/show/README.md`), and the real W5500 pins.
 - beatsense reading (`-D UZUMARU_BEATSENSE`) compiles but has never talked to a real board.
 - Wokwi CI needs a `WOKWI_CLI_TOKEN` secret, which the owner could not set from the iOS app.
 - The owner's local PlatformIO had stale global platforms (pioarduino 55.3.34 reinstalling `mklittlefs` on every run,

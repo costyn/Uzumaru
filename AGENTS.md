@@ -24,7 +24,9 @@ So:
 ## Build and verify
 
 ```
-pio run -e m5stack_atomlite_s3 -e m5stack_atomlite              # firmware for both boards (must stay green)
+pio run -e m5stack_atomlite_s3 -e m5stack_atomlite -e m5stack_atoms3_show   # all firmware (must stay green)
+.pio/preview/preview --selftest                                  # desktop tests: colour override, DMX decoding (after build.sh)
+.pio/preview/preview --dmx-chart > docs/show/DMX_CHART.md        # regenerate the Show DMX chart; CI checks it is current
 PLATFORMIO_BUILD_FLAGS=-DUZUMARU_BEATSENSE pio run -e m5stack_atomlite_s3   # with the beatsense reader
 tools/preview/build.sh                                           # desktop renderer -> .pio/preview/preview
 python3 tools/preview/make_preview.py png out.png <Pattern> 1 3 6     # stills to look at
@@ -57,6 +59,11 @@ tools/wokwi/smoke.sh                                             # Wokwi boot te
   sets `UZUMARU_BOARD_ATOM_S3` or `UZUMARU_BOARD_ATOM` and `config.h` includes the matching header. It must be included
   after `FastLED.h` (FastLED uses `DATA_PIN` as a template parameter name), so never force-include it with `-include`.
   Code must run on both the ESP32 and the ESP32-S3: no hard-coded GPIOs outside `boards/`.
+- **Show edition** (`m5stack_atoms3_show`, `boards/atom_s3_show.h`, `docs/show/`): PoE, W5500 Ethernet through the
+  core's `ETH.h` (never `Ethernet.h`: it uses the W5500's own TCP/IP stack and fails silently on the ESP32), Art-Net
+  with hideakitai/ArtNet's `ArtnetETH.h`, no encoder (`HAS_ENCODER 0`). Inputs change the lamp only through
+  `controls.h`. The gobo and colour-macro lists in `show_profile.cpp` are **append-only** (saved desk scenes use their
+  numbers); a new playlist pattern or palette must be appended there too, or `--selftest` fails.
 - `src/config.h`: tuning constants. `src/globals.h`: shared state and the `Pattern {name, render}` type.
 - Patterns are `void Name(CRGB *ledBuffer)` and must draw into the buffer they are given, never into `leds[]` or a
   specific buffer: two patterns render at once while crossfading. Register them in `src/patterns/playlist.cpp` with

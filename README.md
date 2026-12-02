@@ -86,7 +86,11 @@ pio run                                     # build for the Atom S3 Lite (defaul
 pio run -t upload                           # flash it
 pio run -e m5stack_atomlite -t upload       # the older Atom Lite
 pio device monitor                         # serial log: pattern and palette changes
+pio run -e m5stack_atoms3_show -t upload    # the Show edition (PoE, Ethernet, Art-Net)
 ```
+
+The **Show edition** is the stage version: PoE power, W5500 Ethernet and Art-Net control instead of the knob. See
+[docs/show](docs/show/README.md) and its [DMX chart](docs/show/DMX_CHART.md).
 
 Dependencies track the latest releases (see [`platformio.ini`](platformio.ini)), except FastLED on the Atom S3, pinned to
 3.9.15 because 3.10.x sends the S3's LEDs a garbage signal. CI builds every push, and weekly to catch upstream breakage.
@@ -114,6 +118,10 @@ The firmware also runs in [Wokwi](https://wokwi.com) (Atom Lite build, without t
 src/main.cpp            tasks, render loop, crossfade between two pattern buffers, brightness, palettes
 src/config.h            tuning constants; src/boards/*.h: pins per controller board
 src/encoder.cpp         the knob
+src/controls.h          the control layer the knob and Art-Net share (implemented in main.cpp)
+src/network.cpp, artnet.cpp   Show edition: W5500 Ethernet and Art-Net (only with UZUMARU_ARTNET)
+src/show_profile.cpp    Show edition: DMX profile 1 decoding, gobo and colour macro lists
+src/color_override.cpp  colour override / desaturate pass on the final frame
 src/audio.cpp           music hook: beatsense frame, or a synthetic beat
 src/palettes.cpp        palette playlist (cpt-city / WLED palettes)
 src/tables.h            ldirko's planar (20x20) and cylindrical (45x11) lookup tables

@@ -1,6 +1,6 @@
 # Uzumaru Show edition: design and status
 
-Status: **design, awaiting the owner's approval** (2 December 2026).
+Status: **approved 2 December 2026; profile 1 implemented, untested on hardware.**
 This file is also the tracking list: the checklist at the bottom is kept current as work lands.
 
 ## Why
@@ -151,7 +151,7 @@ Only the owner can see the lamp; status words below mean exactly what ran.
 - LED budget 2000 mA of the 2.4 A.
 - Hold last look when Art-Net stops; home-lamp behaviour only until the first packet.
 - 10 channels including speed and crossfade time (the friend's list had neither; VJs usually want speed).
-- 3 DMX values per gobo/macro (room for 85 each; 42 patterns and 64 palettes today).
+- 3 DMX values per gobo/macro (room for 85 each; 38 patterns and 64 palettes today).
 - Dimmer without easing.
 - Placeholder W5500 pins until the owner picks.
 - Hostname `uzumaru-show-XXXX`, universe 0, start address 1.
@@ -170,12 +170,16 @@ Legend: ☐ to do · ◐ in progress · ✔ done (with how it was checked) · �
 
 - ✔ Merge `build-package-upgrades` (Atom Lite build fix) to main.
 - ✔ Pin espressif32 to 8.x (9.0 breaks the S3 build). Both envs compile.
-- ☐ Control layer shared by encoder and Art-Net; jump-to-pattern. Renderer bytes identical before/after.
-- ☐ `m5stack_atoms3_show` env + `atom_s3_show.h`; encoder compiled out. Compiles.
-- ☐ Ethernet bring-up (`network.cpp`) per the guide. Compiles. 🔦 link + DHCP.
-- ☐ Art-Net receiver (`artnet.cpp`), profile 1 mapping, hold-last-look. Desktop mapping test. 🔦 control from a desk.
-- ☐ Stable gobo and macro lists + generated DMX chart.
-- ☐ Colour override + saturation pass. Desktop stills checked. 🔦 on the lamp.
-- ☐ Art-Net test sender script for the owner.
-- ☐ CI builds the new env; docs: README, AGENTS.md, ARCHITECTURE_REVIEW status.
-- 🔦 Owner flashes and tests at the lamp; then "merge to main".
+- ✔ Control layer (`controls.h`) shared by encoder and Art-Net; jump-to-pattern (a gobo picked mid-crossfade starts when
+  that fade ends). Both home envs compile; 38 patterns render byte-identical before/after. Encoder: untested on hardware.
+- ✔ `m5stack_atoms3_show` env + `atom_s3_show.h`; encoder compiled out (`HAS_ENCODER 0`). Compiles: 1.03 MB flash of
+  3.3 MB, 53 KB RAM. W5500 pins are placeholders.
+- ✔ Ethernet bring-up (`network.cpp`) per the guide. Compiles. 🔦 link + DHCP.
+- ✔ Art-Net receiver (`artnet.cpp`), profile 1, only-on-change, hold-last-look. Desktop tests of decoding and packet
+  merging (short packets, start address, end of universe, repeats). 🔦 control from a desk.
+- ✔ Stable gobo (38) and macro (64, bright to dark) lists + generated `docs/show/DMX_CHART.md` (CI checks it is current).
+- ✔ Colour override + desaturate pass. Desktop self-tests; stills of Uzumaki and Octopus viewed. 🔦 on the lamp.
+- ✔ `tools/artnet_send.py`; its packet checked against the ArtDmx layout with a local listener.
+- ✔ CI builds the new env, runs `preview --selftest`, checks the chart; docs: README, AGENTS.md, ARCHITECTURE_REVIEW,
+  `docs/show/README.md`, CREDITS.
+- 🔦 Owner: pick the W5500 pins, flash, follow `docs/show/README.md` "First test at the lamp"; then "merge to main".

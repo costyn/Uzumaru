@@ -1,0 +1,59 @@
+# Uzumaru Show edition
+
+The stage version of Uzumaru for DJs and VJs: one network cable brings power (PoE) and control (Art-Net), and there is
+no knob. Same LED board and patterns as the home lamp. Design and status:
+[`docs/superpowers/specs/2026-12-02-show-edition-design.md`](../superpowers/specs/2026-12-02-show-edition-design.md).
+
+- **Controller:** M5Stack Atom S3 Lite on the usual breakout board, LED data on G8.
+- **Power:** PoE splitter, 5 V 2.4 A. The firmware limits the LEDs to 2000 mA.
+- **Network:** W5500 Ethernet module, DHCP. Hostname `uzumaru-show-XXXX` (last MAC bytes).
+- **Control:** Art-Net, universe 0, start address 1, 10 channels: see the [DMX chart](DMX_CHART.md).
+
+## Wiring the W5500 module
+
+The blue W5500 module has its own 3.3 V regulator: power it from the 5 V.
+
+| Module pin | Connect to |
+|------------|-----------|
+| 5V | PoE splitter 5 V |
+| 3.3V | nothing (it is the module's regulator output) |
+| GND | common ground |
+| SCLK | G5 * |
+| MOSI | G6 * |
+| MISO | G7 * |
+| SCS | G38 * |
+| INT | G39 * (needed: without it DHCP replies get lost) |
+| RST | nothing (or a free GPIO, then set `W5500_RST`) |
+| NC | nothing |
+
+\* **Placeholder pins.** Choose the real ones for the breakout and change them in
+[`src/boards/atom_s3_show.h`](../../src/boards/atom_s3_show.h); any free GPIO works (G1, G2, G5, G6, G7, G38, G39). The
+signals are 3.3 V: no level shifting.
+
+## Build and flash
+
+```bash
+pio run -e m5stack_atoms3_show -t upload
+```
+
+```bash
+pio device monitor
+```
+
+## First test at the lamp
+
+1. Power it, with a USB cable to the computer for the log. Without Art-Net it runs the normal playlist.
+2. The log should show `Ethernet started as uzumaru-show-XXXX`, `link up`, then `got IP 192.168.x.y`. If it says
+   `W5500 not found`, check the wiring and pins; if `link up` never comes, the cable/switch; if no IP, the DHCP server
+   or the INT pin.
+3. From a laptop on the same network, set the dimmer:
+
+   ```bash
+   python3 tools/artnet_send.py 192.168.x.y 255
+   ```
+
+   The log shows `Art-Net from ...: DMX in control` and the lamp goes to full brightness on its normal playlist.
+4. Try a gobo and a colour: `python3 tools/artnet_send.py 192.168.x.y 255 1 0 0 255 0 0 255` (Uzumaki, red override).
+5. A lighting desk or Resolume should list the lamp as "Uzumaru Show" when it polls the network.
+
+When Art-Net stops, the lamp keeps its last look; after a power cycle it runs its own playlist until Art-Net returns.

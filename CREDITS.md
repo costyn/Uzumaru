@@ -44,7 +44,11 @@ palette set in `src/wled_palettes.h` from [WLED](https://github.com/Aircoookie/W
 
 **Libraries**: [FastLED](https://github.com/FastLED/FastLED) (MIT),
 [TaskScheduler](https://github.com/arkhipenko/TaskScheduler) (BSD-3-Clause),
-[DuPPa Arduino library](https://github.com/Fattoresaimon/ArduinoDuPPaLib) (GPL-3.0).
+[DuPPa Arduino library](https://github.com/Fattoresaimon/ArduinoDuPPaLib) (GPL-3.0),
+[ArtNet](https://github.com/hideakitai/ArtNet) by Hideaki Tai (MIT, Show edition only).
+
+**W5500 Ethernet setup** in `src/network.cpp` follows Sebastian Hirnschall's guide,
+https://blog.hirnschall.net/esp32-w5500-ethernet/.
 
 **beatsense protocol header** (`lib/beatsense_protocol`), MIT, from https://github.com/costyn/beatsense.
 
