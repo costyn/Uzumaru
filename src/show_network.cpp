@@ -3,6 +3,7 @@
 #include <SPI.h>
 #include <WiFi.h>
 #include <ESPmDNS.h>
+#include <esp_eth_driver.h>
 
 #include "show_network.h"
 #include "globals.h"
@@ -11,6 +12,7 @@ static SPIClass s_ethSPI(HSPI); // a dedicated SPI bus for the W5500
 static bool s_connected = false;
 static bool s_mdnsStarted = false;
 static char s_hostname[24];
+static bool s_fixedLink = false; // false: auto-negotiate; true: fixed 100 Mbit half duplex
 
 static void onNetworkEvent(arduino_event_id_t event, arduino_event_info_t)
 {
@@ -66,6 +68,28 @@ bool networkConnected()
     return s_connected;
 }
 
+// The driver takes link settings only while stopped: stop, configure, start.
+// The network interface (and so the Art-Net socket) stays as it is.
+static void setLinkMode(bool fixed)
+{
+    esp_eth_handle_t eth = ETH.handle();
+    if (!eth || esp_eth_stop(eth) != ESP_OK)
+        return;
+    bool autoNegotiate = !fixed;
+    esp_eth_ioctl(eth, ETH_CMD_S_AUTONEGO, &autoNegotiate);
+    if (fixed)
+    {
+        eth_speed_t speed = ETH_SPEED_100M;
+        eth_duplex_t duplex = ETH_DUPLEX_HALF;
+        esp_eth_ioctl(eth, ETH_CMD_S_SPEED, &speed);
+        esp_eth_ioctl(eth, ETH_CMD_S_DUPLEX_MODE, &duplex);
+    }
+    esp_err_t err = esp_eth_start(eth);
+    s_fixedLink = fixed;
+    Serial.printf("%s: network: no Ethernet link, now trying %s%s\n", timeToString().c_str(),
+                  fixed ? "fixed 100 Mbit/s half duplex" : "auto-negotiation", err == ESP_OK ? "" : " (start FAILED)");
+}
+
 void networkTick()
 {
     if (s_connected)
@@ -79,14 +103,18 @@ void networkTick()
         }
         return;
     }
-    // The driver polls the W5500's PHY for the link (no INT needed for that).
-    // Link down: cable, switch port, PoE splitter data pass-through or the
-    // module's magnetics. Link up but no IP: DHCP server, or the INT pin
-    // (incoming packets are signalled on it).
     if (ETH.linkUp())
-        Serial.printf("%s: network: link up (%u Mbit/s, %s duplex), waiting for DHCP\n", timeToString().c_str(),
-                      ETH.linkSpeed(), ETH.fullDuplex() ? "full" : "half");
-    else
-        Serial.printf("%s: network: no Ethernet link (W5500 reports link down)\n", timeToString().c_str());
+    {
+        Serial.printf("%s: network: link up (%u Mbit/s, %s duplex, %s), waiting for DHCP\n", timeToString().c_str(),
+                      ETH.linkSpeed(), ETH.fullDuplex() ? "full" : "half",
+                      s_fixedLink ? "fixed" : "auto-negotiated");
+        return; // no IP: the DHCP server, or the INT pin (incoming packets are signalled on it)
+    }
+    // No link for a whole tick (5 s): try the other link mode. Some ports never
+    // finish auto-negotiation with the W5500 (a FRITZ!Box 7590 here) but link at
+    // a fixed speed; half duplex, because a port that auto-negotiates and sees a
+    // fixed partner assumes half duplex. Auto-negotiation is tried first, and
+    // again whenever the link is lost, so it is used wherever it works.
+    setLinkMode(!s_fixedLink);
 }
 #endif

@@ -62,6 +62,14 @@ pio device monitor
 Note: `artnet_send.py` sends every channel up to the last one you give, and pads to an even count, so a single
 value (`... 255`) also sets channel 2 to 0, i.e. back to autoplay.
 
+## Link modes
+
+The lamp tries auto-negotiation first. If there is no link after 5 s it switches to a fixed 100 Mbit/s half duplex
+link, then back again, every 5 s until a link comes up (and again whenever the link is lost). Some ports never finish
+auto-negotiation with the W5500, e.g. a FRITZ!Box 7590 LAN port (a Netgear GS108 switch and a laptop were fine); a fixed
+link works with them. Half duplex, because a port that auto-negotiates and finds a fixed partner assumes half duplex;
+for Art-Net that costs nothing. The log says which mode linked: `link up (100 Mbit/s, half duplex, fixed)`.
+
 ## No link or no IP: the W5500 probe
 
 The log says `no Ethernet link (W5500 reports link down)` every 5 s while the chip sees no link. To check the
