@@ -80,6 +80,12 @@ Note: like a lighting desk, `artnet_send.py` sends the whole universe, so channe
 With `--short` it sends only up to the last value you give, and the lamp keeps its earlier values for the rest. Every
 change shows in the log as one `artnet: dimmer ..., gobo ..., speed ...` line (at most 4 a second).
 
+**QLC+ fixture:** `docs/show/Uzumaru-Show.qxf` tells QLC+ the lamp's channels, with every gobo and colour macro by
+name. Copy it to `~/Library/Application Support/QLC+/Fixtures/` (macOS; create the folder if needed) and restart QLC+;
+then in the Fixtures tab add "Uzumaru > Uzumaru Show" at address 1. If it doesn't appear, open it in the Fixture
+Definition Editor and use "Save definition as...", which offers the user fixture folder. Regenerated with the DMX
+chart (`preview --qxf`), so it always matches the firmware.
+
 **Demo reel:** `python3 tools/artnet_demo.py uzumaru-show-XXXX.local` (or the IP) runs through every channel in about
 three minutes and prints each step. No desk needed. For sliders, the free QLC+ (qlcplus.org) works: in Inputs/Outputs,
 enable Art-Net output on Universe 1 (QLC+ counts from 1), then use the Simple Desk tab; sliders 1-10 are the channels.

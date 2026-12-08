@@ -51,6 +51,8 @@ int main(int argc, char **argv)
         return runSelftests();
     if (!strcmp(argv[1], "--dmx-chart"))
         return printDmxChart();
+    if (!strcmp(argv[1], "--qxf"))
+        return printQxf();
     if (!strcmp(argv[1], "--list"))
     {
         for (int i = 0; i < hostPatternCount(); i++)

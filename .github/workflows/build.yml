@@ -29,6 +29,8 @@ jobs:
         run: python3 tools/check_header_case.py
       - name: DMX chart is up to date
         run: tools/preview/build.sh && .pio/preview/preview --dmx-chart | diff -u docs/show/DMX_CHART.md -
+      - name: QLC+ fixture definition is up to date
+        run: .pio/preview/preview --qxf | diff -u docs/show/Uzumaru-Show.qxf -
       - name: Build with beatsense enabled
         run: PLATFORMIO_BUILD_FLAGS=-DUZUMARU_BEATSENSE pio run -e m5stack_atomlite_s3
       - name: No GPS location in committed photos

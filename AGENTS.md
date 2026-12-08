@@ -29,6 +29,7 @@ connected, but ask first). So:
 pio run -e m5stack_atomlite_s3 -e m5stack_atomlite -e m5stack_atoms3_show   # all firmware (must stay green)
 .pio/preview/preview --selftest                                  # desktop tests: colour override, DMX decoding (after build.sh)
 .pio/preview/preview --dmx-chart > docs/show/DMX_CHART.md        # regenerate the Show DMX chart; CI checks it is current
+.pio/preview/preview --qxf > docs/show/Uzumaru-Show.qxf          # and the QLC+ fixture definition (CI checks it too)
 PLATFORMIO_BUILD_FLAGS=-DUZUMARU_BEATSENSE pio run -e m5stack_atomlite_s3   # with the beatsense reader
 tools/preview/build.sh                                           # desktop renderer -> .pio/preview/preview
 python3 tools/preview/make_preview.py png out.png <Pattern> 1 3 6     # stills to look at
