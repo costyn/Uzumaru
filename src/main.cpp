@@ -88,6 +88,8 @@ Task _taskEncoderAnimation(25 * TASK_MILLISECOND, TASK_FOREVER, &updateEncoderId
 #ifdef UZUMARU_ARTNET
 // Reads Art-Net packets (a desk sends ~44 per second)
 Task _taskArtnet(2 * TASK_MILLISECOND, TASK_FOREVER, &artnetPoll);
+// Until there is an IP address, logs what the Ethernet chip reports
+Task _taskNetworkStatus(5 * TASK_SECOND, TASK_FOREVER, &networkLogStatus);
 #endif
 
 void setup()
@@ -121,6 +123,7 @@ void setup()
 #endif
 #ifdef UZUMARU_ARTNET
   _runner.addTask(_taskArtnet);
+  _runner.addTask(_taskNetworkStatus);
 #endif
 
   _runner.addTask(_taskBufferCrossfade);
@@ -137,6 +140,7 @@ void setup()
 #endif
 #ifdef UZUMARU_ARTNET
   _taskArtnet.enable();
+  _taskNetworkStatus.enableDelayed(5 * TASK_SECOND);
 #endif
 
   // Seed both random generators from the ESP32's hardware RNG

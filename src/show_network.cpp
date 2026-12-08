@@ -50,6 +50,8 @@ void networkSetup()
     // Ethernet only: the radios stay off
     WiFi.mode(WIFI_OFF);
     btStop();
+    Serial.printf("%s: network: W5500 on SCK %d, MOSI %d, MISO %d, CS %d, INT %d, RST %d\n", timeToString().c_str(),
+                  W5500_SCK, W5500_MOSI, W5500_MISO, W5500_CS, W5500_INT, W5500_RST);
     s_ethSPI.begin(W5500_SCK, W5500_MISO, W5500_MOSI, W5500_CS);
     Network.onEvent(onNetworkEvent);
     // The INT pin matters: without it the driver misses incoming packets (DHCP replies).
@@ -60,5 +62,20 @@ void networkSetup()
 bool networkConnected()
 {
     return s_connected;
+}
+
+void networkLogStatus()
+{
+    if (s_connected)
+        return;
+    // The driver polls the W5500's PHY for the link (no INT needed for that).
+    // Link down: cable, switch port, PoE splitter data pass-through or the
+    // module's magnetics. Link up but no IP: DHCP server, or the INT pin
+    // (incoming packets are signalled on it).
+    if (ETH.linkUp())
+        Serial.printf("%s: network: link up (%u Mbit/s, %s duplex), waiting for DHCP\n", timeToString().c_str(),
+                      ETH.linkSpeed(), ETH.fullDuplex() ? "full" : "half");
+    else
+        Serial.printf("%s: network: no Ethernet link (W5500 reports link down)\n", timeToString().c_str());
 }
 #endif

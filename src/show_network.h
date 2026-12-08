@@ -7,5 +7,6 @@
 
 void networkSetup();
 bool networkConnected(); // link up and an IP address from DHCP
+void networkLogStatus(); // task callback: until there is an IP, say what the W5500 reports
 
 #endif
