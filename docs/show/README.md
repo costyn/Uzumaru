@@ -64,6 +64,10 @@ Note: like a lighting desk, `artnet_send.py` sends the whole universe, so channe
 With `--short` it sends only up to the last value you give, and the lamp keeps its earlier values for the rest. Every
 change shows in the log as one `artnet: dimmer ..., gobo ..., speed ...` line (at most 4 a second).
 
+**Demo reel:** `python3 tools/artnet_demo.py uzumaru-show-XXXX.local` (or the IP) runs through every channel in about
+four minutes and prints each step. No desk needed. For sliders, the free QLC+ (qlcplus.org) works: in Inputs/Outputs,
+enable Art-Net output on Universe 1 (QLC+ counts from 1), then use the Simple Desk tab; sliders 1-10 are the channels.
+
 ## Link modes
 
 The lamp tries auto-negotiation first. If there is no link after 5 s it switches to a fixed 100 Mbit/s half duplex
