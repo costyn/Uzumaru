@@ -2,12 +2,15 @@
 #include <ETH.h>
 #include <SPI.h>
 #include <WiFi.h>
+#include <ESPmDNS.h>
 
 #include "show_network.h"
 #include "globals.h"
 
 static SPIClass s_ethSPI(HSPI); // a dedicated SPI bus for the W5500
 static bool s_connected = false;
+static bool s_mdnsStarted = false;
+static char s_hostname[24];
 
 static void onNetworkEvent(arduino_event_id_t event, arduino_event_info_t)
 {
@@ -19,10 +22,9 @@ static void onNetworkEvent(arduino_event_id_t event, arduino_event_info_t)
         // uzumaru-show-XXXX, from the last two MAC bytes, so two lamps differ
         uint8_t mac[6];
         ETH.macAddress(mac);
-        char hostname[24];
-        snprintf(hostname, sizeof hostname, "uzumaru-show-%02x%02x", mac[4], mac[5]);
-        ETH.setHostname(hostname);
-        Serial.printf("%s: %s: Ethernet started as %s\n", timeToString().c_str(), SGN, hostname);
+        snprintf(s_hostname, sizeof s_hostname, "uzumaru-show-%02x%02x", mac[4], mac[5]);
+        ETH.setHostname(s_hostname);
+        Serial.printf("%s: %s: Ethernet started as %s\n", timeToString().c_str(), SGN, s_hostname);
         break;
     }
     case ARDUINO_EVENT_ETH_CONNECTED:
@@ -64,10 +66,19 @@ bool networkConnected()
     return s_connected;
 }
 
-void networkLogStatus()
+void networkTick()
 {
     if (s_connected)
+    {
+        // mDNS from the task, not the network event handler: <hostname>.local
+        if (!s_mdnsStarted && s_hostname[0])
+        {
+            s_mdnsStarted = MDNS.begin(s_hostname);
+            Serial.printf("%s: network: mDNS %s.local %s\n", timeToString().c_str(), s_hostname,
+                          s_mdnsStarted ? "started" : "FAILED");
+        }
         return;
+    }
     // The driver polls the W5500's PHY for the link (no INT needed for that).
     // Link down: cable, switch port, PoE splitter data pass-through or the
     // module's magnetics. Link up but no IP: DHCP server, or the INT pin

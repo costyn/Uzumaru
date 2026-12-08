@@ -88,8 +88,8 @@ Task _taskEncoderAnimation(25 * TASK_MILLISECOND, TASK_FOREVER, &updateEncoderId
 #ifdef UZUMARU_ARTNET
 // Reads Art-Net packets (a desk sends ~44 per second)
 Task _taskArtnet(2 * TASK_MILLISECOND, TASK_FOREVER, &artnetPoll);
-// Until there is an IP address, logs what the Ethernet chip reports
-Task _taskNetworkStatus(5 * TASK_SECOND, TASK_FOREVER, &networkLogStatus);
+// Logs what the Ethernet chip reports until there is an IP, then starts mDNS
+Task _taskNetworkStatus(5 * TASK_SECOND, TASK_FOREVER, &networkTick);
 #endif
 
 void setup()

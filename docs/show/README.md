@@ -62,4 +62,19 @@ pio device monitor
 Note: `artnet_send.py` sends every channel up to the last one you give, and pads to an even count, so a single
 value (`... 255`) also sets channel 2 to 0, i.e. back to autoplay.
 
+## No link or no IP: the W5500 probe
+
+The log says `no Ethernet link (W5500 reports link down)` every 5 s while the chip sees no link. To check the
+W5500 without the ESP32 Ethernet driver, flash the probe firmware (it keeps the LEDs dark):
+
+```bash
+pio run -e m5stack_atoms3_w5500probe -t upload && pio device monitor
+```
+
+Every second it prints the chip version (must be `0x04`) and the PHY register: link, speed, duplex, and the PHY mode.
+`VERSIONR` wrong: SPI wiring. Mode `POWER DOWN`: the module's PMODE pins. Link down with a good cable: the module's
+power (5 V present?), its 25 MHz crystal or its socket. Flash the Show build again afterwards.
+
+Once there is an IP, the lamp also answers to `uzumaru-show-XXXX.local` (mDNS).
+
 When Art-Net stops, the lamp keeps its last look; after a power cycle it runs its own playlist until Art-Net returns.

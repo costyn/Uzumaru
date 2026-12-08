@@ -24,7 +24,7 @@ jobs:
       - name: Update platform and libraries to the latest allowed versions
         run: pio pkg install && pio pkg update
       - name: Build firmware (Atom S3 Lite, Atom Lite and the Show edition)
-        run: pio run -e m5stack_atomlite_s3 -e m5stack_atomlite -e m5stack_atoms3_show
+        run: pio run -e m5stack_atomlite_s3 -e m5stack_atomlite -e m5stack_atoms3_show -e m5stack_atoms3_w5500probe
       - name: No header names that clash on macOS (case-insensitive file system)
         run: python3 tools/check_header_case.py
       - name: DMX chart is up to date
