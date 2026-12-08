@@ -81,8 +81,9 @@ The owner wired the W5500 to the pins in `boards/atom_s3_show.h`. The DMX dimmer
 goes through `logPrintf()` (`lamp_log.h`, every lamp); the Show edition also serves it live at `http://<lamp>/`
 (websocket `/debug`, last 60 lines kept) and takes firmware over the network with ElegantOTA at `/update` (no password,
 the owner's choice; `UZUMARU_OTA_HOST=<lamp> pio run -e m5stack_atoms3_show_ota -t upload`). Fixture files for desks, generated from the
-firmware's lists and checked by CI: `docs/show/DMX_CHART.md`, the QLC+ definition `Uzumaru-Show.qxf` (loads in QLC+,
-confirmed) and the GDTF `Uzumaru@Uzumaru_Show.gdtf` (validates against GDTF 1.2's schema; not yet opened in a console). A control layer (`controls.h`)
+firmware's lists and checked by CI: `docs/show/DMX_CHART.md`, the QLC+ definition `Lazarus_Lightworks-Uzumaru_Show.qxf` (loads in QLC+,
+confirmed) and the GDTF `Lazarus_Lightworks@Uzumaru_Show.gdtf` (validates against GDTF 1.2's schema; accepted by GDTF Share under
+Lazarus Lightworks, the friend's company, 8 December). A control layer (`controls.h`)
 now sits between the inputs and the runtime; the encoder uses it, meant to behave exactly as before (untested on
 hardware). Design, status checklist and later steps (pixel mode, static IP via the friend's dashboard, Art-Net on the
 home lamp over WiFi): `docs/superpowers/specs/2026-12-02-show-edition-design.md`. espressif32 is pinned to 8.x: 9.0

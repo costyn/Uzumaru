@@ -2,7 +2,7 @@
 """Pack the Show edition's GDTF fixture file.
 
     .pio/preview/preview --gdtf > docs/show/gdtf/description.xml
-    python3 tools/make_gdtf.py            # -> docs/show/Uzumaru@Uzumaru_Show.gdtf
+    python3 tools/make_gdtf.py            # -> docs/show/Lazarus_Lightworks@Uzumaru_Show.gdtf
     python3 tools/make_gdtf.py --check    # CI: fail if the .gdtf is not current
 
 description.xml is generated from the firmware's lists; thumbnail.png is a render
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "docs" / "show" / "gdtf"
-OUT = ROOT / "docs" / "show" / "Uzumaru@Uzumaru_Show.gdtf"
+OUT = ROOT / "docs" / "show" / "Lazarus_Lightworks@Uzumaru_Show.gdtf"
 NAME_OK = re.compile(r"^[A-Za-z0-9 \"#%'()*+\-/:;<=>@_`]*$")  # GDTF Annex C
 
 

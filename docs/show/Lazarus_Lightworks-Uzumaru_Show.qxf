@@ -7,7 +7,7 @@
   <Version>profile 1</Version>
   <Author>Uzumaru</Author>
  </Creator>
- <Manufacturer>Uzumaru</Manufacturer>
+ <Manufacturer>Lazarus Lightworks</Manufacturer>
  <Model>Uzumaru Show</Model>
  <Type>Color Changer</Type>
  <Channel Name="Dimmer" Preset="IntensityMasterDimmer"/>

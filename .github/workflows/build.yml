@@ -30,7 +30,7 @@ jobs:
       - name: DMX chart is up to date
         run: tools/preview/build.sh && .pio/preview/preview --dmx-chart | diff -u docs/show/DMX_CHART.md -
       - name: QLC+ fixture definition is up to date
-        run: .pio/preview/preview --qxf | diff -u docs/show/Uzumaru-Show.qxf -
+        run: .pio/preview/preview --qxf | diff -u docs/show/Lazarus_Lightworks-Uzumaru_Show.qxf -
       - name: GDTF fixture file is up to date
         run: .pio/preview/preview --gdtf | diff -u docs/show/gdtf/description.xml - && python3 tools/make_gdtf.py --check
       - name: Build with beatsense enabled

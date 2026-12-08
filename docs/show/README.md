@@ -80,16 +80,16 @@ Note: like a lighting desk, `artnet_send.py` sends the whole universe, so channe
 With `--short` it sends only up to the last value you give, and the lamp keeps its earlier values for the rest. Every
 change shows in the log as one `artnet: dimmer ..., gobo ..., speed ...` line (at most 4 a second).
 
-**GDTF fixture:** `docs/show/Uzumaru@Uzumaru_Show.gdtf` is the standard fixture file for consoles (grandMA3, and
+**GDTF fixture:** `docs/show/Lazarus_Lightworks@Uzumaru_Show.gdtf` is the standard fixture file for consoles (grandMA3, and
 others that import GDTF) and previsualisation: the same 10 channels with every gobo and macro by name, plus a simple 3D
 body (185 mm disc, 55 mm deep, 0.75 kg) whose face glows. Generated like the chart: `preview --gdtf` writes
 `docs/show/gdtf/description.xml`, `tools/make_gdtf.py` packs it with `thumbnail.png`. It validates against the GDTF 1.2
 schema (`gdtf.xsd` from mvrdevelopment/tools). Light output (400 lm) is an estimate. Previz shows the override colour
 channels as the lamp's colour; it cannot show the patterns themselves.
 
-**QLC+ fixture:** `docs/show/Uzumaru-Show.qxf` tells QLC+ the lamp's channels, with every gobo and colour macro by
+**QLC+ fixture:** `docs/show/Lazarus_Lightworks-Uzumaru_Show.qxf` tells QLC+ the lamp's channels, with every gobo and colour macro by
 name. Copy it to `~/Library/Application Support/QLC+/Fixtures/` (macOS; create the folder if needed) and restart QLC+;
-then in the Fixtures tab add "Uzumaru > Uzumaru Show" at address 1. If it doesn't appear, open it in the Fixture
+then in the Fixtures tab add "Lazarus Lightworks > Uzumaru Show" at address 1. If it doesn't appear, open it in the Fixture
 Definition Editor and use "Save definition as...", which offers the user fixture folder. Regenerated with the DMX
 chart (`preview --qxf`), so it always matches the firmware.
 
