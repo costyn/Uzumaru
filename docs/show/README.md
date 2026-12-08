@@ -52,15 +52,17 @@ pio device monitor
    python3 tools/artnet_send.py 192.168.x.y 255
    ```
 
-   The log shows `Art-Net from ...: DMX in control` and the lamp goes to full brightness on its normal playlist.
+   The log shows `Art-Net from ...: DMX in control`, then `artnet: dimmer 250, gobo autoplay, ...`, and the lamp goes
+   to full brightness on its normal playlist. The lamp also answers to `uzumaru-show-XXXX.local` instead of the IP.
 4. Try a gobo and a colour: `python3 tools/artnet_send.py 192.168.x.y 255 1 0 0 255 0 0 255` (Uzumaki, red override).
 5. A lighting desk or Resolume should list the lamp as "Uzumaru Show" when it polls the network.
 
 6. While a crossfade runs, move the dimmer up and down (e.g. with `--repeat 44`): the fade should carry on at its
    normal pace. Set gobo 5, then send gobo 0: the lamp should stay on gobo 5 and continue the playlist from there.
 
-Note: `artnet_send.py` sends every channel up to the last one you give, and pads to an even count, so a single
-value (`... 255`) also sets channel 2 to 0, i.e. back to autoplay.
+Note: like a lighting desk, `artnet_send.py` sends the whole universe, so channels you leave out are 0 (default).
+With `--short` it sends only up to the last value you give, and the lamp keeps its earlier values for the rest. Every
+change shows in the log as one `artnet: dimmer ..., gobo ..., speed ...` line (at most 4 a second).
 
 ## Link modes
 

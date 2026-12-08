@@ -73,7 +73,10 @@ WATCHDOG...) and each setup stage; with USB serial it waits up to 2 s for a comp
 
 **Show edition (December 2026):** a third build, `m5stack_atoms3_show`: PoE, W5500 Ethernet and Art-Net DMX profile 1
 (dimmer, gobo, speed, colour macro, override colour/amount, desaturate, crossfade) instead of the encoder. Compiles and
-its logic passes the desktop self-tests; **untested on hardware** (Ethernet, DHCP, Art-Net, LED output, 2000 mA budget).
+its logic passes the desktop self-tests. **At the lamp (8 December):** Ethernet link, DHCP, mDNS and Art-Net control
+from `tools/artnet_send.py` work; still unconfirmed: a real desk, the colour override, the 2000 mA budget. The W5500
+link auto-negotiates and falls back to fixed 100 Mbit half duplex (a FRITZ!Box 7590 port never finished
+auto-negotiation with the module); `m5stack_atoms3_w5500probe` is a standalone W5500 test firmware.
 The W5500 pins in `boards/atom_s3_show.h` are placeholders until the owner picks them. A control layer (`controls.h`)
 now sits between the inputs and the runtime; the encoder uses it, meant to behave exactly as before (untested on
 hardware). Design, status checklist and later steps (pixel mode, static IP via the friend's dashboard, Art-Net on the

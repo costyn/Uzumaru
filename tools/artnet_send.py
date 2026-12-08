@@ -5,7 +5,10 @@
 
 The values go to the lamp's channels from --start (profile 1: dimmer, gobo,
 speed, macro, red, green, blue, amount, desaturate, crossfade; see
-docs/show/DMX_CHART.md). Examples:
+docs/show/DMX_CHART.md). Like a lighting desk it sends the whole universe (512
+channels): channels you leave out are 0, which means "default" on the lamp.
+With --short it sends only up to the last value given; the lamp then keeps its
+previous values for the channels past the end of the packet. Examples:
 
   artnet_send.py 192.168.1.50 255                 dimmer full, everything else default
   artnet_send.py 192.168.1.50 255 1               gobo 1 (Uzumaki)
@@ -39,6 +42,7 @@ def main():
     ap.add_argument("--universe", type=int, default=0)
     ap.add_argument("--start", type=int, default=1, help="DMX start address (1-512)")
     ap.add_argument("--repeat", type=float, default=0, help="keep sending at this rate (Hz) until Ctrl-C")
+    ap.add_argument("--short", action="store_true", help="send only up to the last value, not all 512 channels")
     ap.add_argument("values", type=int, nargs="+", help="channel values 0-255 from the start address")
     a = ap.parse_args()
     if not all(0 <= v <= 255 for v in a.values):
@@ -46,6 +50,8 @@ def main():
     if not 1 <= a.start <= 512 - len(a.values) + 1:
         ap.error("start address out of range")
     data = [0] * (a.start - 1) + a.values
+    if not a.short:
+        data += [0] * (512 - len(data))
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     target = a.target
     if target == "broadcast":
@@ -58,7 +64,8 @@ def main():
             break
         seq = seq % 255 + 1
         time.sleep(1 / a.repeat)
-    print(f"sent {len(a.values)} channel(s) to {a.target}, universe {a.universe}, from address {a.start}")
+    rest = "" if a.short else ", the rest of the universe 0"
+    print(f"sent {len(a.values)} channel(s) to {a.target}, universe {a.universe}, from address {a.start}{rest}")
 
 
 if __name__ == "__main__":

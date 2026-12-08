@@ -174,9 +174,12 @@ Legend: ☐ to do · ◐ in progress · ✔ done (with how it was checked) · �
   that fade ends). Both home envs compile; 38 patterns render byte-identical before/after. Encoder: untested on hardware.
 - ✔ `m5stack_atoms3_show` env + `atom_s3_show.h`; encoder compiled out (`HAS_ENCODER 0`). Compiles: 1.03 MB flash of
   3.3 MB, 53 KB RAM. W5500 pins are placeholders.
-- ✔ Ethernet bring-up (`show_network.cpp`) per the guide. Compiles. 🔦 link + DHCP.
+- ✔ Ethernet bring-up (`show_network.cpp`) per the guide. **Confirmed at the lamp (8 Dec):** link, DHCP, mDNS
+  `uzumaru-show-XXXX.local`, link recovery after unplugging. Auto-negotiation with fallback to fixed 100 Mbit half
+  duplex (a FRITZ!Box 7590 port never finished auto-negotiation with the W5500 module; a GS108 and a laptop did).
 - ✔ Art-Net receiver (`show_artnet.cpp`), profile 1, only-on-change, hold-last-look. Desktop tests of decoding and packet
-  merging (short packets, start address, end of universe, repeats). 🔦 control from a desk.
+  merging (short packets, start address, end of universe, repeats). **Confirmed at the lamp:** Art-Net from
+  `artnet_send.py` takes control and selects a gobo. 🔦 a real desk, colour override, crossfades under fader moves.
 - ✔ Stable gobo (38) and macro (64, bright to dark) lists + generated `docs/show/DMX_CHART.md` (CI checks it is current).
 - ✔ Colour override + desaturate pass. Desktop self-tests; stills of Uzumaki and Octopus viewed. 🔦 on the lamp.
 - ✔ `tools/artnet_send.py`; its packet checked against the ArtDmx layout with a local listener.
