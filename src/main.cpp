@@ -64,6 +64,7 @@ RenderBuffer _renderBuffer = BUFFER1;
 uint8_t _bufferBlendAmount = 0; // blending between buffers
 ColorOverride g_colorOverride = {CRGB::Black, 0, 0};
 static uint16_t s_crossfadeMs = CROSSFADE_TIME;
+static volatile bool s_ledsFrozen = false; // controlFreezeLeds()
 // A pattern selected while a crossfade runs; started when it ends (-1 = none)
 static int16_t s_pendingPattern = -1;
 
@@ -187,6 +188,8 @@ void loop()
 
 void runPattern()
 {
+  if (s_ledsFrozen)
+    return; // the LEDs hold the last frame
   // Update global time accumulator
   // Use g_animationSpeed to control the speed of the patterns
   static unsigned long lastUpdate = 0;
@@ -355,6 +358,11 @@ void controlSetCrossfadeMs(uint16_t ms)
   // Nodelay + KEEP: a running crossfade keeps its next step (setInterval() would postpone it)
   if (ms > 0)
     _taskBufferCrossfade.setIntervalNodelay(max(1, ms / CROSSFADE_STEPS) * TASK_MILLISECOND, TASK_INTERVAL_KEEP);
+}
+
+void controlFreezeLeds(bool frozen)
+{
+  s_ledsFrozen = frozen;
 }
 
 void controlStopLeds()

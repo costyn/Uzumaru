@@ -32,6 +32,9 @@ void controlSelectPalette(int16_t index);
 // 0 = hard cut between patterns.
 void controlSetCrossfadeMs(uint16_t ms);
 void controlSetColorOverride(const ColorOverride &o);
+// Hold the current frame (true) or carry on (false). Safe from any task: during a
+// firmware update, flash writes make the animation stutter.
+void controlFreezeLeds(bool frozen);
 // Stop rendering and send the LEDs black (before a restart, so none is mid-frame).
 void controlStopLeds();
 

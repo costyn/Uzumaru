@@ -21,6 +21,9 @@ static SemaphoreHandle_t s_historyLock;
 static volatile uint32_t s_restartAt = 0;
 static const char *s_restartWhy = "";
 
+// While an update runs (0 = none): when data last arrived, to resume the LEDs if it stalls.
+static volatile uint32_t s_lastUpdateProgress = 0;
+
 static void requestRestart(const char *why)
 {
     s_restartWhy = why;
@@ -111,13 +114,22 @@ void webSetup()
     ElegantOTA.begin(&s_server); // no password: the owner's choice
     ElegantOTA.setAutoReboot(false); // webTick() restarts, after blanking the LEDs
     ElegantOTA.onStart([]()
-                       { logPrintf("%s: web: firmware update started\n", timeToString().c_str()); });
+                       {
+                           s_lastUpdateProgress = millis();
+                           controlFreezeLeds(true); // hold the frame: flash writes make the animation stutter
+                           logPrintf("%s: web: firmware update started, LEDs paused\n", timeToString().c_str());
+                       });
+    ElegantOTA.onProgress([](size_t, size_t)
+                          { s_lastUpdateProgress = millis(); });
     ElegantOTA.onEnd([](bool success)
                      {
                          logPrintf("%s: web: firmware update %s\n", timeToString().c_str(),
                                    success ? "done" : "FAILED");
                          if (success)
                              requestRestart("firmware update");
+                         else
+                             controlFreezeLeds(false);
+                         s_lastUpdateProgress = 0;
                      });
     s_server.begin();
     logPrintf("%s: web: log at http://<lamp>/, firmware update at /update\n", timeToString().c_str());
@@ -127,6 +139,13 @@ void webTick()
 {
     ElegantOTA.loop();
     s_logSocket.cleanupClients();
+    // An upload that stops halfway (the computer went away) never calls onEnd
+    if (s_lastUpdateProgress && !s_restartAt && millis() - s_lastUpdateProgress > 15000)
+    {
+        s_lastUpdateProgress = 0;
+        controlFreezeLeds(false);
+        logPrintf("%s: web: firmware update stalled, LEDs running again\n", timeToString().c_str());
+    }
     if (s_restartAt && (int32_t)(millis() - s_restartAt) >= 0)
     {
         logPrintf("%s: web: restarting now (%s): LEDs off first\n", timeToString().c_str(), s_restartWhy);

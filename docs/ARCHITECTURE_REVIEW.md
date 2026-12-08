@@ -87,7 +87,9 @@ home lamp over WiFi): `docs/superpowers/specs/2026-12-02-show-edition-design.md`
 (Arduino-ESP32 4.0) breaks the S3 build through FastLED 3.9.15.
 
 **Open:**
-- Show edition: the colour override, a real desk, the web log and OTA updates are untested on the lamp.
+- Show edition: the colour override and a real desk are untested on the lamp. Confirmed on the lamp (8 December): web
+  log, the restart button (LEDs dark, reset reason SW), ElegantOTA from PlatformIO, the dimmer curve. The LED pause
+  during an update is new.
 - **Power budget: measure it.** `FastLED.setMaxPowerInVoltsAndMilliamps()` (main.cpp) scales brightness down from its
   own LED model, which the owner found very conservative. At 2000 mA (Show) busy full-colour patterns (Flower, Spiral,
   ColorWheel, Bloom, PolarNoise...) are held near brightness 150, so the top of the dimmer does nothing for them.
