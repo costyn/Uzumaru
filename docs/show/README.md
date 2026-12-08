@@ -65,7 +65,7 @@ With `--short` it sends only up to the last value you give, and the lamp keeps i
 change shows in the log as one `artnet: dimmer ..., gobo ..., speed ...` line (at most 4 a second).
 
 **Demo reel:** `python3 tools/artnet_demo.py uzumaru-show-XXXX.local` (or the IP) runs through every channel in about
-four minutes and prints each step. No desk needed. For sliders, the free QLC+ (qlcplus.org) works: in Inputs/Outputs,
+three minutes and prints each step. No desk needed. For sliders, the free QLC+ (qlcplus.org) works: in Inputs/Outputs,
 enable Art-Net output on Universe 1 (QLC+ counts from 1), then use the Simple Desk tab; sliders 1-10 are the channels.
 
 ## Link modes
