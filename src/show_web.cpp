@@ -4,6 +4,7 @@
 
 #include "show_web.h"
 #include "globals.h"
+#include "controls.h"
 
 static AsyncWebServer s_server(80);
 static AsyncWebSocket s_logSocket("/debug");
@@ -15,6 +16,17 @@ static uint8_t s_historyNext = 0;
 static bool s_historyFull = false;
 static SemaphoreHandle_t s_historyLock;
 
+// When to restart (millis), 0 = no restart pending. Set from the web server's task,
+// carried out by webTick() on the main loop, after the HTTP reply has gone out.
+static volatile uint32_t s_restartAt = 0;
+static const char *s_restartWhy = "";
+
+static void requestRestart(const char *why)
+{
+    s_restartWhy = why;
+    s_restartAt = millis() + 1500;
+}
+
 static const char LOG_PAGE[] PROGMEM = R"html(<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Uzumaru Show log</title>
@@ -25,7 +37,9 @@ a{color:#8cf}#s{color:#fa6}pre{margin:0;padding:8px 10px;white-space:pre-wrap}
 </style></head><body>
 <header><b>Uzumaru Show</b><span id="s">connecting...</span>
 <label><input type="checkbox" id="f" checked> follow</label>
-<button onclick="l.textContent=''">clear</button><a href="/update">firmware update</a></header>
+<button onclick="l.textContent=''">clear</button>
+<button onclick="confirm('Restart the lamp?')&&fetch('/restart',{method:'POST'})">restart</button>
+<a href="/update">firmware update</a></header>
 <pre id="l"></pre>
 <script>
 const l=document.getElementById('l'),s=document.getElementById('s'),f=document.getElementById('f');
@@ -88,20 +102,37 @@ void webSetup()
     s_server.addHandler(&s_logSocket);
     s_server.on("/", HTTP_GET, [](AsyncWebServerRequest *request)
                 { request->send(200, "text/html", LOG_PAGE); });
+    s_server.on("/restart", HTTP_POST, [](AsyncWebServerRequest *request)
+                {
+                    requestRestart("restart button");
+                    request->send(200, "text/plain", "restarting");
+                });
 
     ElegantOTA.begin(&s_server); // no password: the owner's choice
+    ElegantOTA.setAutoReboot(false); // webTick() restarts, after blanking the LEDs
     ElegantOTA.onStart([]()
                        { logPrintf("%s: web: firmware update started\n", timeToString().c_str()); });
     ElegantOTA.onEnd([](bool success)
-                     { logPrintf("%s: web: firmware update %s\n", timeToString().c_str(),
-                                 success ? "done, restarting" : "FAILED"); });
+                     {
+                         logPrintf("%s: web: firmware update %s\n", timeToString().c_str(),
+                                   success ? "done" : "FAILED");
+                         if (success)
+                             requestRestart("firmware update");
+                     });
     s_server.begin();
     logPrintf("%s: web: log at http://<lamp>/, firmware update at /update\n", timeToString().c_str());
 }
 
 void webTick()
 {
-    ElegantOTA.loop(); // restarts the lamp after a successful update
+    ElegantOTA.loop();
     s_logSocket.cleanupClients();
+    if (s_restartAt && (int32_t)(millis() - s_restartAt) >= 0)
+    {
+        logPrintf("%s: web: restarting now (%s): LEDs off first\n", timeToString().c_str(), s_restartWhy);
+        controlStopLeds();
+        delay(300); // let the log line reach the open log pages
+        ESP.restart();
+    }
 }
 #endif

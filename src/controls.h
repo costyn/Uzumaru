@@ -32,5 +32,7 @@ void controlSelectPalette(int16_t index);
 // 0 = hard cut between patterns.
 void controlSetCrossfadeMs(uint16_t ms);
 void controlSetColorOverride(const ColorOverride &o);
+// Stop rendering and send the LEDs black (before a restart, so none is mid-frame).
+void controlStopLeds();
 
 #endif

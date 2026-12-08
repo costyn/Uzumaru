@@ -357,6 +357,12 @@ void controlSetCrossfadeMs(uint16_t ms)
     _taskBufferCrossfade.setIntervalNodelay(max(1, ms / CROSSFADE_STEPS) * TASK_MILLISECOND, TASK_INTERVAL_KEEP);
 }
 
+void controlStopLeds()
+{
+  _taskRunPattern.disable();
+  FastLED.clear(true);
+}
+
 void controlSetColorOverride(const ColorOverride &o)
 {
   g_colorOverride = o;

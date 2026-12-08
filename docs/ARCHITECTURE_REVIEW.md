@@ -80,7 +80,7 @@ auto-negotiation with the module); `m5stack_atoms3_w5500probe` is a standalone W
 The owner wired the W5500 to the pins in `boards/atom_s3_show.h`. The DMX dimmer has a square-law curve. All logging
 goes through `logPrintf()` (`lamp_log.h`, every lamp); the Show edition also serves it live at `http://<lamp>/`
 (websocket `/debug`, last 60 lines kept) and takes firmware over the network with ElegantOTA at `/update` (no password,
-the owner's choice; `pio run -e m5stack_atoms3_show_ota -t upload --upload-port <lamp>`). A control layer (`controls.h`)
+the owner's choice; `UZUMARU_OTA_HOST=<lamp> pio run -e m5stack_atoms3_show_ota -t upload`). A control layer (`controls.h`)
 now sits between the inputs and the runtime; the encoder uses it, meant to behave exactly as before (untested on
 hardware). Design, status checklist and later steps (pixel mode, static IP via the friend's dashboard, Art-Net on the
 home lamp over WiFi): `docs/superpowers/specs/2026-12-02-show-edition-design.md`. espressif32 is pinned to 8.x: 9.0

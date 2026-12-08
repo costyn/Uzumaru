@@ -9,17 +9,19 @@ still open** (its "Status and open items" section is the handover note: keep it 
 
 ## Hardware testing
 
-Only the owner can flash and watch the lamp, but local session on the owner's Mac may flash over USB when a lamp is connected: but ask first. 
-So:
+Only the owner can flash and watch the lamp (a local session on the owner's Mac may flash over USB when a lamp is
+connected, but ask first). So:
 
 - Never say something "works" or was "tested" unless it ran. Say what was checked: compiled for the ESP32, rendered on
-  the desktop, ran under sanitizers, simulated in Wokwi. Hardware-only behaviour (LED timing, the encoder, I2C, power)
-  stays "untested on hardware" until the owner confirms it.
+  the desktop, ran under sanitizers, simulated in Wokwi.
+- Don't tell the owner that you haven't flashed it or that it hasn't run on the lamp: they know only they can do that.
+  Say what you checked, and point out what to watch for at the lamp when a change is risky. The "untested on hardware"
+  note belongs in commit messages and `docs/ARCHITECTURE_REVIEW.md`, not in every reply.
 - Prefer changes you can verify with the tools below. Keep risky runtime changes small, separate, and listed in the
   commit message so the owner knows what to try first at the lamp.
 - When something only fails on the lamp, give the owner small A/B builds (extra PlatformIO environments) rather than
-  guesses: that is how the S3 FastLED problem was found. Boot logs (`pio device monitor`) show the reset reason and the
-  setup stages.
+  guesses: that is how the S3 FastLED problem was found. Boot logs (`pio device monitor`, or the Show edition's web log
+  at `http://<lamp>/`) show the reset reason and the setup stages.
 
 ## Build and verify
 
