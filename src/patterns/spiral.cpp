@@ -166,7 +166,7 @@ void Bloom(CRGB *ledBuffer)
     if (generation != announced)
     {
         announced = generation;
-        Serial.printf("%s: Bloom(): planting palette %s\n", timeToString().c_str(), paletteNames[newIndex]);
+        logPrintf("%s: Bloom(): planting palette %s\n", timeToString().c_str(), paletteNames[newIndex]);
     }
     uint8_t shimmer = phase16(0.5f) >> 8;
     const float tail = 24;          // seeds over which a new seed settles from white to its colour

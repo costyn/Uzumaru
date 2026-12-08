@@ -26,23 +26,23 @@ static void onNetworkEvent(arduino_event_id_t event, arduino_event_info_t)
         ETH.macAddress(mac);
         snprintf(s_hostname, sizeof s_hostname, "uzumaru-show-%02x%02x", mac[4], mac[5]);
         ETH.setHostname(s_hostname);
-        Serial.printf("%s: %s: Ethernet started as %s\n", timeToString().c_str(), SGN, s_hostname);
+        logPrintf("%s: %s: Ethernet started as %s\n", timeToString().c_str(), SGN, s_hostname);
         break;
     }
     case ARDUINO_EVENT_ETH_CONNECTED:
-        Serial.printf("%s: %s: link up\n", timeToString().c_str(), SGN);
+        logPrintf("%s: %s: link up\n", timeToString().c_str(), SGN);
         break;
     case ARDUINO_EVENT_ETH_GOT_IP:
         s_connected = true;
-        Serial.printf("%s: %s: got IP %s\n", timeToString().c_str(), SGN, ETH.localIP().toString().c_str());
+        logPrintf("%s: %s: got IP %s\n", timeToString().c_str(), SGN, ETH.localIP().toString().c_str());
         break;
     case ARDUINO_EVENT_ETH_DISCONNECTED:
         s_connected = false;
-        Serial.printf("%s: %s: link down\n", timeToString().c_str(), SGN);
+        logPrintf("%s: %s: link down\n", timeToString().c_str(), SGN);
         break;
     case ARDUINO_EVENT_ETH_STOP:
         s_connected = false;
-        Serial.printf("%s: %s: Ethernet stopped\n", timeToString().c_str(), SGN);
+        logPrintf("%s: %s: Ethernet stopped\n", timeToString().c_str(), SGN);
         break;
     default:
         break;
@@ -54,13 +54,13 @@ void networkSetup()
     // Ethernet only: the radios stay off
     WiFi.mode(WIFI_OFF);
     btStop();
-    Serial.printf("%s: network: W5500 on SCK %d, MOSI %d, MISO %d, CS %d, INT %d, RST %d\n", timeToString().c_str(),
-                  W5500_SCK, W5500_MOSI, W5500_MISO, W5500_CS, W5500_INT, W5500_RST);
+    logPrintf("%s: network: W5500 on SCK %d, MOSI %d, MISO %d, CS %d, INT %d, RST %d\n", timeToString().c_str(),
+              W5500_SCK, W5500_MOSI, W5500_MISO, W5500_CS, W5500_INT, W5500_RST);
     s_ethSPI.begin(W5500_SCK, W5500_MISO, W5500_MOSI, W5500_CS);
     Network.onEvent(onNetworkEvent);
     // The INT pin matters: without it the driver misses incoming packets (DHCP replies).
     if (!ETH.begin(ETH_PHY_W5500, 0, W5500_CS, W5500_INT, W5500_RST, s_ethSPI))
-        Serial.printf("%s: network: W5500 not found (check the wiring)\n", timeToString().c_str());
+        logPrintf("%s: network: W5500 not found (check the wiring)\n", timeToString().c_str());
 }
 
 bool networkConnected()
@@ -86,8 +86,8 @@ static void setLinkMode(bool fixed)
     }
     esp_err_t err = esp_eth_start(eth);
     s_fixedLink = fixed;
-    Serial.printf("%s: network: no Ethernet link, now trying %s%s\n", timeToString().c_str(),
-                  fixed ? "fixed 100 Mbit/s half duplex" : "auto-negotiation", err == ESP_OK ? "" : " (start FAILED)");
+    logPrintf("%s: network: no Ethernet link, now trying %s%s\n", timeToString().c_str(),
+              fixed ? "fixed 100 Mbit/s half duplex" : "auto-negotiation", err == ESP_OK ? "" : " (start FAILED)");
 }
 
 void networkTick()
@@ -98,16 +98,18 @@ void networkTick()
         if (!s_mdnsStarted && s_hostname[0])
         {
             s_mdnsStarted = MDNS.begin(s_hostname);
-            Serial.printf("%s: network: mDNS %s.local %s\n", timeToString().c_str(), s_hostname,
-                          s_mdnsStarted ? "started" : "FAILED");
+            if (s_mdnsStarted)
+                MDNS.addService("http", "tcp", 80); // the log page and firmware update
+            logPrintf("%s: network: mDNS %s.local %s\n", timeToString().c_str(), s_hostname,
+                      s_mdnsStarted ? "started" : "FAILED");
         }
         return;
     }
     if (ETH.linkUp())
     {
-        Serial.printf("%s: network: link up (%u Mbit/s, %s duplex, %s), waiting for DHCP\n", timeToString().c_str(),
-                      ETH.linkSpeed(), ETH.fullDuplex() ? "full" : "half",
-                      s_fixedLink ? "fixed" : "auto-negotiated");
+        logPrintf("%s: network: link up (%u Mbit/s, %s duplex, %s), waiting for DHCP\n", timeToString().c_str(),
+                  ETH.linkSpeed(), ETH.fullDuplex() ? "full" : "half",
+                  s_fixedLink ? "fixed" : "auto-negotiated");
         return; // no IP: the DHCP server, or the INT pin (incoming packets are signalled on it)
     }
     // No link for a whole tick (5 s): try the other link mode. Some ports never

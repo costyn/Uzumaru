@@ -40,9 +40,22 @@ pio run -e m5stack_atoms3_show -t upload
 pio device monitor
 ```
 
+**Over the network (no USB):** once the lamp is on the network, open `http://uzumaru-show-XXXX.local/` (or its IP) for
+the live log; it starts with the last 60 lines, so the boot messages are there too. New firmware goes over the network
+as well, either from PlatformIO:
+
+```bash
+pio run -e m5stack_atoms3_show_ota -t upload --upload-port uzumaru-show-XXXX.local
+```
+
+or by uploading `.pio/build/m5stack_atoms3_show/firmware.bin` on the lamp's `/update` page. Neither needs a password, so
+anyone on the same network can do it. USB and PoE together feed two 5 V supplies into one circuit: use the network log,
+or a USB "power blocker" adapter (passes data, not power), rather than plugging both in.
+
 ## First test at the lamp
 
-1. Power it, with a USB cable to the computer for the log. Without Art-Net it runs the normal playlist.
+1. Power it from PoE and open its log page (see above), or use USB for power and log instead (not both). Without
+   Art-Net it runs the normal playlist.
 2. The log should show `Ethernet started as uzumaru-show-XXXX`, `link up`, then `got IP 192.168.x.y`. If it says
    `W5500 not found`, check the wiring and pins; if `link up` never comes, the cable/switch; if no IP, the DHCP server
    or the INT pin.

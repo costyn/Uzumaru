@@ -32,10 +32,10 @@ static void logProfile1(const Profile1 &p)
         snprintf(crossfade, sizeof crossfade, "cut");
     else
         snprintf(crossfade, sizeof crossfade, "%.1f s", p.crossfadeMs / 1000.0f);
-    Serial.printf("%s: artnet: dimmer %u, gobo %s, speed %s, macro %s, colour (%u,%u,%u) amount %u, desaturate %u, "
-                  "crossfade %s\n",
-                  timeToString().c_str(), p.brightness, gobo, speed, macro, p.colour.colour.r, p.colour.colour.g,
-                  p.colour.colour.b, p.colour.amount, p.colour.desaturate, crossfade);
+    logPrintf("%s: artnet: dimmer %u, gobo %s, speed %s, macro %s, colour (%u,%u,%u) amount %u, desaturate %u, "
+              "crossfade %s\n",
+              timeToString().c_str(), p.brightness, gobo, speed, macro, p.colour.colour.r, p.colour.colour.g,
+              p.colour.colour.b, p.colour.amount, p.colour.desaturate, crossfade);
 }
 
 // Touch only the controls whose values changed: re-setting the others would
@@ -73,8 +73,8 @@ static void onDmx(const uint8_t *data, uint16_t size, const ArtDmxMetadata &, co
     if (!s_inControl)
     {
         s_inControl = true;
-        Serial.printf("%s: artnet: Art-Net from %s: DMX in control\n", timeToString().c_str(),
-                      remote.ip.toString().c_str());
+        logPrintf("%s: artnet: Art-Net from %s: DMX in control\n", timeToString().c_str(),
+                  remote.ip.toString().c_str());
         applyProfile1(p, PROFILE1_CHANGED_ALL); // the first packet sets everything, even all zeros
         return;
     }
@@ -87,8 +87,8 @@ void artnetSetup()
     s_artnet.setArtPollReplyConfigShortName("Uzumaru Show");
     s_artnet.setArtPollReplyConfigLongName("Uzumaru Show: Fibonacci spiral LED lamp, profile 1");
     s_artnet.subscribeArtDmxUniverse((uint16_t)ARTNET_UNIVERSE, onDmx);
-    Serial.printf("%s: artnet: listening on universe %d, start address %d\n", timeToString().c_str(),
-                  ARTNET_UNIVERSE, DMX_START_ADDRESS);
+    logPrintf("%s: artnet: listening on universe %d, start address %d\n", timeToString().c_str(),
+              ARTNET_UNIVERSE, DMX_START_ADDRESS);
 }
 
 void artnetPoll()

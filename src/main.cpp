@@ -30,6 +30,7 @@
 #ifdef UZUMARU_ARTNET
 #include "show_network.h"
 #include "show_artnet.h"
+#include "show_web.h"
 #endif
 #include "audio.h"
 
@@ -90,6 +91,8 @@ Task _taskEncoderAnimation(25 * TASK_MILLISECOND, TASK_FOREVER, &updateEncoderId
 Task _taskArtnet(2 * TASK_MILLISECOND, TASK_FOREVER, &artnetPoll);
 // Logs what the Ethernet chip reports until there is an IP, then starts mDNS
 Task _taskNetworkStatus(5 * TASK_SECOND, TASK_FOREVER, &networkTick);
+// Firmware updates (restart when done) and closing old log pages
+Task _taskWeb(TASK_SECOND, TASK_FOREVER, &webTick);
 #endif
 
 void setup()
@@ -99,16 +102,20 @@ void setup()
   initializeLEDs();
   FastLED.show();
   initializeSerial();
+#ifdef UZUMARU_ARTNET
+  webLogBegin();
+#endif
   delay(500); // power-up delay; let the encoder start up and other stuff settle
-  Serial.printf("%s: setup(): %s, LEDs on GPIO %d, reset reason: %s\n", timeToString().c_str(),
-                BOARD_NAME, DATA_PIN, resetReasonName());
+  logPrintf("%s: setup(): %s, LEDs on GPIO %d, reset reason: %s\n", timeToString().c_str(),
+            BOARD_NAME, DATA_PIN, resetReasonName());
 #if HAS_ENCODER
   encoderSetup();
-  Serial.printf("%s: setup(): encoder ready\n", timeToString().c_str());
+  logPrintf("%s: setup(): encoder ready\n", timeToString().c_str());
 #endif
 #ifdef UZUMARU_ARTNET
   networkSetup(); // DHCP completes in the background; the lamp runs meanwhile
   artnetSetup();
+  webSetup();
 #endif
 
   _runner.init();
@@ -124,6 +131,7 @@ void setup()
 #ifdef UZUMARU_ARTNET
   _runner.addTask(_taskArtnet);
   _runner.addTask(_taskNetworkStatus);
+  _runner.addTask(_taskWeb);
 #endif
 
   _runner.addTask(_taskBufferCrossfade);
@@ -141,6 +149,7 @@ void setup()
 #ifdef UZUMARU_ARTNET
   _taskArtnet.enable();
   _taskNetworkStatus.enableDelayed(5 * TASK_SECOND);
+  _taskWeb.enable();
 #endif
 
   // Seed both random generators from the ESP32's hardware RNG
@@ -149,7 +158,7 @@ void setup()
   random16_set_seed(random());
   // Pick a random palette on start
   changePalette();
-  Serial.printf("%s: setup(): done, running\n", timeToString().c_str());
+  logPrintf("%s: setup(): done, running\n", timeToString().c_str());
 }
 
 // Why the chip last started: a BROWNOUT means the supply sagged (too much LED
@@ -260,8 +269,8 @@ void controlStepPattern(int8_t direction)
   } while (next == activePattern); // never render one pattern into both buffers
 
   // say straight away where we're going, not only once the crossfade is done
-  Serial.printf("%s: %s: %s -> %u/%u %s (crossfading)\n", timeToString().c_str(), SGN,
-                direction > 0 ? "next" : "previous", (unsigned)next + 1, (unsigned)gPatternCount, gPatterns[next].name);
+  logPrintf("%s: %s: %s -> %u/%u %s (crossfading)\n", timeToString().c_str(), SGN,
+            direction > 0 ? "next" : "previous", (unsigned)next + 1, (unsigned)gPatternCount, gPatterns[next].name);
   s_pendingPattern = -1;
   startTransitionTo(next);
 }
@@ -278,8 +287,8 @@ void controlSelectPattern(uint8_t index)
   }
   if (index == activePatternNumber())
     return;
-  Serial.printf("%s: controlSelectPattern(): -> %u/%u %s\n", timeToString().c_str(),
-                (unsigned)index + 1, (unsigned)gPatternCount, gPatterns[index].name);
+  logPrintf("%s: controlSelectPattern(): -> %u/%u %s\n", timeToString().c_str(),
+            (unsigned)index + 1, (unsigned)gPatternCount, gPatterns[index].name);
   startTransitionTo(index);
 }
 
@@ -372,7 +381,7 @@ void bufferBlendDone()
   _renderBuffer = _renderBuffer == BUFFER1 ? BUFFER2 : BUFFER1;
   _taskBufferCrossfade.setIterations(CROSSFADE_STEPS); // reset iterations for next run
 
-  Serial.printf("%s: %s: crossfade done, rendering to buffer %s\n", timeToString().c_str(), SGN, _renderBuffer == BUFFER1 ? "1" : "2");
+  logPrintf("%s: %s: crossfade done, rendering to buffer %s\n", timeToString().c_str(), SGN, _renderBuffer == BUFFER1 ? "1" : "2");
   printPatternAndPalette();
   if (s_pendingPattern >= 0)
   {
@@ -386,7 +395,7 @@ void printPatternAndPalette()
 {
   constexpr const char *SGN = "printPatternAndPalette()";
   uint8_t pattern = _renderBuffer == BUFFER1 ? gBuffer1PatternNumber : gBuffer2PatternNumber;
-  Serial.printf("%s: %s: Pattern: %s \tPalette: %s\n", timeToString().c_str(), SGN, gPatterns[pattern].name, paletteNames[gCurrentPaletteNumber]);
+  logPrintf("%s: %s: Pattern: %s \tPalette: %s\n", timeToString().c_str(), SGN, gPatterns[pattern].name, paletteNames[gCurrentPaletteNumber]);
 }
 
 void initializeSerial()
@@ -443,7 +452,7 @@ void changeToBrightness()
   if (changeToTarget(g_targetBrightness, g_currentBrightness))
   {
     _taskChangeToBrightness.disable();
-    Serial.printf("%s: %s: Brightness adjusted to %u\n", timeToString().c_str(), SGN, g_currentBrightness);
+    logPrintf("%s: %s: Brightness adjusted to %u\n", timeToString().c_str(), SGN, g_currentBrightness);
   }
   FastLED.setBrightness(g_currentBrightness);
 }

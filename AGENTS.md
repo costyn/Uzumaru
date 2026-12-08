@@ -64,6 +64,8 @@ tools/wokwi/smoke.sh                                             # Wokwi boot te
   with hideakitai/ArtNet's `ArtnetETH.h`, no encoder (`HAS_ENCODER 0`). Inputs change the lamp only through
   `controls.h`. The gobo and colour-macro lists in `show_profile.cpp` are **append-only** (saved desk scenes use their
   numbers); a new playlist pattern or palette must be appended there too, or `--selftest` fails.
+- Log with `logPrintf()` (`lamp_log.h`, via `globals.h`), not `Serial.printf()`: the Show edition also sends every
+  line to its web log page (`show_web.cpp`, ElegantOTA at `/update`).
 - `src/config.h`: tuning constants. `src/globals.h`: shared state and the `Pattern {name, render}` type.
 - Patterns are `void Name(CRGB *ledBuffer)` and must draw into the buffer they are given, never into `leds[]` or a
   specific buffer: two patterns render at once while crossfading. Register them in `src/patterns/playlist.cpp` with

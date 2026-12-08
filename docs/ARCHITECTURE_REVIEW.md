@@ -50,7 +50,7 @@ split (checked with the desktop renderer). The clock change (#2) alters frames o
 0.07/255). All patterns run clean under AddressSanitizer and UndefinedBehaviorSanitizer at normal, reversed and maximum
 speed and after 60 h of simulated uptime.
 
-## Status and open items (November 2026)
+## Status and open items (December 2026)
 
 **On the lamp:** both boards run the current `main`. The owner reviewed every pattern on an Atom Lite at the power-on
 defaults and the pattern guidelines in `AGENTS.md` come from that review. Since then, Bloom's glint (deeper) and palette
@@ -77,14 +77,23 @@ its logic passes the desktop self-tests. **At the lamp (8 December):** Ethernet 
 from `tools/artnet_send.py` work; still unconfirmed: a real desk, the colour override, the 2000 mA budget. The W5500
 link auto-negotiates and falls back to fixed 100 Mbit half duplex (a FRITZ!Box 7590 port never finished
 auto-negotiation with the module); `m5stack_atoms3_w5500probe` is a standalone W5500 test firmware.
-The W5500 pins in `boards/atom_s3_show.h` are placeholders until the owner picks them. A control layer (`controls.h`)
+The owner wired the W5500 to the pins in `boards/atom_s3_show.h`. The DMX dimmer has a square-law curve. All logging
+goes through `logPrintf()` (`lamp_log.h`, every lamp); the Show edition also serves it live at `http://<lamp>/`
+(websocket `/debug`, last 60 lines kept) and takes firmware over the network with ElegantOTA at `/update` (no password,
+the owner's choice; `pio run -e m5stack_atoms3_show_ota -t upload --upload-port <lamp>`). A control layer (`controls.h`)
 now sits between the inputs and the runtime; the encoder uses it, meant to behave exactly as before (untested on
 hardware). Design, status checklist and later steps (pixel mode, static IP via the friend's dashboard, Art-Net on the
 home lamp over WiFi): `docs/superpowers/specs/2026-12-02-show-edition-design.md`. espressif32 is pinned to 8.x: 9.0
 (Arduino-ESP32 4.0) breaks the S3 build through FastLED 3.9.15.
 
 **Open:**
-- Show edition: the owner's first test at the lamp (`docs/show/README.md`), and the real W5500 pins.
+- Show edition: the colour override, a real desk, the web log and OTA updates are untested on the lamp.
+- **Power budget: measure it.** `FastLED.setMaxPowerInVoltsAndMilliamps()` (main.cpp) scales brightness down from its
+  own LED model, which the owner found very conservative. At 2000 mA (Show) busy full-colour patterns (Flower, Spiral,
+  ColorWheel, Bloom, PolarNoise...) are held near brightness 150, so the top of the dimmer does nothing for them.
+  Measure the real current with a multimeter (white and a few busy patterns at full brightness, per board), then raise
+  `MAX_POWER_MILLIAMPS` in `boards/*.h` to what the supply really allows, or scale FastLED's estimate by a measured
+  factor.
 - beatsense reading (`-D UZUMARU_BEATSENSE`) compiles but has never talked to a real board.
 - Wokwi CI needs a `WOKWI_CLI_TOKEN` secret, which the owner could not set from the iOS app.
 - The owner's local PlatformIO had stale global platforms (pioarduino 55.3.34 reinstalling `mklittlefs` on every run,

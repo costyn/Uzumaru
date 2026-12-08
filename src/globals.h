@@ -8,6 +8,7 @@
 #include <TaskSchedulerDeclarations.h> // the full <TaskScheduler.h> is included once, in main.cpp
 
 #include "config.h"
+#include "lamp_log.h"
 
 enum RenderBuffer
 {

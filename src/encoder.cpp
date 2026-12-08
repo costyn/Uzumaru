@@ -101,7 +101,7 @@ static void encoder_onChange(i2cEncoderLibV2 *obj)
     case SPEED:
         setEncoderColor(obj, SPEED);
         controlSetSpeed(g_animationSpeed + (increasing ? ANIMATION_SPEED_STEP : -ANIMATION_SPEED_STEP));
-        Serial.printf("%s: %s: Animation Speed: %.2f\n", timeToString().c_str(), SGN, g_animationSpeed);
+        logPrintf("%s: %s: Animation Speed: %.2f\n", timeToString().c_str(), SGN, g_animationSpeed);
         break;
 
     case PLAYLIST:
@@ -116,7 +116,7 @@ static void encoder_onChange(i2cEncoderLibV2 *obj)
         uint32_t now = millis();
         if (direction == -lastDirection && now - lastStepMs < PLAYLIST_REVERSE_GUARD_MS)
         {
-            Serial.printf("%s: %s: ignored a quick reversal\n", timeToString().c_str(), SGN);
+            logPrintf("%s: %s: ignored a quick reversal\n", timeToString().c_str(), SGN);
             break;
         }
         lastStepMs = now;
@@ -161,13 +161,13 @@ static void encoder_doubleClick(i2cEncoderLibV2 *obj)
         {
             obj->writeRGBCode(0x0000FF); // Dark Blue
             controlSetAutoplay(false);
-            Serial.printf("%s: %s: Disabling change pattern\n", timeToString().c_str(), SGN);
+            logPrintf("%s: %s: Disabling change pattern\n", timeToString().c_str(), SGN);
         }
         else
         {
             obj->writeRGBCode(0xFFFFFF); // White
             controlSetAutoplay(true);
-            Serial.printf("%s: %s: Initiating change pattern\n", timeToString().c_str(), SGN);
+            logPrintf("%s: %s: Initiating change pattern\n", timeToString().c_str(), SGN);
         }
     }
 }
@@ -177,7 +177,7 @@ static void setEncoderState(i2cEncoderLibV2 *obj, EncoderState state)
     static const char *const names[] = {"BRIGHTNESS", "SPEED", "PLAYLIST"};
     setEncoderColor(obj, state);
     g_encoderState = state;
-    Serial.printf("%s: setEncoderState(): EncoderState: %s\n", timeToString().c_str(), names[state]);
+    logPrintf("%s: setEncoderState(): EncoderState: %s\n", timeToString().c_str(), names[state]);
 }
 
 static void setEncoderColor(i2cEncoderLibV2 *obj, EncoderState state)
