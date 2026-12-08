@@ -18,7 +18,7 @@ void logPrintf(const char *format, ...)
     va_start(args, format);
     vsnprintf(message, sizeof message, format, args);
     va_end(args);
-    logPrintf("%s", message);
+    Serial.printf("%s", message); // the one place that writes to Serial directly
 
     LogSink sink = s_sink;
     if (!sink)

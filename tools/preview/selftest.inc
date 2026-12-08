@@ -196,6 +196,19 @@ static std::string selftest_idempotentApply()
     return "";
 }
 
+// logPrintf must reach the sink once, without the newline (and must not call itself)
+static std::string s_logged;
+static int s_logCalls = 0;
+static void selftestSink(const char *m) { s_logged = m; s_logCalls++; }
+static std::string selftest_logPrintf()
+{
+    logSetSink(selftestSink);
+    logPrintf("%s %d\n", "hello", 42);
+    logSetSink(nullptr);
+    if (s_logCalls != 1) return "sink called " + std::to_string(s_logCalls) + " times";
+    return s_logged == "hello 42" ? "" : "got '" + s_logged + "'";
+}
+
 static std::string selftest_changesDimmerOnly()
 {
     // A desk fading the dimmer must not touch the crossfade (it would stall a running fade)
@@ -250,6 +263,7 @@ static const struct
     SELFTEST(selftest_lastChannelsOfUniverse),
     SELFTEST(selftest_idempotentApply),
     SELFTEST(selftest_changesDimmerOnly),
+    SELFTEST(selftest_logPrintf),
     SELFTEST(selftest_changesEachField),
 };
 
