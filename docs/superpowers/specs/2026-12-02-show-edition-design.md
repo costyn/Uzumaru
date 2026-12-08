@@ -127,8 +127,8 @@ At amount 0 and desaturate 0 the frame is untouched, bit for bit (skip the pass 
   `main.cpp`'s globals and tasks. Needed new ability: jump to pattern *n* (today only next/previous exists).
   The encoder builds keep their current behaviour.
 - Encoder code and tasks are compiled only when the board has an encoder; Art-Net and Ethernet only with
-  `UZUMARU_ARTNET`. Network setup in its own file (`network.cpp`), Art-Net in `artnet.cpp`, so WiFi for the Flower can
-  later reuse `artnet.cpp`.
+  `UZUMARU_ARTNET`. Network setup in its own file (`show_network.cpp`), Art-Net in `show_artnet.cpp`, so WiFi for the Flower can
+  later reuse `show_artnet.cpp`.
 - CI: build the new env too.
 
 ## Verification
@@ -174,8 +174,8 @@ Legend: ☐ to do · ◐ in progress · ✔ done (with how it was checked) · �
   that fade ends). Both home envs compile; 38 patterns render byte-identical before/after. Encoder: untested on hardware.
 - ✔ `m5stack_atoms3_show` env + `atom_s3_show.h`; encoder compiled out (`HAS_ENCODER 0`). Compiles: 1.03 MB flash of
   3.3 MB, 53 KB RAM. W5500 pins are placeholders.
-- ✔ Ethernet bring-up (`network.cpp`) per the guide. Compiles. 🔦 link + DHCP.
-- ✔ Art-Net receiver (`artnet.cpp`), profile 1, only-on-change, hold-last-look. Desktop tests of decoding and packet
+- ✔ Ethernet bring-up (`show_network.cpp`) per the guide. Compiles. 🔦 link + DHCP.
+- ✔ Art-Net receiver (`show_artnet.cpp`), profile 1, only-on-change, hold-last-look. Desktop tests of decoding and packet
   merging (short packets, start address, end of universe, repeats). 🔦 control from a desk.
 - ✔ Stable gobo (38) and macro (64, bright to dark) lists + generated `docs/show/DMX_CHART.md` (CI checks it is current).
 - ✔ Colour override + desaturate pass. Desktop self-tests; stills of Uzumaki and Octopus viewed. 🔦 on the lamp.

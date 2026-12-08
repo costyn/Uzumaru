@@ -28,8 +28,8 @@
 #include "encoder.h"
 #endif
 #ifdef UZUMARU_ARTNET
-#include "network.h"
-#include "artnet.h"
+#include "show_network.h"
+#include "show_artnet.h"
 #endif
 #include "audio.h"
 

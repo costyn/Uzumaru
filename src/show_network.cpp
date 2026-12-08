@@ -3,7 +3,7 @@
 #include <SPI.h>
 #include <WiFi.h>
 
-#include "network.h"
+#include "show_network.h"
 #include "globals.h"
 
 static SPIClass s_ethSPI(HSPI); // a dedicated SPI bus for the W5500

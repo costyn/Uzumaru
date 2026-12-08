@@ -2,7 +2,7 @@
 #include "globals.h" // FastLED before ArtNet, as the library asks
 #include <ArtnetETH.h>
 
-#include "artnet.h"
+#include "show_artnet.h"
 #include "controls.h"
 #include "show_profile.h"
 
