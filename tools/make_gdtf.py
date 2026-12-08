@@ -48,9 +48,9 @@ def check(root):
     for mode in ft.iter("DMXMode"):
         if mode.get("Geometry") not in geometries:
             errors.append(f"mode {mode.get('Name')}: unknown geometry")
-        offsets = []
+        offsets = {}  # per DMX break (universe)
         for ch in mode.iter("DMXChannel"):
-            offsets.append(int(ch.get("Offset")))
+            offsets.setdefault(ch.get("DMXBreak", "1"), []).append(int(ch.get("Offset")))
             if ch.get("Geometry") not in geometries:
                 errors.append(f"channel {ch.get('Offset')}: unknown geometry {ch.get('Geometry')}")
             for lc in ch.iter("LogicalChannel"):
@@ -69,8 +69,9 @@ def check(root):
                     for n in names:
                         if not n or not NAME_OK.match(n):
                             errors.append(f"channel {ch.get('Offset')}: bad channel set name {n!r}")
-        if offsets != list(range(1, len(offsets) + 1)):
-            errors.append(f"mode {mode.get('Name')}: offsets are not 1..{len(offsets)}")
+        for brk, offs in offsets.items():
+            if offs != list(range(1, len(offs) + 1)) or offs[-1] > 512:
+                errors.append(f"mode {mode.get('Name')}, break {brk}: offsets are not 1..{len(offs)} (max 512)")
     return errors
 
 

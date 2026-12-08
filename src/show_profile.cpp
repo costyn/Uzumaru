@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include "show_profile.h"
+#include "show_pixels.h"
 #include "globals.h"
 #include "palettes.h"
 
@@ -62,11 +63,7 @@ static int16_t listEntry(uint8_t value, uint8_t count)
 Profile1 decodeProfile1(const uint8_t ch[PROFILE1_CHANNELS])
 {
     Profile1 p;
-    // Square-law dimmer curve: the eye sees light roughly logarithmically, so a linear
-    // fader puts all the visible change in its bottom half. Any value above 0 stays lit.
-    uint32_t d = ch[0];
-    uint32_t curved = (d * d * MAX_BRIGHTNESS + 65025 / 2) / 65025;
-    p.brightness = d > 0 && curved == 0 ? 1 : curved;
+    p.brightness = dimmerCurve(ch[0]);
     p.gobo = listEntry(ch[1], gGoboCount);
 
     // 0 = default; 1-126 reverse (1 fastest); 127-129 stopped; 130-255 forward

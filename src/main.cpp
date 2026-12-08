@@ -31,6 +31,7 @@
 #include "show_network.h"
 #include "show_artnet.h"
 #include "show_web.h"
+#include "show_settings.h"
 #endif
 #include "audio.h"
 
@@ -65,6 +66,8 @@ uint8_t _bufferBlendAmount = 0; // blending between buffers
 ColorOverride g_colorOverride = {CRGB::Black, 0, 0};
 static uint16_t s_crossfadeMs = CROSSFADE_TIME;
 static volatile bool s_ledsFrozen = false; // controlFreezeLeds()
+static bool s_pixelMode = false;  // controlPixelFrame() took over the LEDs
+static bool s_pixelFrameNew = false;
 // A pattern selected while a crossfade runs; started when it ends (-1 = none)
 static int16_t s_pendingPattern = -1;
 
@@ -114,6 +117,7 @@ void setup()
   logPrintf("%s: setup(): encoder ready\n", timeToString().c_str());
 #endif
 #ifdef UZUMARU_ARTNET
+  settingsLoad(); // mode, universe and start address from the web page
   networkSetup(); // DHCP completes in the background; the lamp runs meanwhile
   artnetSetup();
   webSetup();
@@ -190,6 +194,16 @@ void runPattern()
 {
   if (s_ledsFrozen)
     return; // the LEDs hold the last frame
+  if (s_pixelMode)
+  {
+    // Art-Net pixel data: show each new frame once; between frames the LEDs hold it
+    if (s_pixelFrameNew)
+    {
+      s_pixelFrameNew = false;
+      FastLED.show();
+    }
+    return;
+  }
   // Update global time accumulator
   // Use g_animationSpeed to control the speed of the patterns
   static unsigned long lastUpdate = 0;
@@ -363,6 +377,19 @@ void controlSetCrossfadeMs(uint16_t ms)
 void controlFreezeLeds(bool frozen)
 {
   s_ledsFrozen = frozen;
+}
+
+void controlPixelFrame(const CRGB *frame)
+{
+  memcpy(leds, frame, NUM_LEDS * sizeof(CRGB));
+  if (!s_pixelMode)
+  {
+    // The playlist stops for good: no more pattern or palette changes in the background
+    _taskChangePattern.disable();
+    _taskChangePalette.disable();
+    s_pixelMode = true;
+  }
+  s_pixelFrameNew = true;
 }
 
 void controlStopLeds()

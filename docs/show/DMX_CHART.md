@@ -132,3 +132,15 @@ From bright to dark: the last ones have dark stretches and leave some gobos most
 | 184-186 | 62 | Rivendell |
 | 187-189 | 63 | Semi Blue |
 | 190-255 | 64 | Vintage |
+
+## Pixel mode
+
+Chosen on the lamp's web page (`http://<lamp>/`), with the universe and start address. A master dimmer (same curve as channel 1 above) and 256 RGB pixels, numbered from the centre outward. Pixels never straddle two universes. With start address 1 on universe U:
+
+| Universe | Channels | Function |
+|----------|----------|----------|
+| U | 1 | Master dimmer |
+| U | 2-511 | pixels 1-170 (red, green, blue each) |
+| U+1 | 1-258 | pixels 171-256 (red, green, blue each) |
+
+The lamp shows a frame once every universe of it has arrived (or on ArtSync, if the sender uses it) and holds the last frame when the data stops. Before the first packet it runs its own playlist.

@@ -4,6 +4,8 @@
 #include <string>
 #include "color_override.h"
 #include "show_profile.h"
+#include "show_pixels.h"
+#include "geometry.h"
 #include "palettes.h"
 
 static std::string fmtRGB(const CRGB &c)
@@ -196,6 +198,75 @@ static std::string selftest_idempotentApply()
     return "";
 }
 
+// Pixel mode: every LED is some pixel exactly once, pixel 1 at the centre
+static std::string selftest_pixelOrder()
+{
+    bool seen[NUM_LEDS] = {false};
+    for (int p = 0; p < PIXEL_COUNT; p++)
+    {
+        uint8_t led = pixelLed(p);
+        if (seen[led]) return "LED " + std::to_string(led) + " twice";
+        seen[led] = true;
+    }
+    uint8_t centre = 0;
+    for (int led = 1; led < NUM_LEDS; led++)
+        if (ledRadius[led] < ledRadius[centre]) centre = led;
+    return pixelLed(0) == centre ? "" : "pixel 1 is not the centre LED";
+}
+
+static std::string selftest_pixelAddressing()
+{
+    // start 1: dimmer + 170 pixels, then 86
+    if (pixelUniverseCount(1) != 2) return "start 1: universes";
+    if (pixelsInPart(0, 1) != 170 || pixelsInPart(1, 1) != 86) return "start 1: split";
+    if (pixelPartFirstChannel(0, 1) != 2 || pixelPartFirst(1, 1) != 170 || pixelPartFirstChannel(1, 1) != 1)
+        return "start 1: channels";
+    // start 100: 137 pixels fit after the dimmer, 119 follow
+    if (pixelsInPart(0, 100) != 137 || pixelsInPart(1, 100) != 119 || pixelUniverseCount(100) != 2)
+        return "start 100";
+    // start 510: no pixel fits after the dimmer: 170 + 86 in two more universes
+    if (pixelsInPart(0, 510) != 0 || pixelsInPart(1, 510) != 170 || pixelsInPart(2, 510) != 86 ||
+        pixelUniverseCount(510) != 3)
+        return "start 510";
+    for (uint16_t start : {1, 2, 100, 300, 509, 510, 512})
+    {
+        int total = 0;
+        for (uint8_t part = 0; part < pixelUniverseCount(start); part++)
+        {
+            total += pixelsInPart(part, start);
+            int last = pixelPartFirstChannel(part, start) + 3 * pixelsInPart(part, start) - 1;
+            if (last > 512) return "start " + std::to_string(start) + ": past channel 512";
+        }
+        if (total != PIXEL_COUNT) return "start " + std::to_string(start) + ": " + std::to_string(total) + " pixels";
+    }
+    return "";
+}
+
+static std::string selftest_pixelMerge()
+{
+    uint8_t u0[512] = {0}, u1[512] = {0};
+    u0[0] = 200; // dimmer
+    for (int p = 0; p < PIXEL_COUNT; p++)
+    {
+        uint8_t *ch = p < 170 ? &u0[1 + 3 * p] : &u1[3 * (p - 170)];
+        ch[0] = p; ch[1] = 255 - p; ch[2] = 7;
+    }
+    CRGB frame[NUM_LEDS];
+    uint8_t dimmer = 0;
+    pixelsMergeDmx(0, u0, 512, 1, dimmer, frame);
+    pixelsMergeDmx(1, u1, 258, 1, dimmer, frame);
+    if (dimmer != 200) return "dimmer";
+    for (int p = 0; p < PIXEL_COUNT; p++)
+        if (frame[pixelLed(p)] != CRGB(p, 255 - p, 7)) return "pixel " + std::to_string(p + 1);
+    // A short packet changes only the pixels it reaches
+    uint8_t shortPacket[8] = {50, 1, 2, 3, 4, 5, 6, 9};
+    pixelsMergeDmx(0, shortPacket, 8, 1, dimmer, frame);
+    if (dimmer != 50 || frame[pixelLed(0)] != CRGB(1, 2, 3) || frame[pixelLed(1)] != CRGB(4, 5, 6) ||
+        frame[pixelLed(2)] != CRGB(2, 253, 7))
+        return "short packet";
+    return "";
+}
+
 // logPrintf must reach the sink once, without the newline (and must not call itself)
 static std::string s_logged;
 static int s_logCalls = 0;
@@ -264,6 +335,9 @@ static const struct
     SELFTEST(selftest_idempotentApply),
     SELFTEST(selftest_changesDimmerOnly),
     SELFTEST(selftest_logPrintf),
+    SELFTEST(selftest_pixelOrder),
+    SELFTEST(selftest_pixelAddressing),
+    SELFTEST(selftest_pixelMerge),
     SELFTEST(selftest_changesEachField),
 };
 
@@ -367,19 +441,53 @@ static int printQxf()
     printCapability(2, 255, "Short to 10 s");
     printf(" </Channel>\n");
 
+    // Pixel mode: a channel per colour per pixel (QLC+ names channels per fixture)
+    static const char *const colour[] = {"Red", "Green", "Blue"};
+    static const char *const preset[] = {"IntensityRed", "IntensityGreen", "IntensityBlue"};
+    for (int p = 1; p <= PIXEL_COUNT; p++)
+        for (int c = 0; c < 3; c++)
+            printf(" <Channel Name=\"%s %d\" Preset=\"%s\"/>\n", colour[c], p, preset[c]);
+
     static const char *const order[] = {"Dimmer", "Gobo (pattern)", "Speed", "Colour macro (palette)",
                                         "Override red", "Override green", "Override blue", "Override amount",
                                         "Desaturate", "Crossfade time"};
     printf(" <Mode Name=\"Profile 1 (10 channels)\">\n");
     for (int i = 0; i < PROFILE1_CHANNELS; i++)
         printf("  <Channel Number=\"%d\">%s</Channel>\n", i, order[i]);
-    printf(" </Mode>\n</FixtureDefinition>\n");
+    printf(" </Mode>\n");
+
+    // QLC+ fixtures live in one universe: pixel mode is two modes, patched as two fixtures
+    // (part 1 at the start address of universe U, part 2 at address 1 of U+1). Start address 1.
+    for (uint8_t part = 0; part < pixelUniverseCount(1); part++)
+    {
+        uint16_t first = pixelPartFirst(part, 1), count = pixelsInPart(part, 1);
+        printf(" <Mode Name=\"Pixels part %d (pixels %u-%u)\">\n", part + 1, first + 1, first + count);
+        int n = 0;
+        if (part == 0)
+            printf("  <Channel Number=\"%d\">Dimmer</Channel>\n", n++);
+        int firstChannel = n;
+        for (uint16_t i = 0; i < count; i++)
+            for (int c = 0; c < 3; c++)
+                printf("  <Channel Number=\"%d\">%s %u</Channel>\n", n++, colour[c], first + i + 1);
+        for (uint16_t i = 0; i < count; i++)
+        {
+            int ch = firstChannel + 3 * i;
+            printf("  <Head>\n   <Channel>%d</Channel>\n   <Channel>%d</Channel>\n   <Channel>%d</Channel>\n  </Head>\n", ch,
+                   ch + 1, ch + 2);
+        }
+        printf(" </Mode>\n");
+    }
+    printf("</FixtureDefinition>\n");
     return 0;
 }
 
 // `preview --gdtf`: description.xml of a GDTF fixture type (GDTF 1.2) for profile 1, from the
 // same lists. tools/make_gdtf.py packs it into docs/show/Lazarus_Lightworks@Uzumaru_Show.gdtf.
 // Body: 185 mm across, 55 mm deep, 0.75 kg (the owner's lamp); the face glows (BeamType Glow).
+// Distance across the LEDs (geometry.h's 0-255), in metres: 160 mm between the centres of opposite outer-ring LEDs,
+// measured on the owner's lamp.
+#define GDTF_PIXEL_SPAN_M 0.160f
+
 static std::string gdtfName(const char *s)
 {
     // GDTF Name values allow letters, digits, space and "#%'()*+-/:;<=>@_` (Annex C)
@@ -464,6 +572,7 @@ static int printGdtf()
            "    <Models>\n"
            "      <Model Name=\"Body\" Length=\"0.185\" Width=\"0.185\" Height=\"0.053\" PrimitiveType=\"Cylinder\"/>\n"
            "      <Model Name=\"Face\" Length=\"0.185\" Width=\"0.185\" Height=\"0.002\" PrimitiveType=\"Cylinder\"/>\n"
+           "      <Model Name=\"Pixel\" Length=\"0.008\" Width=\"0.008\" Height=\"0.001\" PrimitiveType=\"Cylinder\"/>\n"
            "    </Models>\n"
            "    <Geometries>\n"
            "      <Geometry Name=\"Body\" Model=\"Body\" Position=\"{1,0,0,0}{0,1,0,0}{0,0,1,0}{0,0,0,1}\">\n"
@@ -471,9 +580,21 @@ static int printGdtf()
            "        <Beam Name=\"Beam\" Model=\"Face\" Position=\"{1,0,0,0}{0,1,0,0}{0,0,1,-0.0275}{0,0,0,1}\" "
            "LampType=\"LED\" PowerConsumption=\"%d\" LuminousFlux=\"400\" ColorTemperature=\"6500\" BeamAngle=\"120\" "
            "FieldAngle=\"160\" BeamRadius=\"0.0925\" BeamType=\"Glow\" ColorRenderingIndex=\"80\"/>\n"
-           "      </Geometry>\n"
-           "    </Geometries>\n",
+           ,
            (int)(MAX_POWER_MILLIAMPS * 5 / 1000));
+    // Pixel mode: one light per LED at its place on the disc (geometry.h; 0-255 spans PIXEL_SPAN_M)
+    for (int p = 0; p < PIXEL_COUNT; p++)
+    {
+        uint8_t led = pixelLed(p);
+        float x = (ledX[led] - 127.5f) / 255.0f * GDTF_PIXEL_SPAN_M;
+        float y = (127.5f - ledY[led]) / 255.0f * GDTF_PIXEL_SPAN_M;
+        printf("        <Beam Name=\"Pixel %d\" Model=\"Pixel\" Position=\"{1,0,0,%.4f}{0,1,0,%.4f}{0,0,1,-0.0285}{0,0,0,1}\" "
+               "LampType=\"LED\" PowerConsumption=\"0.2\" LuminousFlux=\"2\" BeamAngle=\"120\" FieldAngle=\"120\" "
+               "BeamRadius=\"0.004\" BeamType=\"Glow\"/>\n",
+               p + 1, x, y);
+    }
+    printf("      </Geometry>\n"
+           "    </Geometries>\n");
 
     printf("    <DMXModes>\n"
            "      <DMXMode Name=\"Profile 1\" Description=\"10 channels; 0 means default on every channel\" "
@@ -512,6 +633,33 @@ static int printGdtf()
     gdtfSet(1, "Hard cut");
     gdtfSet(2, "Short to 10 s");
     gdtfChannelEnd();
+    printf("        </DMXChannels>\n"
+           "        <Relations/>\n"
+           "        <FTMacros/>\n"
+           "      </DMXMode>\n");
+
+    // Pixel mode, start address 1: break 1 = the dimmer and pixels 1-170, break 2 = pixels 171-256
+    printf("      <DMXMode Name=\"Pixels\" Description=\"Master dimmer + 256 RGB pixels from the centre outward; "
+           "two universes (DMX breaks), start address 1\" Geometry=\"Body\">\n"
+           "        <DMXChannels>\n"
+           "        <DMXChannel DMXBreak=\"1\" Offset=\"1\" Highlight=\"255/1\" Geometry=\"Body\">\n"
+           "          <LogicalChannel Attribute=\"Dimmer\" Snap=\"No\" Master=\"Grand\">\n"
+           "            <ChannelFunction Name=\"Dimmer\" Attribute=\"Dimmer\" OriginalAttribute=\"Master dimmer "
+           "(square-law curve)\" DMXFrom=\"0/1\" Default=\"0/1\" PhysicalFrom=\"0\" PhysicalTo=\"1\"/>\n"
+           "          </LogicalChannel>\n"
+           "        </DMXChannel>\n");
+    static const char *const rgb[] = {"ColorAdd_R", "ColorAdd_G", "ColorAdd_B"};
+    for (uint8_t part = 0; part < pixelUniverseCount(1); part++)
+        for (uint16_t i = 0; i < pixelsInPart(part, 1); i++)
+            for (int c = 0; c < 3; c++)
+                printf("        <DMXChannel DMXBreak=\"%d\" Offset=\"%d\" Highlight=\"255/1\" Geometry=\"Pixel %d\">\n"
+                       "          <LogicalChannel Attribute=\"%s\" Snap=\"No\" Master=\"None\">\n"
+                       "            <ChannelFunction Name=\"%s\" Attribute=\"%s\" DMXFrom=\"0/1\" Default=\"0/1\" "
+                       "PhysicalFrom=\"0\" PhysicalTo=\"1\"/>\n"
+                       "          </LogicalChannel>\n"
+                       "        </DMXChannel>\n",
+                       part + 1, pixelPartFirstChannel(part, 1) + 3 * i + c, pixelPartFirst(part, 1) + i + 1, rgb[c],
+                       rgb[c], rgb[c]);
     printf("        </DMXChannels>\n"
            "        <Relations/>\n"
            "        <FTMacros/>\n"
@@ -564,5 +712,21 @@ static int printDmxChart()
     printf("\n## Colour macros (channel 4)\n\nFrom bright to dark: the last ones have dark stretches and leave "
            "some gobos mostly dark.\n\n");
     printRanges(gMacroNames, gMacroCount);
+
+    printf("\n## Pixel mode\n\n"
+           "Chosen on the lamp's web page (`http://<lamp>/`), with the universe and start address. A master dimmer "
+           "(same curve as channel 1 above) and 256 RGB pixels, numbered from the centre outward. Pixels never "
+           "straddle two universes. With start address 1 on universe U:\n\n"
+           "| Universe | Channels | Function |\n|----------|----------|----------|\n"
+           "| U | 1 | Master dimmer |\n");
+    for (uint8_t part = 0; part < pixelUniverseCount(1); part++)
+    {
+        uint16_t first = pixelPartFirst(part, 1), count = pixelsInPart(part, 1);
+        uint16_t channel = pixelPartFirstChannel(part, 1);
+        printf("| U%s | %u-%u | pixels %u-%u (red, green, blue each) |\n", part ? "+1" : "", channel,
+               channel + 3 * count - 1, first + 1, first + count);
+    }
+    printf("\nThe lamp shows a frame once every universe of it has arrived (or on ArtSync, if the sender uses it) "
+           "and holds the last frame when the data stops. Before the first packet it runs its own playlist.\n");
     return 0;
 }

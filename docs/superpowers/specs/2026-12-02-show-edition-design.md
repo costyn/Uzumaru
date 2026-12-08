@@ -159,7 +159,8 @@ Only the owner can see the lamp; status words below mean exactly what ran.
 ## Open items / later
 
 - [ ] Owner: choose the W5500 pins on the breakout (then update `atom_s3_show.h`).
-- [ ] Pixel mode (profile 2), then combined mode vs settable profile.
+- [x] Pixel mode: mode, universe and start address on the web page (saved in NVS, restart to apply); master dimmer +
+  256 pixels centre outward, two universes, frame on all parts / ArtSync / 30 ms. Untested on the lamp. Combined mode later.
 - [ ] Static IP / addressing via the friend's dashboard; settings stored in flash.
 - [ ] Art-Net on the Flower edition over WiFi.
 - [ ] Fixture profile for desks (e.g. a QLC+/GDTF file) if the friend wants one.

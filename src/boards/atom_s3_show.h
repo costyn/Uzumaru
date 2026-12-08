@@ -24,3 +24,11 @@
 #define DMX_START_ADDRESS 1
 
 #endif
+
+// Costyn's prototype recycled breakoutboard notes (please ignore):
+// G8 - breakout LV1/HV3 -> LED data
+// G7 - breakout LV2 - MISO
+// G6 - breakout LV4 - MOSI
+// G5 - breakout LV3 - SCK
+// G38 - breakout INT - INT
+// G39 - breakout SCL - CS

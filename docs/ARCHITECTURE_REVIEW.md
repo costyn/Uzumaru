@@ -90,6 +90,12 @@ home lamp over WiFi): `docs/superpowers/specs/2026-12-02-show-edition-design.md`
 (Arduino-ESP32 4.0) breaks the S3 build through FastLED 3.9.15.
 
 **Open:**
+- Show edition pixel mode (`show_pixels.cpp`; master dimmer + 256 pixels centre outward over two universes) and the
+  settings form (`show_settings.cpp`, NVS; mode, universe, start address): the owner ran `artnet_demo.py --pixels` on
+  the lamp (8 December, about 26 frames/s, limited by the Python sender). The demo's walk and arm effects were wrong
+  (seed order is not spatial order) and are fixed in the script; the fix is unconfirmed. The 160 mm LED span in the
+  GDTF (`GDTF_PIXEL_SPAN_M`) is measured. Combined mode (profile 1 + pixels) is a later step. Web log: live lines get
+  the browser's clock (no NTP: show networks often have no internet); `tools/lamp_log.py` does the same in a terminal.
 - Show edition: the colour override and a real desk are untested on the lamp. Confirmed on the lamp (8 December): web
   log, the restart button (LEDs dark, reset reason SW), ElegantOTA from PlatformIO, the dimmer curve. The LED pause
   during an update is new.

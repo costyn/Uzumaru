@@ -41,8 +41,10 @@ pio device monitor
 ```
 
 **Over the network (no USB):** once the lamp is on the network, open `http://uzumaru-show-XXXX.local/` (or its IP) for
-the live log; it starts with the last 60 lines, so the boot messages are there too. New firmware goes over the network
-as well, either from PlatformIO:
+the live log; it starts with the last 60 lines, so the boot messages are there too. Live lines are stamped with your
+computer's clock (the lamp has none). From a terminal, `python3 tools/lamp_log.py uzumaru-show-XXXX.local [--out
+lamp.log]` follows the same log, stamped the same way as `artnet_demo.py`'s output, and reconnects after a restart.
+New firmware goes over the network as well, either from PlatformIO:
 
 ```bash
 UZUMARU_OTA_HOST=uzumaru-show-XXXX.local pio run -e m5stack_atoms3_show_ota -t upload
@@ -96,6 +98,20 @@ chart (`preview --qxf`), so it always matches the firmware.
 **Demo reel:** `python3 tools/artnet_demo.py uzumaru-show-XXXX.local` (or the IP) runs through every channel in about
 three minutes and prints each step. No desk needed. For sliders, the free QLC+ (qlcplus.org) works: in Inputs/Outputs,
 enable Art-Net output on Universe 1 (QLC+ counts from 1), then use the Simple Desk tab; sliders 1-10 are the channels.
+
+## Settings and pixel mode
+
+The lamp's web page (`http://uzumaru-show-XXXX.local/`) has the DMX settings: mode, universe and start address. "Save
+and restart" stores them on the lamp (they survive power-off and firmware updates) and restarts it.
+
+- **Profile 1** (default): the 10 channels in `DMX_CHART.md`.
+- **Pixels**: a master dimmer and 256 RGB pixels, numbered from the centre outward, over two universes: with start
+  address 1, universe U carries the dimmer (channel 1) and pixels 1-170, universe U+1 pixels 171-256. The lamp shows a
+  frame once both universes have arrived (or on ArtSync) and holds the last frame when the data stops. The fixture
+  files describe pixel mode at start address 1: the GDTF has a "Pixels" mode (two DMX breaks, every pixel at its place
+  on the disc for previz), the QLC+ file two modes, "Pixels part 1" (patch at universe U, address 1) and "Pixels part
+  2" (universe U+1, address 1); in QLC+, group them for RGB Matrix effects.
+- Try it without a desk: `python3 tools/artnet_demo.py uzumaru-show-XXXX.local --pixels` (lamp in pixel mode).
 
 ## Link modes
 

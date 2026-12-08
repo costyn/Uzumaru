@@ -3,3 +3,4 @@
 .DS_Store
 extras/fixsvg/venv
 __pycache__
+*.log

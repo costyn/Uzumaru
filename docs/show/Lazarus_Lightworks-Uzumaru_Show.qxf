@@ -147,6 +147,774 @@
   <Capability Min="1" Max="1">Hard cut</Capability>
   <Capability Min="2" Max="255">Short to 10 s</Capability>
  </Channel>
+ <Channel Name="Red 1" Preset="IntensityRed"/>
+ <Channel Name="Green 1" Preset="IntensityGreen"/>
+ <Channel Name="Blue 1" Preset="IntensityBlue"/>
+ <Channel Name="Red 2" Preset="IntensityRed"/>
+ <Channel Name="Green 2" Preset="IntensityGreen"/>
+ <Channel Name="Blue 2" Preset="IntensityBlue"/>
+ <Channel Name="Red 3" Preset="IntensityRed"/>
+ <Channel Name="Green 3" Preset="IntensityGreen"/>
+ <Channel Name="Blue 3" Preset="IntensityBlue"/>
+ <Channel Name="Red 4" Preset="IntensityRed"/>
+ <Channel Name="Green 4" Preset="IntensityGreen"/>
+ <Channel Name="Blue 4" Preset="IntensityBlue"/>
+ <Channel Name="Red 5" Preset="IntensityRed"/>
+ <Channel Name="Green 5" Preset="IntensityGreen"/>
+ <Channel Name="Blue 5" Preset="IntensityBlue"/>
+ <Channel Name="Red 6" Preset="IntensityRed"/>
+ <Channel Name="Green 6" Preset="IntensityGreen"/>
+ <Channel Name="Blue 6" Preset="IntensityBlue"/>
+ <Channel Name="Red 7" Preset="IntensityRed"/>
+ <Channel Name="Green 7" Preset="IntensityGreen"/>
+ <Channel Name="Blue 7" Preset="IntensityBlue"/>
+ <Channel Name="Red 8" Preset="IntensityRed"/>
+ <Channel Name="Green 8" Preset="IntensityGreen"/>
+ <Channel Name="Blue 8" Preset="IntensityBlue"/>
+ <Channel Name="Red 9" Preset="IntensityRed"/>
+ <Channel Name="Green 9" Preset="IntensityGreen"/>
+ <Channel Name="Blue 9" Preset="IntensityBlue"/>
+ <Channel Name="Red 10" Preset="IntensityRed"/>
+ <Channel Name="Green 10" Preset="IntensityGreen"/>
+ <Channel Name="Blue 10" Preset="IntensityBlue"/>
+ <Channel Name="Red 11" Preset="IntensityRed"/>
+ <Channel Name="Green 11" Preset="IntensityGreen"/>
+ <Channel Name="Blue 11" Preset="IntensityBlue"/>
+ <Channel Name="Red 12" Preset="IntensityRed"/>
+ <Channel Name="Green 12" Preset="IntensityGreen"/>
+ <Channel Name="Blue 12" Preset="IntensityBlue"/>
+ <Channel Name="Red 13" Preset="IntensityRed"/>
+ <Channel Name="Green 13" Preset="IntensityGreen"/>
+ <Channel Name="Blue 13" Preset="IntensityBlue"/>
+ <Channel Name="Red 14" Preset="IntensityRed"/>
+ <Channel Name="Green 14" Preset="IntensityGreen"/>
+ <Channel Name="Blue 14" Preset="IntensityBlue"/>
+ <Channel Name="Red 15" Preset="IntensityRed"/>
+ <Channel Name="Green 15" Preset="IntensityGreen"/>
+ <Channel Name="Blue 15" Preset="IntensityBlue"/>
+ <Channel Name="Red 16" Preset="IntensityRed"/>
+ <Channel Name="Green 16" Preset="IntensityGreen"/>
+ <Channel Name="Blue 16" Preset="IntensityBlue"/>
+ <Channel Name="Red 17" Preset="IntensityRed"/>
+ <Channel Name="Green 17" Preset="IntensityGreen"/>
+ <Channel Name="Blue 17" Preset="IntensityBlue"/>
+ <Channel Name="Red 18" Preset="IntensityRed"/>
+ <Channel Name="Green 18" Preset="IntensityGreen"/>
+ <Channel Name="Blue 18" Preset="IntensityBlue"/>
+ <Channel Name="Red 19" Preset="IntensityRed"/>
+ <Channel Name="Green 19" Preset="IntensityGreen"/>
+ <Channel Name="Blue 19" Preset="IntensityBlue"/>
+ <Channel Name="Red 20" Preset="IntensityRed"/>
+ <Channel Name="Green 20" Preset="IntensityGreen"/>
+ <Channel Name="Blue 20" Preset="IntensityBlue"/>
+ <Channel Name="Red 21" Preset="IntensityRed"/>
+ <Channel Name="Green 21" Preset="IntensityGreen"/>
+ <Channel Name="Blue 21" Preset="IntensityBlue"/>
+ <Channel Name="Red 22" Preset="IntensityRed"/>
+ <Channel Name="Green 22" Preset="IntensityGreen"/>
+ <Channel Name="Blue 22" Preset="IntensityBlue"/>
+ <Channel Name="Red 23" Preset="IntensityRed"/>
+ <Channel Name="Green 23" Preset="IntensityGreen"/>
+ <Channel Name="Blue 23" Preset="IntensityBlue"/>
+ <Channel Name="Red 24" Preset="IntensityRed"/>
+ <Channel Name="Green 24" Preset="IntensityGreen"/>
+ <Channel Name="Blue 24" Preset="IntensityBlue"/>
+ <Channel Name="Red 25" Preset="IntensityRed"/>
+ <Channel Name="Green 25" Preset="IntensityGreen"/>
+ <Channel Name="Blue 25" Preset="IntensityBlue"/>
+ <Channel Name="Red 26" Preset="IntensityRed"/>
+ <Channel Name="Green 26" Preset="IntensityGreen"/>
+ <Channel Name="Blue 26" Preset="IntensityBlue"/>
+ <Channel Name="Red 27" Preset="IntensityRed"/>
+ <Channel Name="Green 27" Preset="IntensityGreen"/>
+ <Channel Name="Blue 27" Preset="IntensityBlue"/>
+ <Channel Name="Red 28" Preset="IntensityRed"/>
+ <Channel Name="Green 28" Preset="IntensityGreen"/>
+ <Channel Name="Blue 28" Preset="IntensityBlue"/>
+ <Channel Name="Red 29" Preset="IntensityRed"/>
+ <Channel Name="Green 29" Preset="IntensityGreen"/>
+ <Channel Name="Blue 29" Preset="IntensityBlue"/>
+ <Channel Name="Red 30" Preset="IntensityRed"/>
+ <Channel Name="Green 30" Preset="IntensityGreen"/>
+ <Channel Name="Blue 30" Preset="IntensityBlue"/>
+ <Channel Name="Red 31" Preset="IntensityRed"/>
+ <Channel Name="Green 31" Preset="IntensityGreen"/>
+ <Channel Name="Blue 31" Preset="IntensityBlue"/>
+ <Channel Name="Red 32" Preset="IntensityRed"/>
+ <Channel Name="Green 32" Preset="IntensityGreen"/>
+ <Channel Name="Blue 32" Preset="IntensityBlue"/>
+ <Channel Name="Red 33" Preset="IntensityRed"/>
+ <Channel Name="Green 33" Preset="IntensityGreen"/>
+ <Channel Name="Blue 33" Preset="IntensityBlue"/>
+ <Channel Name="Red 34" Preset="IntensityRed"/>
+ <Channel Name="Green 34" Preset="IntensityGreen"/>
+ <Channel Name="Blue 34" Preset="IntensityBlue"/>
+ <Channel Name="Red 35" Preset="IntensityRed"/>
+ <Channel Name="Green 35" Preset="IntensityGreen"/>
+ <Channel Name="Blue 35" Preset="IntensityBlue"/>
+ <Channel Name="Red 36" Preset="IntensityRed"/>
+ <Channel Name="Green 36" Preset="IntensityGreen"/>
+ <Channel Name="Blue 36" Preset="IntensityBlue"/>
+ <Channel Name="Red 37" Preset="IntensityRed"/>
+ <Channel Name="Green 37" Preset="IntensityGreen"/>
+ <Channel Name="Blue 37" Preset="IntensityBlue"/>
+ <Channel Name="Red 38" Preset="IntensityRed"/>
+ <Channel Name="Green 38" Preset="IntensityGreen"/>
+ <Channel Name="Blue 38" Preset="IntensityBlue"/>
+ <Channel Name="Red 39" Preset="IntensityRed"/>
+ <Channel Name="Green 39" Preset="IntensityGreen"/>
+ <Channel Name="Blue 39" Preset="IntensityBlue"/>
+ <Channel Name="Red 40" Preset="IntensityRed"/>
+ <Channel Name="Green 40" Preset="IntensityGreen"/>
+ <Channel Name="Blue 40" Preset="IntensityBlue"/>
+ <Channel Name="Red 41" Preset="IntensityRed"/>
+ <Channel Name="Green 41" Preset="IntensityGreen"/>
+ <Channel Name="Blue 41" Preset="IntensityBlue"/>
+ <Channel Name="Red 42" Preset="IntensityRed"/>
+ <Channel Name="Green 42" Preset="IntensityGreen"/>
+ <Channel Name="Blue 42" Preset="IntensityBlue"/>
+ <Channel Name="Red 43" Preset="IntensityRed"/>
+ <Channel Name="Green 43" Preset="IntensityGreen"/>
+ <Channel Name="Blue 43" Preset="IntensityBlue"/>
+ <Channel Name="Red 44" Preset="IntensityRed"/>
+ <Channel Name="Green 44" Preset="IntensityGreen"/>
+ <Channel Name="Blue 44" Preset="IntensityBlue"/>
+ <Channel Name="Red 45" Preset="IntensityRed"/>
+ <Channel Name="Green 45" Preset="IntensityGreen"/>
+ <Channel Name="Blue 45" Preset="IntensityBlue"/>
+ <Channel Name="Red 46" Preset="IntensityRed"/>
+ <Channel Name="Green 46" Preset="IntensityGreen"/>
+ <Channel Name="Blue 46" Preset="IntensityBlue"/>
+ <Channel Name="Red 47" Preset="IntensityRed"/>
+ <Channel Name="Green 47" Preset="IntensityGreen"/>
+ <Channel Name="Blue 47" Preset="IntensityBlue"/>
+ <Channel Name="Red 48" Preset="IntensityRed"/>
+ <Channel Name="Green 48" Preset="IntensityGreen"/>
+ <Channel Name="Blue 48" Preset="IntensityBlue"/>
+ <Channel Name="Red 49" Preset="IntensityRed"/>
+ <Channel Name="Green 49" Preset="IntensityGreen"/>
+ <Channel Name="Blue 49" Preset="IntensityBlue"/>
+ <Channel Name="Red 50" Preset="IntensityRed"/>
+ <Channel Name="Green 50" Preset="IntensityGreen"/>
+ <Channel Name="Blue 50" Preset="IntensityBlue"/>
+ <Channel Name="Red 51" Preset="IntensityRed"/>
+ <Channel Name="Green 51" Preset="IntensityGreen"/>
+ <Channel Name="Blue 51" Preset="IntensityBlue"/>
+ <Channel Name="Red 52" Preset="IntensityRed"/>
+ <Channel Name="Green 52" Preset="IntensityGreen"/>
+ <Channel Name="Blue 52" Preset="IntensityBlue"/>
+ <Channel Name="Red 53" Preset="IntensityRed"/>
+ <Channel Name="Green 53" Preset="IntensityGreen"/>
+ <Channel Name="Blue 53" Preset="IntensityBlue"/>
+ <Channel Name="Red 54" Preset="IntensityRed"/>
+ <Channel Name="Green 54" Preset="IntensityGreen"/>
+ <Channel Name="Blue 54" Preset="IntensityBlue"/>
+ <Channel Name="Red 55" Preset="IntensityRed"/>
+ <Channel Name="Green 55" Preset="IntensityGreen"/>
+ <Channel Name="Blue 55" Preset="IntensityBlue"/>
+ <Channel Name="Red 56" Preset="IntensityRed"/>
+ <Channel Name="Green 56" Preset="IntensityGreen"/>
+ <Channel Name="Blue 56" Preset="IntensityBlue"/>
+ <Channel Name="Red 57" Preset="IntensityRed"/>
+ <Channel Name="Green 57" Preset="IntensityGreen"/>
+ <Channel Name="Blue 57" Preset="IntensityBlue"/>
+ <Channel Name="Red 58" Preset="IntensityRed"/>
+ <Channel Name="Green 58" Preset="IntensityGreen"/>
+ <Channel Name="Blue 58" Preset="IntensityBlue"/>
+ <Channel Name="Red 59" Preset="IntensityRed"/>
+ <Channel Name="Green 59" Preset="IntensityGreen"/>
+ <Channel Name="Blue 59" Preset="IntensityBlue"/>
+ <Channel Name="Red 60" Preset="IntensityRed"/>
+ <Channel Name="Green 60" Preset="IntensityGreen"/>
+ <Channel Name="Blue 60" Preset="IntensityBlue"/>
+ <Channel Name="Red 61" Preset="IntensityRed"/>
+ <Channel Name="Green 61" Preset="IntensityGreen"/>
+ <Channel Name="Blue 61" Preset="IntensityBlue"/>
+ <Channel Name="Red 62" Preset="IntensityRed"/>
+ <Channel Name="Green 62" Preset="IntensityGreen"/>
+ <Channel Name="Blue 62" Preset="IntensityBlue"/>
+ <Channel Name="Red 63" Preset="IntensityRed"/>
+ <Channel Name="Green 63" Preset="IntensityGreen"/>
+ <Channel Name="Blue 63" Preset="IntensityBlue"/>
+ <Channel Name="Red 64" Preset="IntensityRed"/>
+ <Channel Name="Green 64" Preset="IntensityGreen"/>
+ <Channel Name="Blue 64" Preset="IntensityBlue"/>
+ <Channel Name="Red 65" Preset="IntensityRed"/>
+ <Channel Name="Green 65" Preset="IntensityGreen"/>
+ <Channel Name="Blue 65" Preset="IntensityBlue"/>
+ <Channel Name="Red 66" Preset="IntensityRed"/>
+ <Channel Name="Green 66" Preset="IntensityGreen"/>
+ <Channel Name="Blue 66" Preset="IntensityBlue"/>
+ <Channel Name="Red 67" Preset="IntensityRed"/>
+ <Channel Name="Green 67" Preset="IntensityGreen"/>
+ <Channel Name="Blue 67" Preset="IntensityBlue"/>
+ <Channel Name="Red 68" Preset="IntensityRed"/>
+ <Channel Name="Green 68" Preset="IntensityGreen"/>
+ <Channel Name="Blue 68" Preset="IntensityBlue"/>
+ <Channel Name="Red 69" Preset="IntensityRed"/>
+ <Channel Name="Green 69" Preset="IntensityGreen"/>
+ <Channel Name="Blue 69" Preset="IntensityBlue"/>
+ <Channel Name="Red 70" Preset="IntensityRed"/>
+ <Channel Name="Green 70" Preset="IntensityGreen"/>
+ <Channel Name="Blue 70" Preset="IntensityBlue"/>
+ <Channel Name="Red 71" Preset="IntensityRed"/>
+ <Channel Name="Green 71" Preset="IntensityGreen"/>
+ <Channel Name="Blue 71" Preset="IntensityBlue"/>
+ <Channel Name="Red 72" Preset="IntensityRed"/>
+ <Channel Name="Green 72" Preset="IntensityGreen"/>
+ <Channel Name="Blue 72" Preset="IntensityBlue"/>
+ <Channel Name="Red 73" Preset="IntensityRed"/>
+ <Channel Name="Green 73" Preset="IntensityGreen"/>
+ <Channel Name="Blue 73" Preset="IntensityBlue"/>
+ <Channel Name="Red 74" Preset="IntensityRed"/>
+ <Channel Name="Green 74" Preset="IntensityGreen"/>
+ <Channel Name="Blue 74" Preset="IntensityBlue"/>
+ <Channel Name="Red 75" Preset="IntensityRed"/>
+ <Channel Name="Green 75" Preset="IntensityGreen"/>
+ <Channel Name="Blue 75" Preset="IntensityBlue"/>
+ <Channel Name="Red 76" Preset="IntensityRed"/>
+ <Channel Name="Green 76" Preset="IntensityGreen"/>
+ <Channel Name="Blue 76" Preset="IntensityBlue"/>
+ <Channel Name="Red 77" Preset="IntensityRed"/>
+ <Channel Name="Green 77" Preset="IntensityGreen"/>
+ <Channel Name="Blue 77" Preset="IntensityBlue"/>
+ <Channel Name="Red 78" Preset="IntensityRed"/>
+ <Channel Name="Green 78" Preset="IntensityGreen"/>
+ <Channel Name="Blue 78" Preset="IntensityBlue"/>
+ <Channel Name="Red 79" Preset="IntensityRed"/>
+ <Channel Name="Green 79" Preset="IntensityGreen"/>
+ <Channel Name="Blue 79" Preset="IntensityBlue"/>
+ <Channel Name="Red 80" Preset="IntensityRed"/>
+ <Channel Name="Green 80" Preset="IntensityGreen"/>
+ <Channel Name="Blue 80" Preset="IntensityBlue"/>
+ <Channel Name="Red 81" Preset="IntensityRed"/>
+ <Channel Name="Green 81" Preset="IntensityGreen"/>
+ <Channel Name="Blue 81" Preset="IntensityBlue"/>
+ <Channel Name="Red 82" Preset="IntensityRed"/>
+ <Channel Name="Green 82" Preset="IntensityGreen"/>
+ <Channel Name="Blue 82" Preset="IntensityBlue"/>
+ <Channel Name="Red 83" Preset="IntensityRed"/>
+ <Channel Name="Green 83" Preset="IntensityGreen"/>
+ <Channel Name="Blue 83" Preset="IntensityBlue"/>
+ <Channel Name="Red 84" Preset="IntensityRed"/>
+ <Channel Name="Green 84" Preset="IntensityGreen"/>
+ <Channel Name="Blue 84" Preset="IntensityBlue"/>
+ <Channel Name="Red 85" Preset="IntensityRed"/>
+ <Channel Name="Green 85" Preset="IntensityGreen"/>
+ <Channel Name="Blue 85" Preset="IntensityBlue"/>
+ <Channel Name="Red 86" Preset="IntensityRed"/>
+ <Channel Name="Green 86" Preset="IntensityGreen"/>
+ <Channel Name="Blue 86" Preset="IntensityBlue"/>
+ <Channel Name="Red 87" Preset="IntensityRed"/>
+ <Channel Name="Green 87" Preset="IntensityGreen"/>
+ <Channel Name="Blue 87" Preset="IntensityBlue"/>
+ <Channel Name="Red 88" Preset="IntensityRed"/>
+ <Channel Name="Green 88" Preset="IntensityGreen"/>
+ <Channel Name="Blue 88" Preset="IntensityBlue"/>
+ <Channel Name="Red 89" Preset="IntensityRed"/>
+ <Channel Name="Green 89" Preset="IntensityGreen"/>
+ <Channel Name="Blue 89" Preset="IntensityBlue"/>
+ <Channel Name="Red 90" Preset="IntensityRed"/>
+ <Channel Name="Green 90" Preset="IntensityGreen"/>
+ <Channel Name="Blue 90" Preset="IntensityBlue"/>
+ <Channel Name="Red 91" Preset="IntensityRed"/>
+ <Channel Name="Green 91" Preset="IntensityGreen"/>
+ <Channel Name="Blue 91" Preset="IntensityBlue"/>
+ <Channel Name="Red 92" Preset="IntensityRed"/>
+ <Channel Name="Green 92" Preset="IntensityGreen"/>
+ <Channel Name="Blue 92" Preset="IntensityBlue"/>
+ <Channel Name="Red 93" Preset="IntensityRed"/>
+ <Channel Name="Green 93" Preset="IntensityGreen"/>
+ <Channel Name="Blue 93" Preset="IntensityBlue"/>
+ <Channel Name="Red 94" Preset="IntensityRed"/>
+ <Channel Name="Green 94" Preset="IntensityGreen"/>
+ <Channel Name="Blue 94" Preset="IntensityBlue"/>
+ <Channel Name="Red 95" Preset="IntensityRed"/>
+ <Channel Name="Green 95" Preset="IntensityGreen"/>
+ <Channel Name="Blue 95" Preset="IntensityBlue"/>
+ <Channel Name="Red 96" Preset="IntensityRed"/>
+ <Channel Name="Green 96" Preset="IntensityGreen"/>
+ <Channel Name="Blue 96" Preset="IntensityBlue"/>
+ <Channel Name="Red 97" Preset="IntensityRed"/>
+ <Channel Name="Green 97" Preset="IntensityGreen"/>
+ <Channel Name="Blue 97" Preset="IntensityBlue"/>
+ <Channel Name="Red 98" Preset="IntensityRed"/>
+ <Channel Name="Green 98" Preset="IntensityGreen"/>
+ <Channel Name="Blue 98" Preset="IntensityBlue"/>
+ <Channel Name="Red 99" Preset="IntensityRed"/>
+ <Channel Name="Green 99" Preset="IntensityGreen"/>
+ <Channel Name="Blue 99" Preset="IntensityBlue"/>
+ <Channel Name="Red 100" Preset="IntensityRed"/>
+ <Channel Name="Green 100" Preset="IntensityGreen"/>
+ <Channel Name="Blue 100" Preset="IntensityBlue"/>
+ <Channel Name="Red 101" Preset="IntensityRed"/>
+ <Channel Name="Green 101" Preset="IntensityGreen"/>
+ <Channel Name="Blue 101" Preset="IntensityBlue"/>
+ <Channel Name="Red 102" Preset="IntensityRed"/>
+ <Channel Name="Green 102" Preset="IntensityGreen"/>
+ <Channel Name="Blue 102" Preset="IntensityBlue"/>
+ <Channel Name="Red 103" Preset="IntensityRed"/>
+ <Channel Name="Green 103" Preset="IntensityGreen"/>
+ <Channel Name="Blue 103" Preset="IntensityBlue"/>
+ <Channel Name="Red 104" Preset="IntensityRed"/>
+ <Channel Name="Green 104" Preset="IntensityGreen"/>
+ <Channel Name="Blue 104" Preset="IntensityBlue"/>
+ <Channel Name="Red 105" Preset="IntensityRed"/>
+ <Channel Name="Green 105" Preset="IntensityGreen"/>
+ <Channel Name="Blue 105" Preset="IntensityBlue"/>
+ <Channel Name="Red 106" Preset="IntensityRed"/>
+ <Channel Name="Green 106" Preset="IntensityGreen"/>
+ <Channel Name="Blue 106" Preset="IntensityBlue"/>
+ <Channel Name="Red 107" Preset="IntensityRed"/>
+ <Channel Name="Green 107" Preset="IntensityGreen"/>
+ <Channel Name="Blue 107" Preset="IntensityBlue"/>
+ <Channel Name="Red 108" Preset="IntensityRed"/>
+ <Channel Name="Green 108" Preset="IntensityGreen"/>
+ <Channel Name="Blue 108" Preset="IntensityBlue"/>
+ <Channel Name="Red 109" Preset="IntensityRed"/>
+ <Channel Name="Green 109" Preset="IntensityGreen"/>
+ <Channel Name="Blue 109" Preset="IntensityBlue"/>
+ <Channel Name="Red 110" Preset="IntensityRed"/>
+ <Channel Name="Green 110" Preset="IntensityGreen"/>
+ <Channel Name="Blue 110" Preset="IntensityBlue"/>
+ <Channel Name="Red 111" Preset="IntensityRed"/>
+ <Channel Name="Green 111" Preset="IntensityGreen"/>
+ <Channel Name="Blue 111" Preset="IntensityBlue"/>
+ <Channel Name="Red 112" Preset="IntensityRed"/>
+ <Channel Name="Green 112" Preset="IntensityGreen"/>
+ <Channel Name="Blue 112" Preset="IntensityBlue"/>
+ <Channel Name="Red 113" Preset="IntensityRed"/>
+ <Channel Name="Green 113" Preset="IntensityGreen"/>
+ <Channel Name="Blue 113" Preset="IntensityBlue"/>
+ <Channel Name="Red 114" Preset="IntensityRed"/>
+ <Channel Name="Green 114" Preset="IntensityGreen"/>
+ <Channel Name="Blue 114" Preset="IntensityBlue"/>
+ <Channel Name="Red 115" Preset="IntensityRed"/>
+ <Channel Name="Green 115" Preset="IntensityGreen"/>
+ <Channel Name="Blue 115" Preset="IntensityBlue"/>
+ <Channel Name="Red 116" Preset="IntensityRed"/>
+ <Channel Name="Green 116" Preset="IntensityGreen"/>
+ <Channel Name="Blue 116" Preset="IntensityBlue"/>
+ <Channel Name="Red 117" Preset="IntensityRed"/>
+ <Channel Name="Green 117" Preset="IntensityGreen"/>
+ <Channel Name="Blue 117" Preset="IntensityBlue"/>
+ <Channel Name="Red 118" Preset="IntensityRed"/>
+ <Channel Name="Green 118" Preset="IntensityGreen"/>
+ <Channel Name="Blue 118" Preset="IntensityBlue"/>
+ <Channel Name="Red 119" Preset="IntensityRed"/>
+ <Channel Name="Green 119" Preset="IntensityGreen"/>
+ <Channel Name="Blue 119" Preset="IntensityBlue"/>
+ <Channel Name="Red 120" Preset="IntensityRed"/>
+ <Channel Name="Green 120" Preset="IntensityGreen"/>
+ <Channel Name="Blue 120" Preset="IntensityBlue"/>
+ <Channel Name="Red 121" Preset="IntensityRed"/>
+ <Channel Name="Green 121" Preset="IntensityGreen"/>
+ <Channel Name="Blue 121" Preset="IntensityBlue"/>
+ <Channel Name="Red 122" Preset="IntensityRed"/>
+ <Channel Name="Green 122" Preset="IntensityGreen"/>
+ <Channel Name="Blue 122" Preset="IntensityBlue"/>
+ <Channel Name="Red 123" Preset="IntensityRed"/>
+ <Channel Name="Green 123" Preset="IntensityGreen"/>
+ <Channel Name="Blue 123" Preset="IntensityBlue"/>
+ <Channel Name="Red 124" Preset="IntensityRed"/>
+ <Channel Name="Green 124" Preset="IntensityGreen"/>
+ <Channel Name="Blue 124" Preset="IntensityBlue"/>
+ <Channel Name="Red 125" Preset="IntensityRed"/>
+ <Channel Name="Green 125" Preset="IntensityGreen"/>
+ <Channel Name="Blue 125" Preset="IntensityBlue"/>
+ <Channel Name="Red 126" Preset="IntensityRed"/>
+ <Channel Name="Green 126" Preset="IntensityGreen"/>
+ <Channel Name="Blue 126" Preset="IntensityBlue"/>
+ <Channel Name="Red 127" Preset="IntensityRed"/>
+ <Channel Name="Green 127" Preset="IntensityGreen"/>
+ <Channel Name="Blue 127" Preset="IntensityBlue"/>
+ <Channel Name="Red 128" Preset="IntensityRed"/>
+ <Channel Name="Green 128" Preset="IntensityGreen"/>
+ <Channel Name="Blue 128" Preset="IntensityBlue"/>
+ <Channel Name="Red 129" Preset="IntensityRed"/>
+ <Channel Name="Green 129" Preset="IntensityGreen"/>
+ <Channel Name="Blue 129" Preset="IntensityBlue"/>
+ <Channel Name="Red 130" Preset="IntensityRed"/>
+ <Channel Name="Green 130" Preset="IntensityGreen"/>
+ <Channel Name="Blue 130" Preset="IntensityBlue"/>
+ <Channel Name="Red 131" Preset="IntensityRed"/>
+ <Channel Name="Green 131" Preset="IntensityGreen"/>
+ <Channel Name="Blue 131" Preset="IntensityBlue"/>
+ <Channel Name="Red 132" Preset="IntensityRed"/>
+ <Channel Name="Green 132" Preset="IntensityGreen"/>
+ <Channel Name="Blue 132" Preset="IntensityBlue"/>
+ <Channel Name="Red 133" Preset="IntensityRed"/>
+ <Channel Name="Green 133" Preset="IntensityGreen"/>
+ <Channel Name="Blue 133" Preset="IntensityBlue"/>
+ <Channel Name="Red 134" Preset="IntensityRed"/>
+ <Channel Name="Green 134" Preset="IntensityGreen"/>
+ <Channel Name="Blue 134" Preset="IntensityBlue"/>
+ <Channel Name="Red 135" Preset="IntensityRed"/>
+ <Channel Name="Green 135" Preset="IntensityGreen"/>
+ <Channel Name="Blue 135" Preset="IntensityBlue"/>
+ <Channel Name="Red 136" Preset="IntensityRed"/>
+ <Channel Name="Green 136" Preset="IntensityGreen"/>
+ <Channel Name="Blue 136" Preset="IntensityBlue"/>
+ <Channel Name="Red 137" Preset="IntensityRed"/>
+ <Channel Name="Green 137" Preset="IntensityGreen"/>
+ <Channel Name="Blue 137" Preset="IntensityBlue"/>
+ <Channel Name="Red 138" Preset="IntensityRed"/>
+ <Channel Name="Green 138" Preset="IntensityGreen"/>
+ <Channel Name="Blue 138" Preset="IntensityBlue"/>
+ <Channel Name="Red 139" Preset="IntensityRed"/>
+ <Channel Name="Green 139" Preset="IntensityGreen"/>
+ <Channel Name="Blue 139" Preset="IntensityBlue"/>
+ <Channel Name="Red 140" Preset="IntensityRed"/>
+ <Channel Name="Green 140" Preset="IntensityGreen"/>
+ <Channel Name="Blue 140" Preset="IntensityBlue"/>
+ <Channel Name="Red 141" Preset="IntensityRed"/>
+ <Channel Name="Green 141" Preset="IntensityGreen"/>
+ <Channel Name="Blue 141" Preset="IntensityBlue"/>
+ <Channel Name="Red 142" Preset="IntensityRed"/>
+ <Channel Name="Green 142" Preset="IntensityGreen"/>
+ <Channel Name="Blue 142" Preset="IntensityBlue"/>
+ <Channel Name="Red 143" Preset="IntensityRed"/>
+ <Channel Name="Green 143" Preset="IntensityGreen"/>
+ <Channel Name="Blue 143" Preset="IntensityBlue"/>
+ <Channel Name="Red 144" Preset="IntensityRed"/>
+ <Channel Name="Green 144" Preset="IntensityGreen"/>
+ <Channel Name="Blue 144" Preset="IntensityBlue"/>
+ <Channel Name="Red 145" Preset="IntensityRed"/>
+ <Channel Name="Green 145" Preset="IntensityGreen"/>
+ <Channel Name="Blue 145" Preset="IntensityBlue"/>
+ <Channel Name="Red 146" Preset="IntensityRed"/>
+ <Channel Name="Green 146" Preset="IntensityGreen"/>
+ <Channel Name="Blue 146" Preset="IntensityBlue"/>
+ <Channel Name="Red 147" Preset="IntensityRed"/>
+ <Channel Name="Green 147" Preset="IntensityGreen"/>
+ <Channel Name="Blue 147" Preset="IntensityBlue"/>
+ <Channel Name="Red 148" Preset="IntensityRed"/>
+ <Channel Name="Green 148" Preset="IntensityGreen"/>
+ <Channel Name="Blue 148" Preset="IntensityBlue"/>
+ <Channel Name="Red 149" Preset="IntensityRed"/>
+ <Channel Name="Green 149" Preset="IntensityGreen"/>
+ <Channel Name="Blue 149" Preset="IntensityBlue"/>
+ <Channel Name="Red 150" Preset="IntensityRed"/>
+ <Channel Name="Green 150" Preset="IntensityGreen"/>
+ <Channel Name="Blue 150" Preset="IntensityBlue"/>
+ <Channel Name="Red 151" Preset="IntensityRed"/>
+ <Channel Name="Green 151" Preset="IntensityGreen"/>
+ <Channel Name="Blue 151" Preset="IntensityBlue"/>
+ <Channel Name="Red 152" Preset="IntensityRed"/>
+ <Channel Name="Green 152" Preset="IntensityGreen"/>
+ <Channel Name="Blue 152" Preset="IntensityBlue"/>
+ <Channel Name="Red 153" Preset="IntensityRed"/>
+ <Channel Name="Green 153" Preset="IntensityGreen"/>
+ <Channel Name="Blue 153" Preset="IntensityBlue"/>
+ <Channel Name="Red 154" Preset="IntensityRed"/>
+ <Channel Name="Green 154" Preset="IntensityGreen"/>
+ <Channel Name="Blue 154" Preset="IntensityBlue"/>
+ <Channel Name="Red 155" Preset="IntensityRed"/>
+ <Channel Name="Green 155" Preset="IntensityGreen"/>
+ <Channel Name="Blue 155" Preset="IntensityBlue"/>
+ <Channel Name="Red 156" Preset="IntensityRed"/>
+ <Channel Name="Green 156" Preset="IntensityGreen"/>
+ <Channel Name="Blue 156" Preset="IntensityBlue"/>
+ <Channel Name="Red 157" Preset="IntensityRed"/>
+ <Channel Name="Green 157" Preset="IntensityGreen"/>
+ <Channel Name="Blue 157" Preset="IntensityBlue"/>
+ <Channel Name="Red 158" Preset="IntensityRed"/>
+ <Channel Name="Green 158" Preset="IntensityGreen"/>
+ <Channel Name="Blue 158" Preset="IntensityBlue"/>
+ <Channel Name="Red 159" Preset="IntensityRed"/>
+ <Channel Name="Green 159" Preset="IntensityGreen"/>
+ <Channel Name="Blue 159" Preset="IntensityBlue"/>
+ <Channel Name="Red 160" Preset="IntensityRed"/>
+ <Channel Name="Green 160" Preset="IntensityGreen"/>
+ <Channel Name="Blue 160" Preset="IntensityBlue"/>
+ <Channel Name="Red 161" Preset="IntensityRed"/>
+ <Channel Name="Green 161" Preset="IntensityGreen"/>
+ <Channel Name="Blue 161" Preset="IntensityBlue"/>
+ <Channel Name="Red 162" Preset="IntensityRed"/>
+ <Channel Name="Green 162" Preset="IntensityGreen"/>
+ <Channel Name="Blue 162" Preset="IntensityBlue"/>
+ <Channel Name="Red 163" Preset="IntensityRed"/>
+ <Channel Name="Green 163" Preset="IntensityGreen"/>
+ <Channel Name="Blue 163" Preset="IntensityBlue"/>
+ <Channel Name="Red 164" Preset="IntensityRed"/>
+ <Channel Name="Green 164" Preset="IntensityGreen"/>
+ <Channel Name="Blue 164" Preset="IntensityBlue"/>
+ <Channel Name="Red 165" Preset="IntensityRed"/>
+ <Channel Name="Green 165" Preset="IntensityGreen"/>
+ <Channel Name="Blue 165" Preset="IntensityBlue"/>
+ <Channel Name="Red 166" Preset="IntensityRed"/>
+ <Channel Name="Green 166" Preset="IntensityGreen"/>
+ <Channel Name="Blue 166" Preset="IntensityBlue"/>
+ <Channel Name="Red 167" Preset="IntensityRed"/>
+ <Channel Name="Green 167" Preset="IntensityGreen"/>
+ <Channel Name="Blue 167" Preset="IntensityBlue"/>
+ <Channel Name="Red 168" Preset="IntensityRed"/>
+ <Channel Name="Green 168" Preset="IntensityGreen"/>
+ <Channel Name="Blue 168" Preset="IntensityBlue"/>
+ <Channel Name="Red 169" Preset="IntensityRed"/>
+ <Channel Name="Green 169" Preset="IntensityGreen"/>
+ <Channel Name="Blue 169" Preset="IntensityBlue"/>
+ <Channel Name="Red 170" Preset="IntensityRed"/>
+ <Channel Name="Green 170" Preset="IntensityGreen"/>
+ <Channel Name="Blue 170" Preset="IntensityBlue"/>
+ <Channel Name="Red 171" Preset="IntensityRed"/>
+ <Channel Name="Green 171" Preset="IntensityGreen"/>
+ <Channel Name="Blue 171" Preset="IntensityBlue"/>
+ <Channel Name="Red 172" Preset="IntensityRed"/>
+ <Channel Name="Green 172" Preset="IntensityGreen"/>
+ <Channel Name="Blue 172" Preset="IntensityBlue"/>
+ <Channel Name="Red 173" Preset="IntensityRed"/>
+ <Channel Name="Green 173" Preset="IntensityGreen"/>
+ <Channel Name="Blue 173" Preset="IntensityBlue"/>
+ <Channel Name="Red 174" Preset="IntensityRed"/>
+ <Channel Name="Green 174" Preset="IntensityGreen"/>
+ <Channel Name="Blue 174" Preset="IntensityBlue"/>
+ <Channel Name="Red 175" Preset="IntensityRed"/>
+ <Channel Name="Green 175" Preset="IntensityGreen"/>
+ <Channel Name="Blue 175" Preset="IntensityBlue"/>
+ <Channel Name="Red 176" Preset="IntensityRed"/>
+ <Channel Name="Green 176" Preset="IntensityGreen"/>
+ <Channel Name="Blue 176" Preset="IntensityBlue"/>
+ <Channel Name="Red 177" Preset="IntensityRed"/>
+ <Channel Name="Green 177" Preset="IntensityGreen"/>
+ <Channel Name="Blue 177" Preset="IntensityBlue"/>
+ <Channel Name="Red 178" Preset="IntensityRed"/>
+ <Channel Name="Green 178" Preset="IntensityGreen"/>
+ <Channel Name="Blue 178" Preset="IntensityBlue"/>
+ <Channel Name="Red 179" Preset="IntensityRed"/>
+ <Channel Name="Green 179" Preset="IntensityGreen"/>
+ <Channel Name="Blue 179" Preset="IntensityBlue"/>
+ <Channel Name="Red 180" Preset="IntensityRed"/>
+ <Channel Name="Green 180" Preset="IntensityGreen"/>
+ <Channel Name="Blue 180" Preset="IntensityBlue"/>
+ <Channel Name="Red 181" Preset="IntensityRed"/>
+ <Channel Name="Green 181" Preset="IntensityGreen"/>
+ <Channel Name="Blue 181" Preset="IntensityBlue"/>
+ <Channel Name="Red 182" Preset="IntensityRed"/>
+ <Channel Name="Green 182" Preset="IntensityGreen"/>
+ <Channel Name="Blue 182" Preset="IntensityBlue"/>
+ <Channel Name="Red 183" Preset="IntensityRed"/>
+ <Channel Name="Green 183" Preset="IntensityGreen"/>
+ <Channel Name="Blue 183" Preset="IntensityBlue"/>
+ <Channel Name="Red 184" Preset="IntensityRed"/>
+ <Channel Name="Green 184" Preset="IntensityGreen"/>
+ <Channel Name="Blue 184" Preset="IntensityBlue"/>
+ <Channel Name="Red 185" Preset="IntensityRed"/>
+ <Channel Name="Green 185" Preset="IntensityGreen"/>
+ <Channel Name="Blue 185" Preset="IntensityBlue"/>
+ <Channel Name="Red 186" Preset="IntensityRed"/>
+ <Channel Name="Green 186" Preset="IntensityGreen"/>
+ <Channel Name="Blue 186" Preset="IntensityBlue"/>
+ <Channel Name="Red 187" Preset="IntensityRed"/>
+ <Channel Name="Green 187" Preset="IntensityGreen"/>
+ <Channel Name="Blue 187" Preset="IntensityBlue"/>
+ <Channel Name="Red 188" Preset="IntensityRed"/>
+ <Channel Name="Green 188" Preset="IntensityGreen"/>
+ <Channel Name="Blue 188" Preset="IntensityBlue"/>
+ <Channel Name="Red 189" Preset="IntensityRed"/>
+ <Channel Name="Green 189" Preset="IntensityGreen"/>
+ <Channel Name="Blue 189" Preset="IntensityBlue"/>
+ <Channel Name="Red 190" Preset="IntensityRed"/>
+ <Channel Name="Green 190" Preset="IntensityGreen"/>
+ <Channel Name="Blue 190" Preset="IntensityBlue"/>
+ <Channel Name="Red 191" Preset="IntensityRed"/>
+ <Channel Name="Green 191" Preset="IntensityGreen"/>
+ <Channel Name="Blue 191" Preset="IntensityBlue"/>
+ <Channel Name="Red 192" Preset="IntensityRed"/>
+ <Channel Name="Green 192" Preset="IntensityGreen"/>
+ <Channel Name="Blue 192" Preset="IntensityBlue"/>
+ <Channel Name="Red 193" Preset="IntensityRed"/>
+ <Channel Name="Green 193" Preset="IntensityGreen"/>
+ <Channel Name="Blue 193" Preset="IntensityBlue"/>
+ <Channel Name="Red 194" Preset="IntensityRed"/>
+ <Channel Name="Green 194" Preset="IntensityGreen"/>
+ <Channel Name="Blue 194" Preset="IntensityBlue"/>
+ <Channel Name="Red 195" Preset="IntensityRed"/>
+ <Channel Name="Green 195" Preset="IntensityGreen"/>
+ <Channel Name="Blue 195" Preset="IntensityBlue"/>
+ <Channel Name="Red 196" Preset="IntensityRed"/>
+ <Channel Name="Green 196" Preset="IntensityGreen"/>
+ <Channel Name="Blue 196" Preset="IntensityBlue"/>
+ <Channel Name="Red 197" Preset="IntensityRed"/>
+ <Channel Name="Green 197" Preset="IntensityGreen"/>
+ <Channel Name="Blue 197" Preset="IntensityBlue"/>
+ <Channel Name="Red 198" Preset="IntensityRed"/>
+ <Channel Name="Green 198" Preset="IntensityGreen"/>
+ <Channel Name="Blue 198" Preset="IntensityBlue"/>
+ <Channel Name="Red 199" Preset="IntensityRed"/>
+ <Channel Name="Green 199" Preset="IntensityGreen"/>
+ <Channel Name="Blue 199" Preset="IntensityBlue"/>
+ <Channel Name="Red 200" Preset="IntensityRed"/>
+ <Channel Name="Green 200" Preset="IntensityGreen"/>
+ <Channel Name="Blue 200" Preset="IntensityBlue"/>
+ <Channel Name="Red 201" Preset="IntensityRed"/>
+ <Channel Name="Green 201" Preset="IntensityGreen"/>
+ <Channel Name="Blue 201" Preset="IntensityBlue"/>
+ <Channel Name="Red 202" Preset="IntensityRed"/>
+ <Channel Name="Green 202" Preset="IntensityGreen"/>
+ <Channel Name="Blue 202" Preset="IntensityBlue"/>
+ <Channel Name="Red 203" Preset="IntensityRed"/>
+ <Channel Name="Green 203" Preset="IntensityGreen"/>
+ <Channel Name="Blue 203" Preset="IntensityBlue"/>
+ <Channel Name="Red 204" Preset="IntensityRed"/>
+ <Channel Name="Green 204" Preset="IntensityGreen"/>
+ <Channel Name="Blue 204" Preset="IntensityBlue"/>
+ <Channel Name="Red 205" Preset="IntensityRed"/>
+ <Channel Name="Green 205" Preset="IntensityGreen"/>
+ <Channel Name="Blue 205" Preset="IntensityBlue"/>
+ <Channel Name="Red 206" Preset="IntensityRed"/>
+ <Channel Name="Green 206" Preset="IntensityGreen"/>
+ <Channel Name="Blue 206" Preset="IntensityBlue"/>
+ <Channel Name="Red 207" Preset="IntensityRed"/>
+ <Channel Name="Green 207" Preset="IntensityGreen"/>
+ <Channel Name="Blue 207" Preset="IntensityBlue"/>
+ <Channel Name="Red 208" Preset="IntensityRed"/>
+ <Channel Name="Green 208" Preset="IntensityGreen"/>
+ <Channel Name="Blue 208" Preset="IntensityBlue"/>
+ <Channel Name="Red 209" Preset="IntensityRed"/>
+ <Channel Name="Green 209" Preset="IntensityGreen"/>
+ <Channel Name="Blue 209" Preset="IntensityBlue"/>
+ <Channel Name="Red 210" Preset="IntensityRed"/>
+ <Channel Name="Green 210" Preset="IntensityGreen"/>
+ <Channel Name="Blue 210" Preset="IntensityBlue"/>
+ <Channel Name="Red 211" Preset="IntensityRed"/>
+ <Channel Name="Green 211" Preset="IntensityGreen"/>
+ <Channel Name="Blue 211" Preset="IntensityBlue"/>
+ <Channel Name="Red 212" Preset="IntensityRed"/>
+ <Channel Name="Green 212" Preset="IntensityGreen"/>
+ <Channel Name="Blue 212" Preset="IntensityBlue"/>
+ <Channel Name="Red 213" Preset="IntensityRed"/>
+ <Channel Name="Green 213" Preset="IntensityGreen"/>
+ <Channel Name="Blue 213" Preset="IntensityBlue"/>
+ <Channel Name="Red 214" Preset="IntensityRed"/>
+ <Channel Name="Green 214" Preset="IntensityGreen"/>
+ <Channel Name="Blue 214" Preset="IntensityBlue"/>
+ <Channel Name="Red 215" Preset="IntensityRed"/>
+ <Channel Name="Green 215" Preset="IntensityGreen"/>
+ <Channel Name="Blue 215" Preset="IntensityBlue"/>
+ <Channel Name="Red 216" Preset="IntensityRed"/>
+ <Channel Name="Green 216" Preset="IntensityGreen"/>
+ <Channel Name="Blue 216" Preset="IntensityBlue"/>
+ <Channel Name="Red 217" Preset="IntensityRed"/>
+ <Channel Name="Green 217" Preset="IntensityGreen"/>
+ <Channel Name="Blue 217" Preset="IntensityBlue"/>
+ <Channel Name="Red 218" Preset="IntensityRed"/>
+ <Channel Name="Green 218" Preset="IntensityGreen"/>
+ <Channel Name="Blue 218" Preset="IntensityBlue"/>
+ <Channel Name="Red 219" Preset="IntensityRed"/>
+ <Channel Name="Green 219" Preset="IntensityGreen"/>
+ <Channel Name="Blue 219" Preset="IntensityBlue"/>
+ <Channel Name="Red 220" Preset="IntensityRed"/>
+ <Channel Name="Green 220" Preset="IntensityGreen"/>
+ <Channel Name="Blue 220" Preset="IntensityBlue"/>
+ <Channel Name="Red 221" Preset="IntensityRed"/>
+ <Channel Name="Green 221" Preset="IntensityGreen"/>
+ <Channel Name="Blue 221" Preset="IntensityBlue"/>
+ <Channel Name="Red 222" Preset="IntensityRed"/>
+ <Channel Name="Green 222" Preset="IntensityGreen"/>
+ <Channel Name="Blue 222" Preset="IntensityBlue"/>
+ <Channel Name="Red 223" Preset="IntensityRed"/>
+ <Channel Name="Green 223" Preset="IntensityGreen"/>
+ <Channel Name="Blue 223" Preset="IntensityBlue"/>
+ <Channel Name="Red 224" Preset="IntensityRed"/>
+ <Channel Name="Green 224" Preset="IntensityGreen"/>
+ <Channel Name="Blue 224" Preset="IntensityBlue"/>
+ <Channel Name="Red 225" Preset="IntensityRed"/>
+ <Channel Name="Green 225" Preset="IntensityGreen"/>
+ <Channel Name="Blue 225" Preset="IntensityBlue"/>
+ <Channel Name="Red 226" Preset="IntensityRed"/>
+ <Channel Name="Green 226" Preset="IntensityGreen"/>
+ <Channel Name="Blue 226" Preset="IntensityBlue"/>
+ <Channel Name="Red 227" Preset="IntensityRed"/>
+ <Channel Name="Green 227" Preset="IntensityGreen"/>
+ <Channel Name="Blue 227" Preset="IntensityBlue"/>
+ <Channel Name="Red 228" Preset="IntensityRed"/>
+ <Channel Name="Green 228" Preset="IntensityGreen"/>
+ <Channel Name="Blue 228" Preset="IntensityBlue"/>
+ <Channel Name="Red 229" Preset="IntensityRed"/>
+ <Channel Name="Green 229" Preset="IntensityGreen"/>
+ <Channel Name="Blue 229" Preset="IntensityBlue"/>
+ <Channel Name="Red 230" Preset="IntensityRed"/>
+ <Channel Name="Green 230" Preset="IntensityGreen"/>
+ <Channel Name="Blue 230" Preset="IntensityBlue"/>
+ <Channel Name="Red 231" Preset="IntensityRed"/>
+ <Channel Name="Green 231" Preset="IntensityGreen"/>
+ <Channel Name="Blue 231" Preset="IntensityBlue"/>
+ <Channel Name="Red 232" Preset="IntensityRed"/>
+ <Channel Name="Green 232" Preset="IntensityGreen"/>
+ <Channel Name="Blue 232" Preset="IntensityBlue"/>
+ <Channel Name="Red 233" Preset="IntensityRed"/>
+ <Channel Name="Green 233" Preset="IntensityGreen"/>
+ <Channel Name="Blue 233" Preset="IntensityBlue"/>
+ <Channel Name="Red 234" Preset="IntensityRed"/>
+ <Channel Name="Green 234" Preset="IntensityGreen"/>
+ <Channel Name="Blue 234" Preset="IntensityBlue"/>
+ <Channel Name="Red 235" Preset="IntensityRed"/>
+ <Channel Name="Green 235" Preset="IntensityGreen"/>
+ <Channel Name="Blue 235" Preset="IntensityBlue"/>
+ <Channel Name="Red 236" Preset="IntensityRed"/>
+ <Channel Name="Green 236" Preset="IntensityGreen"/>
+ <Channel Name="Blue 236" Preset="IntensityBlue"/>
+ <Channel Name="Red 237" Preset="IntensityRed"/>
+ <Channel Name="Green 237" Preset="IntensityGreen"/>
+ <Channel Name="Blue 237" Preset="IntensityBlue"/>
+ <Channel Name="Red 238" Preset="IntensityRed"/>
+ <Channel Name="Green 238" Preset="IntensityGreen"/>
+ <Channel Name="Blue 238" Preset="IntensityBlue"/>
+ <Channel Name="Red 239" Preset="IntensityRed"/>
+ <Channel Name="Green 239" Preset="IntensityGreen"/>
+ <Channel Name="Blue 239" Preset="IntensityBlue"/>
+ <Channel Name="Red 240" Preset="IntensityRed"/>
+ <Channel Name="Green 240" Preset="IntensityGreen"/>
+ <Channel Name="Blue 240" Preset="IntensityBlue"/>
+ <Channel Name="Red 241" Preset="IntensityRed"/>
+ <Channel Name="Green 241" Preset="IntensityGreen"/>
+ <Channel Name="Blue 241" Preset="IntensityBlue"/>
+ <Channel Name="Red 242" Preset="IntensityRed"/>
+ <Channel Name="Green 242" Preset="IntensityGreen"/>
+ <Channel Name="Blue 242" Preset="IntensityBlue"/>
+ <Channel Name="Red 243" Preset="IntensityRed"/>
+ <Channel Name="Green 243" Preset="IntensityGreen"/>
+ <Channel Name="Blue 243" Preset="IntensityBlue"/>
+ <Channel Name="Red 244" Preset="IntensityRed"/>
+ <Channel Name="Green 244" Preset="IntensityGreen"/>
+ <Channel Name="Blue 244" Preset="IntensityBlue"/>
+ <Channel Name="Red 245" Preset="IntensityRed"/>
+ <Channel Name="Green 245" Preset="IntensityGreen"/>
+ <Channel Name="Blue 245" Preset="IntensityBlue"/>
+ <Channel Name="Red 246" Preset="IntensityRed"/>
+ <Channel Name="Green 246" Preset="IntensityGreen"/>
+ <Channel Name="Blue 246" Preset="IntensityBlue"/>
+ <Channel Name="Red 247" Preset="IntensityRed"/>
+ <Channel Name="Green 247" Preset="IntensityGreen"/>
+ <Channel Name="Blue 247" Preset="IntensityBlue"/>
+ <Channel Name="Red 248" Preset="IntensityRed"/>
+ <Channel Name="Green 248" Preset="IntensityGreen"/>
+ <Channel Name="Blue 248" Preset="IntensityBlue"/>
+ <Channel Name="Red 249" Preset="IntensityRed"/>
+ <Channel Name="Green 249" Preset="IntensityGreen"/>
+ <Channel Name="Blue 249" Preset="IntensityBlue"/>
+ <Channel Name="Red 250" Preset="IntensityRed"/>
+ <Channel Name="Green 250" Preset="IntensityGreen"/>
+ <Channel Name="Blue 250" Preset="IntensityBlue"/>
+ <Channel Name="Red 251" Preset="IntensityRed"/>
+ <Channel Name="Green 251" Preset="IntensityGreen"/>
+ <Channel Name="Blue 251" Preset="IntensityBlue"/>
+ <Channel Name="Red 252" Preset="IntensityRed"/>
+ <Channel Name="Green 252" Preset="IntensityGreen"/>
+ <Channel Name="Blue 252" Preset="IntensityBlue"/>
+ <Channel Name="Red 253" Preset="IntensityRed"/>
+ <Channel Name="Green 253" Preset="IntensityGreen"/>
+ <Channel Name="Blue 253" Preset="IntensityBlue"/>
+ <Channel Name="Red 254" Preset="IntensityRed"/>
+ <Channel Name="Green 254" Preset="IntensityGreen"/>
+ <Channel Name="Blue 254" Preset="IntensityBlue"/>
+ <Channel Name="Red 255" Preset="IntensityRed"/>
+ <Channel Name="Green 255" Preset="IntensityGreen"/>
+ <Channel Name="Blue 255" Preset="IntensityBlue"/>
+ <Channel Name="Red 256" Preset="IntensityRed"/>
+ <Channel Name="Green 256" Preset="IntensityGreen"/>
+ <Channel Name="Blue 256" Preset="IntensityBlue"/>
  <Mode Name="Profile 1 (10 channels)">
   <Channel Number="0">Dimmer</Channel>
   <Channel Number="1">Gobo (pattern)</Channel>
@@ -158,5 +926,2058 @@
   <Channel Number="7">Override amount</Channel>
   <Channel Number="8">Desaturate</Channel>
   <Channel Number="9">Crossfade time</Channel>
+ </Mode>
+ <Mode Name="Pixels part 1 (pixels 1-170)">
+  <Channel Number="0">Dimmer</Channel>
+  <Channel Number="1">Red 1</Channel>
+  <Channel Number="2">Green 1</Channel>
+  <Channel Number="3">Blue 1</Channel>
+  <Channel Number="4">Red 2</Channel>
+  <Channel Number="5">Green 2</Channel>
+  <Channel Number="6">Blue 2</Channel>
+  <Channel Number="7">Red 3</Channel>
+  <Channel Number="8">Green 3</Channel>
+  <Channel Number="9">Blue 3</Channel>
+  <Channel Number="10">Red 4</Channel>
+  <Channel Number="11">Green 4</Channel>
+  <Channel Number="12">Blue 4</Channel>
+  <Channel Number="13">Red 5</Channel>
+  <Channel Number="14">Green 5</Channel>
+  <Channel Number="15">Blue 5</Channel>
+  <Channel Number="16">Red 6</Channel>
+  <Channel Number="17">Green 6</Channel>
+  <Channel Number="18">Blue 6</Channel>
+  <Channel Number="19">Red 7</Channel>
+  <Channel Number="20">Green 7</Channel>
+  <Channel Number="21">Blue 7</Channel>
+  <Channel Number="22">Red 8</Channel>
+  <Channel Number="23">Green 8</Channel>
+  <Channel Number="24">Blue 8</Channel>
+  <Channel Number="25">Red 9</Channel>
+  <Channel Number="26">Green 9</Channel>
+  <Channel Number="27">Blue 9</Channel>
+  <Channel Number="28">Red 10</Channel>
+  <Channel Number="29">Green 10</Channel>
+  <Channel Number="30">Blue 10</Channel>
+  <Channel Number="31">Red 11</Channel>
+  <Channel Number="32">Green 11</Channel>
+  <Channel Number="33">Blue 11</Channel>
+  <Channel Number="34">Red 12</Channel>
+  <Channel Number="35">Green 12</Channel>
+  <Channel Number="36">Blue 12</Channel>
+  <Channel Number="37">Red 13</Channel>
+  <Channel Number="38">Green 13</Channel>
+  <Channel Number="39">Blue 13</Channel>
+  <Channel Number="40">Red 14</Channel>
+  <Channel Number="41">Green 14</Channel>
+  <Channel Number="42">Blue 14</Channel>
+  <Channel Number="43">Red 15</Channel>
+  <Channel Number="44">Green 15</Channel>
+  <Channel Number="45">Blue 15</Channel>
+  <Channel Number="46">Red 16</Channel>
+  <Channel Number="47">Green 16</Channel>
+  <Channel Number="48">Blue 16</Channel>
+  <Channel Number="49">Red 17</Channel>
+  <Channel Number="50">Green 17</Channel>
+  <Channel Number="51">Blue 17</Channel>
+  <Channel Number="52">Red 18</Channel>
+  <Channel Number="53">Green 18</Channel>
+  <Channel Number="54">Blue 18</Channel>
+  <Channel Number="55">Red 19</Channel>
+  <Channel Number="56">Green 19</Channel>
+  <Channel Number="57">Blue 19</Channel>
+  <Channel Number="58">Red 20</Channel>
+  <Channel Number="59">Green 20</Channel>
+  <Channel Number="60">Blue 20</Channel>
+  <Channel Number="61">Red 21</Channel>
+  <Channel Number="62">Green 21</Channel>
+  <Channel Number="63">Blue 21</Channel>
+  <Channel Number="64">Red 22</Channel>
+  <Channel Number="65">Green 22</Channel>
+  <Channel Number="66">Blue 22</Channel>
+  <Channel Number="67">Red 23</Channel>
+  <Channel Number="68">Green 23</Channel>
+  <Channel Number="69">Blue 23</Channel>
+  <Channel Number="70">Red 24</Channel>
+  <Channel Number="71">Green 24</Channel>
+  <Channel Number="72">Blue 24</Channel>
+  <Channel Number="73">Red 25</Channel>
+  <Channel Number="74">Green 25</Channel>
+  <Channel Number="75">Blue 25</Channel>
+  <Channel Number="76">Red 26</Channel>
+  <Channel Number="77">Green 26</Channel>
+  <Channel Number="78">Blue 26</Channel>
+  <Channel Number="79">Red 27</Channel>
+  <Channel Number="80">Green 27</Channel>
+  <Channel Number="81">Blue 27</Channel>
+  <Channel Number="82">Red 28</Channel>
+  <Channel Number="83">Green 28</Channel>
+  <Channel Number="84">Blue 28</Channel>
+  <Channel Number="85">Red 29</Channel>
+  <Channel Number="86">Green 29</Channel>
+  <Channel Number="87">Blue 29</Channel>
+  <Channel Number="88">Red 30</Channel>
+  <Channel Number="89">Green 30</Channel>
+  <Channel Number="90">Blue 30</Channel>
+  <Channel Number="91">Red 31</Channel>
+  <Channel Number="92">Green 31</Channel>
+  <Channel Number="93">Blue 31</Channel>
+  <Channel Number="94">Red 32</Channel>
+  <Channel Number="95">Green 32</Channel>
+  <Channel Number="96">Blue 32</Channel>
+  <Channel Number="97">Red 33</Channel>
+  <Channel Number="98">Green 33</Channel>
+  <Channel Number="99">Blue 33</Channel>
+  <Channel Number="100">Red 34</Channel>
+  <Channel Number="101">Green 34</Channel>
+  <Channel Number="102">Blue 34</Channel>
+  <Channel Number="103">Red 35</Channel>
+  <Channel Number="104">Green 35</Channel>
+  <Channel Number="105">Blue 35</Channel>
+  <Channel Number="106">Red 36</Channel>
+  <Channel Number="107">Green 36</Channel>
+  <Channel Number="108">Blue 36</Channel>
+  <Channel Number="109">Red 37</Channel>
+  <Channel Number="110">Green 37</Channel>
+  <Channel Number="111">Blue 37</Channel>
+  <Channel Number="112">Red 38</Channel>
+  <Channel Number="113">Green 38</Channel>
+  <Channel Number="114">Blue 38</Channel>
+  <Channel Number="115">Red 39</Channel>
+  <Channel Number="116">Green 39</Channel>
+  <Channel Number="117">Blue 39</Channel>
+  <Channel Number="118">Red 40</Channel>
+  <Channel Number="119">Green 40</Channel>
+  <Channel Number="120">Blue 40</Channel>
+  <Channel Number="121">Red 41</Channel>
+  <Channel Number="122">Green 41</Channel>
+  <Channel Number="123">Blue 41</Channel>
+  <Channel Number="124">Red 42</Channel>
+  <Channel Number="125">Green 42</Channel>
+  <Channel Number="126">Blue 42</Channel>
+  <Channel Number="127">Red 43</Channel>
+  <Channel Number="128">Green 43</Channel>
+  <Channel Number="129">Blue 43</Channel>
+  <Channel Number="130">Red 44</Channel>
+  <Channel Number="131">Green 44</Channel>
+  <Channel Number="132">Blue 44</Channel>
+  <Channel Number="133">Red 45</Channel>
+  <Channel Number="134">Green 45</Channel>
+  <Channel Number="135">Blue 45</Channel>
+  <Channel Number="136">Red 46</Channel>
+  <Channel Number="137">Green 46</Channel>
+  <Channel Number="138">Blue 46</Channel>
+  <Channel Number="139">Red 47</Channel>
+  <Channel Number="140">Green 47</Channel>
+  <Channel Number="141">Blue 47</Channel>
+  <Channel Number="142">Red 48</Channel>
+  <Channel Number="143">Green 48</Channel>
+  <Channel Number="144">Blue 48</Channel>
+  <Channel Number="145">Red 49</Channel>
+  <Channel Number="146">Green 49</Channel>
+  <Channel Number="147">Blue 49</Channel>
+  <Channel Number="148">Red 50</Channel>
+  <Channel Number="149">Green 50</Channel>
+  <Channel Number="150">Blue 50</Channel>
+  <Channel Number="151">Red 51</Channel>
+  <Channel Number="152">Green 51</Channel>
+  <Channel Number="153">Blue 51</Channel>
+  <Channel Number="154">Red 52</Channel>
+  <Channel Number="155">Green 52</Channel>
+  <Channel Number="156">Blue 52</Channel>
+  <Channel Number="157">Red 53</Channel>
+  <Channel Number="158">Green 53</Channel>
+  <Channel Number="159">Blue 53</Channel>
+  <Channel Number="160">Red 54</Channel>
+  <Channel Number="161">Green 54</Channel>
+  <Channel Number="162">Blue 54</Channel>
+  <Channel Number="163">Red 55</Channel>
+  <Channel Number="164">Green 55</Channel>
+  <Channel Number="165">Blue 55</Channel>
+  <Channel Number="166">Red 56</Channel>
+  <Channel Number="167">Green 56</Channel>
+  <Channel Number="168">Blue 56</Channel>
+  <Channel Number="169">Red 57</Channel>
+  <Channel Number="170">Green 57</Channel>
+  <Channel Number="171">Blue 57</Channel>
+  <Channel Number="172">Red 58</Channel>
+  <Channel Number="173">Green 58</Channel>
+  <Channel Number="174">Blue 58</Channel>
+  <Channel Number="175">Red 59</Channel>
+  <Channel Number="176">Green 59</Channel>
+  <Channel Number="177">Blue 59</Channel>
+  <Channel Number="178">Red 60</Channel>
+  <Channel Number="179">Green 60</Channel>
+  <Channel Number="180">Blue 60</Channel>
+  <Channel Number="181">Red 61</Channel>
+  <Channel Number="182">Green 61</Channel>
+  <Channel Number="183">Blue 61</Channel>
+  <Channel Number="184">Red 62</Channel>
+  <Channel Number="185">Green 62</Channel>
+  <Channel Number="186">Blue 62</Channel>
+  <Channel Number="187">Red 63</Channel>
+  <Channel Number="188">Green 63</Channel>
+  <Channel Number="189">Blue 63</Channel>
+  <Channel Number="190">Red 64</Channel>
+  <Channel Number="191">Green 64</Channel>
+  <Channel Number="192">Blue 64</Channel>
+  <Channel Number="193">Red 65</Channel>
+  <Channel Number="194">Green 65</Channel>
+  <Channel Number="195">Blue 65</Channel>
+  <Channel Number="196">Red 66</Channel>
+  <Channel Number="197">Green 66</Channel>
+  <Channel Number="198">Blue 66</Channel>
+  <Channel Number="199">Red 67</Channel>
+  <Channel Number="200">Green 67</Channel>
+  <Channel Number="201">Blue 67</Channel>
+  <Channel Number="202">Red 68</Channel>
+  <Channel Number="203">Green 68</Channel>
+  <Channel Number="204">Blue 68</Channel>
+  <Channel Number="205">Red 69</Channel>
+  <Channel Number="206">Green 69</Channel>
+  <Channel Number="207">Blue 69</Channel>
+  <Channel Number="208">Red 70</Channel>
+  <Channel Number="209">Green 70</Channel>
+  <Channel Number="210">Blue 70</Channel>
+  <Channel Number="211">Red 71</Channel>
+  <Channel Number="212">Green 71</Channel>
+  <Channel Number="213">Blue 71</Channel>
+  <Channel Number="214">Red 72</Channel>
+  <Channel Number="215">Green 72</Channel>
+  <Channel Number="216">Blue 72</Channel>
+  <Channel Number="217">Red 73</Channel>
+  <Channel Number="218">Green 73</Channel>
+  <Channel Number="219">Blue 73</Channel>
+  <Channel Number="220">Red 74</Channel>
+  <Channel Number="221">Green 74</Channel>
+  <Channel Number="222">Blue 74</Channel>
+  <Channel Number="223">Red 75</Channel>
+  <Channel Number="224">Green 75</Channel>
+  <Channel Number="225">Blue 75</Channel>
+  <Channel Number="226">Red 76</Channel>
+  <Channel Number="227">Green 76</Channel>
+  <Channel Number="228">Blue 76</Channel>
+  <Channel Number="229">Red 77</Channel>
+  <Channel Number="230">Green 77</Channel>
+  <Channel Number="231">Blue 77</Channel>
+  <Channel Number="232">Red 78</Channel>
+  <Channel Number="233">Green 78</Channel>
+  <Channel Number="234">Blue 78</Channel>
+  <Channel Number="235">Red 79</Channel>
+  <Channel Number="236">Green 79</Channel>
+  <Channel Number="237">Blue 79</Channel>
+  <Channel Number="238">Red 80</Channel>
+  <Channel Number="239">Green 80</Channel>
+  <Channel Number="240">Blue 80</Channel>
+  <Channel Number="241">Red 81</Channel>
+  <Channel Number="242">Green 81</Channel>
+  <Channel Number="243">Blue 81</Channel>
+  <Channel Number="244">Red 82</Channel>
+  <Channel Number="245">Green 82</Channel>
+  <Channel Number="246">Blue 82</Channel>
+  <Channel Number="247">Red 83</Channel>
+  <Channel Number="248">Green 83</Channel>
+  <Channel Number="249">Blue 83</Channel>
+  <Channel Number="250">Red 84</Channel>
+  <Channel Number="251">Green 84</Channel>
+  <Channel Number="252">Blue 84</Channel>
+  <Channel Number="253">Red 85</Channel>
+  <Channel Number="254">Green 85</Channel>
+  <Channel Number="255">Blue 85</Channel>
+  <Channel Number="256">Red 86</Channel>
+  <Channel Number="257">Green 86</Channel>
+  <Channel Number="258">Blue 86</Channel>
+  <Channel Number="259">Red 87</Channel>
+  <Channel Number="260">Green 87</Channel>
+  <Channel Number="261">Blue 87</Channel>
+  <Channel Number="262">Red 88</Channel>
+  <Channel Number="263">Green 88</Channel>
+  <Channel Number="264">Blue 88</Channel>
+  <Channel Number="265">Red 89</Channel>
+  <Channel Number="266">Green 89</Channel>
+  <Channel Number="267">Blue 89</Channel>
+  <Channel Number="268">Red 90</Channel>
+  <Channel Number="269">Green 90</Channel>
+  <Channel Number="270">Blue 90</Channel>
+  <Channel Number="271">Red 91</Channel>
+  <Channel Number="272">Green 91</Channel>
+  <Channel Number="273">Blue 91</Channel>
+  <Channel Number="274">Red 92</Channel>
+  <Channel Number="275">Green 92</Channel>
+  <Channel Number="276">Blue 92</Channel>
+  <Channel Number="277">Red 93</Channel>
+  <Channel Number="278">Green 93</Channel>
+  <Channel Number="279">Blue 93</Channel>
+  <Channel Number="280">Red 94</Channel>
+  <Channel Number="281">Green 94</Channel>
+  <Channel Number="282">Blue 94</Channel>
+  <Channel Number="283">Red 95</Channel>
+  <Channel Number="284">Green 95</Channel>
+  <Channel Number="285">Blue 95</Channel>
+  <Channel Number="286">Red 96</Channel>
+  <Channel Number="287">Green 96</Channel>
+  <Channel Number="288">Blue 96</Channel>
+  <Channel Number="289">Red 97</Channel>
+  <Channel Number="290">Green 97</Channel>
+  <Channel Number="291">Blue 97</Channel>
+  <Channel Number="292">Red 98</Channel>
+  <Channel Number="293">Green 98</Channel>
+  <Channel Number="294">Blue 98</Channel>
+  <Channel Number="295">Red 99</Channel>
+  <Channel Number="296">Green 99</Channel>
+  <Channel Number="297">Blue 99</Channel>
+  <Channel Number="298">Red 100</Channel>
+  <Channel Number="299">Green 100</Channel>
+  <Channel Number="300">Blue 100</Channel>
+  <Channel Number="301">Red 101</Channel>
+  <Channel Number="302">Green 101</Channel>
+  <Channel Number="303">Blue 101</Channel>
+  <Channel Number="304">Red 102</Channel>
+  <Channel Number="305">Green 102</Channel>
+  <Channel Number="306">Blue 102</Channel>
+  <Channel Number="307">Red 103</Channel>
+  <Channel Number="308">Green 103</Channel>
+  <Channel Number="309">Blue 103</Channel>
+  <Channel Number="310">Red 104</Channel>
+  <Channel Number="311">Green 104</Channel>
+  <Channel Number="312">Blue 104</Channel>
+  <Channel Number="313">Red 105</Channel>
+  <Channel Number="314">Green 105</Channel>
+  <Channel Number="315">Blue 105</Channel>
+  <Channel Number="316">Red 106</Channel>
+  <Channel Number="317">Green 106</Channel>
+  <Channel Number="318">Blue 106</Channel>
+  <Channel Number="319">Red 107</Channel>
+  <Channel Number="320">Green 107</Channel>
+  <Channel Number="321">Blue 107</Channel>
+  <Channel Number="322">Red 108</Channel>
+  <Channel Number="323">Green 108</Channel>
+  <Channel Number="324">Blue 108</Channel>
+  <Channel Number="325">Red 109</Channel>
+  <Channel Number="326">Green 109</Channel>
+  <Channel Number="327">Blue 109</Channel>
+  <Channel Number="328">Red 110</Channel>
+  <Channel Number="329">Green 110</Channel>
+  <Channel Number="330">Blue 110</Channel>
+  <Channel Number="331">Red 111</Channel>
+  <Channel Number="332">Green 111</Channel>
+  <Channel Number="333">Blue 111</Channel>
+  <Channel Number="334">Red 112</Channel>
+  <Channel Number="335">Green 112</Channel>
+  <Channel Number="336">Blue 112</Channel>
+  <Channel Number="337">Red 113</Channel>
+  <Channel Number="338">Green 113</Channel>
+  <Channel Number="339">Blue 113</Channel>
+  <Channel Number="340">Red 114</Channel>
+  <Channel Number="341">Green 114</Channel>
+  <Channel Number="342">Blue 114</Channel>
+  <Channel Number="343">Red 115</Channel>
+  <Channel Number="344">Green 115</Channel>
+  <Channel Number="345">Blue 115</Channel>
+  <Channel Number="346">Red 116</Channel>
+  <Channel Number="347">Green 116</Channel>
+  <Channel Number="348">Blue 116</Channel>
+  <Channel Number="349">Red 117</Channel>
+  <Channel Number="350">Green 117</Channel>
+  <Channel Number="351">Blue 117</Channel>
+  <Channel Number="352">Red 118</Channel>
+  <Channel Number="353">Green 118</Channel>
+  <Channel Number="354">Blue 118</Channel>
+  <Channel Number="355">Red 119</Channel>
+  <Channel Number="356">Green 119</Channel>
+  <Channel Number="357">Blue 119</Channel>
+  <Channel Number="358">Red 120</Channel>
+  <Channel Number="359">Green 120</Channel>
+  <Channel Number="360">Blue 120</Channel>
+  <Channel Number="361">Red 121</Channel>
+  <Channel Number="362">Green 121</Channel>
+  <Channel Number="363">Blue 121</Channel>
+  <Channel Number="364">Red 122</Channel>
+  <Channel Number="365">Green 122</Channel>
+  <Channel Number="366">Blue 122</Channel>
+  <Channel Number="367">Red 123</Channel>
+  <Channel Number="368">Green 123</Channel>
+  <Channel Number="369">Blue 123</Channel>
+  <Channel Number="370">Red 124</Channel>
+  <Channel Number="371">Green 124</Channel>
+  <Channel Number="372">Blue 124</Channel>
+  <Channel Number="373">Red 125</Channel>
+  <Channel Number="374">Green 125</Channel>
+  <Channel Number="375">Blue 125</Channel>
+  <Channel Number="376">Red 126</Channel>
+  <Channel Number="377">Green 126</Channel>
+  <Channel Number="378">Blue 126</Channel>
+  <Channel Number="379">Red 127</Channel>
+  <Channel Number="380">Green 127</Channel>
+  <Channel Number="381">Blue 127</Channel>
+  <Channel Number="382">Red 128</Channel>
+  <Channel Number="383">Green 128</Channel>
+  <Channel Number="384">Blue 128</Channel>
+  <Channel Number="385">Red 129</Channel>
+  <Channel Number="386">Green 129</Channel>
+  <Channel Number="387">Blue 129</Channel>
+  <Channel Number="388">Red 130</Channel>
+  <Channel Number="389">Green 130</Channel>
+  <Channel Number="390">Blue 130</Channel>
+  <Channel Number="391">Red 131</Channel>
+  <Channel Number="392">Green 131</Channel>
+  <Channel Number="393">Blue 131</Channel>
+  <Channel Number="394">Red 132</Channel>
+  <Channel Number="395">Green 132</Channel>
+  <Channel Number="396">Blue 132</Channel>
+  <Channel Number="397">Red 133</Channel>
+  <Channel Number="398">Green 133</Channel>
+  <Channel Number="399">Blue 133</Channel>
+  <Channel Number="400">Red 134</Channel>
+  <Channel Number="401">Green 134</Channel>
+  <Channel Number="402">Blue 134</Channel>
+  <Channel Number="403">Red 135</Channel>
+  <Channel Number="404">Green 135</Channel>
+  <Channel Number="405">Blue 135</Channel>
+  <Channel Number="406">Red 136</Channel>
+  <Channel Number="407">Green 136</Channel>
+  <Channel Number="408">Blue 136</Channel>
+  <Channel Number="409">Red 137</Channel>
+  <Channel Number="410">Green 137</Channel>
+  <Channel Number="411">Blue 137</Channel>
+  <Channel Number="412">Red 138</Channel>
+  <Channel Number="413">Green 138</Channel>
+  <Channel Number="414">Blue 138</Channel>
+  <Channel Number="415">Red 139</Channel>
+  <Channel Number="416">Green 139</Channel>
+  <Channel Number="417">Blue 139</Channel>
+  <Channel Number="418">Red 140</Channel>
+  <Channel Number="419">Green 140</Channel>
+  <Channel Number="420">Blue 140</Channel>
+  <Channel Number="421">Red 141</Channel>
+  <Channel Number="422">Green 141</Channel>
+  <Channel Number="423">Blue 141</Channel>
+  <Channel Number="424">Red 142</Channel>
+  <Channel Number="425">Green 142</Channel>
+  <Channel Number="426">Blue 142</Channel>
+  <Channel Number="427">Red 143</Channel>
+  <Channel Number="428">Green 143</Channel>
+  <Channel Number="429">Blue 143</Channel>
+  <Channel Number="430">Red 144</Channel>
+  <Channel Number="431">Green 144</Channel>
+  <Channel Number="432">Blue 144</Channel>
+  <Channel Number="433">Red 145</Channel>
+  <Channel Number="434">Green 145</Channel>
+  <Channel Number="435">Blue 145</Channel>
+  <Channel Number="436">Red 146</Channel>
+  <Channel Number="437">Green 146</Channel>
+  <Channel Number="438">Blue 146</Channel>
+  <Channel Number="439">Red 147</Channel>
+  <Channel Number="440">Green 147</Channel>
+  <Channel Number="441">Blue 147</Channel>
+  <Channel Number="442">Red 148</Channel>
+  <Channel Number="443">Green 148</Channel>
+  <Channel Number="444">Blue 148</Channel>
+  <Channel Number="445">Red 149</Channel>
+  <Channel Number="446">Green 149</Channel>
+  <Channel Number="447">Blue 149</Channel>
+  <Channel Number="448">Red 150</Channel>
+  <Channel Number="449">Green 150</Channel>
+  <Channel Number="450">Blue 150</Channel>
+  <Channel Number="451">Red 151</Channel>
+  <Channel Number="452">Green 151</Channel>
+  <Channel Number="453">Blue 151</Channel>
+  <Channel Number="454">Red 152</Channel>
+  <Channel Number="455">Green 152</Channel>
+  <Channel Number="456">Blue 152</Channel>
+  <Channel Number="457">Red 153</Channel>
+  <Channel Number="458">Green 153</Channel>
+  <Channel Number="459">Blue 153</Channel>
+  <Channel Number="460">Red 154</Channel>
+  <Channel Number="461">Green 154</Channel>
+  <Channel Number="462">Blue 154</Channel>
+  <Channel Number="463">Red 155</Channel>
+  <Channel Number="464">Green 155</Channel>
+  <Channel Number="465">Blue 155</Channel>
+  <Channel Number="466">Red 156</Channel>
+  <Channel Number="467">Green 156</Channel>
+  <Channel Number="468">Blue 156</Channel>
+  <Channel Number="469">Red 157</Channel>
+  <Channel Number="470">Green 157</Channel>
+  <Channel Number="471">Blue 157</Channel>
+  <Channel Number="472">Red 158</Channel>
+  <Channel Number="473">Green 158</Channel>
+  <Channel Number="474">Blue 158</Channel>
+  <Channel Number="475">Red 159</Channel>
+  <Channel Number="476">Green 159</Channel>
+  <Channel Number="477">Blue 159</Channel>
+  <Channel Number="478">Red 160</Channel>
+  <Channel Number="479">Green 160</Channel>
+  <Channel Number="480">Blue 160</Channel>
+  <Channel Number="481">Red 161</Channel>
+  <Channel Number="482">Green 161</Channel>
+  <Channel Number="483">Blue 161</Channel>
+  <Channel Number="484">Red 162</Channel>
+  <Channel Number="485">Green 162</Channel>
+  <Channel Number="486">Blue 162</Channel>
+  <Channel Number="487">Red 163</Channel>
+  <Channel Number="488">Green 163</Channel>
+  <Channel Number="489">Blue 163</Channel>
+  <Channel Number="490">Red 164</Channel>
+  <Channel Number="491">Green 164</Channel>
+  <Channel Number="492">Blue 164</Channel>
+  <Channel Number="493">Red 165</Channel>
+  <Channel Number="494">Green 165</Channel>
+  <Channel Number="495">Blue 165</Channel>
+  <Channel Number="496">Red 166</Channel>
+  <Channel Number="497">Green 166</Channel>
+  <Channel Number="498">Blue 166</Channel>
+  <Channel Number="499">Red 167</Channel>
+  <Channel Number="500">Green 167</Channel>
+  <Channel Number="501">Blue 167</Channel>
+  <Channel Number="502">Red 168</Channel>
+  <Channel Number="503">Green 168</Channel>
+  <Channel Number="504">Blue 168</Channel>
+  <Channel Number="505">Red 169</Channel>
+  <Channel Number="506">Green 169</Channel>
+  <Channel Number="507">Blue 169</Channel>
+  <Channel Number="508">Red 170</Channel>
+  <Channel Number="509">Green 170</Channel>
+  <Channel Number="510">Blue 170</Channel>
+  <Head>
+   <Channel>1</Channel>
+   <Channel>2</Channel>
+   <Channel>3</Channel>
+  </Head>
+  <Head>
+   <Channel>4</Channel>
+   <Channel>5</Channel>
+   <Channel>6</Channel>
+  </Head>
+  <Head>
+   <Channel>7</Channel>
+   <Channel>8</Channel>
+   <Channel>9</Channel>
+  </Head>
+  <Head>
+   <Channel>10</Channel>
+   <Channel>11</Channel>
+   <Channel>12</Channel>
+  </Head>
+  <Head>
+   <Channel>13</Channel>
+   <Channel>14</Channel>
+   <Channel>15</Channel>
+  </Head>
+  <Head>
+   <Channel>16</Channel>
+   <Channel>17</Channel>
+   <Channel>18</Channel>
+  </Head>
+  <Head>
+   <Channel>19</Channel>
+   <Channel>20</Channel>
+   <Channel>21</Channel>
+  </Head>
+  <Head>
+   <Channel>22</Channel>
+   <Channel>23</Channel>
+   <Channel>24</Channel>
+  </Head>
+  <Head>
+   <Channel>25</Channel>
+   <Channel>26</Channel>
+   <Channel>27</Channel>
+  </Head>
+  <Head>
+   <Channel>28</Channel>
+   <Channel>29</Channel>
+   <Channel>30</Channel>
+  </Head>
+  <Head>
+   <Channel>31</Channel>
+   <Channel>32</Channel>
+   <Channel>33</Channel>
+  </Head>
+  <Head>
+   <Channel>34</Channel>
+   <Channel>35</Channel>
+   <Channel>36</Channel>
+  </Head>
+  <Head>
+   <Channel>37</Channel>
+   <Channel>38</Channel>
+   <Channel>39</Channel>
+  </Head>
+  <Head>
+   <Channel>40</Channel>
+   <Channel>41</Channel>
+   <Channel>42</Channel>
+  </Head>
+  <Head>
+   <Channel>43</Channel>
+   <Channel>44</Channel>
+   <Channel>45</Channel>
+  </Head>
+  <Head>
+   <Channel>46</Channel>
+   <Channel>47</Channel>
+   <Channel>48</Channel>
+  </Head>
+  <Head>
+   <Channel>49</Channel>
+   <Channel>50</Channel>
+   <Channel>51</Channel>
+  </Head>
+  <Head>
+   <Channel>52</Channel>
+   <Channel>53</Channel>
+   <Channel>54</Channel>
+  </Head>
+  <Head>
+   <Channel>55</Channel>
+   <Channel>56</Channel>
+   <Channel>57</Channel>
+  </Head>
+  <Head>
+   <Channel>58</Channel>
+   <Channel>59</Channel>
+   <Channel>60</Channel>
+  </Head>
+  <Head>
+   <Channel>61</Channel>
+   <Channel>62</Channel>
+   <Channel>63</Channel>
+  </Head>
+  <Head>
+   <Channel>64</Channel>
+   <Channel>65</Channel>
+   <Channel>66</Channel>
+  </Head>
+  <Head>
+   <Channel>67</Channel>
+   <Channel>68</Channel>
+   <Channel>69</Channel>
+  </Head>
+  <Head>
+   <Channel>70</Channel>
+   <Channel>71</Channel>
+   <Channel>72</Channel>
+  </Head>
+  <Head>
+   <Channel>73</Channel>
+   <Channel>74</Channel>
+   <Channel>75</Channel>
+  </Head>
+  <Head>
+   <Channel>76</Channel>
+   <Channel>77</Channel>
+   <Channel>78</Channel>
+  </Head>
+  <Head>
+   <Channel>79</Channel>
+   <Channel>80</Channel>
+   <Channel>81</Channel>
+  </Head>
+  <Head>
+   <Channel>82</Channel>
+   <Channel>83</Channel>
+   <Channel>84</Channel>
+  </Head>
+  <Head>
+   <Channel>85</Channel>
+   <Channel>86</Channel>
+   <Channel>87</Channel>
+  </Head>
+  <Head>
+   <Channel>88</Channel>
+   <Channel>89</Channel>
+   <Channel>90</Channel>
+  </Head>
+  <Head>
+   <Channel>91</Channel>
+   <Channel>92</Channel>
+   <Channel>93</Channel>
+  </Head>
+  <Head>
+   <Channel>94</Channel>
+   <Channel>95</Channel>
+   <Channel>96</Channel>
+  </Head>
+  <Head>
+   <Channel>97</Channel>
+   <Channel>98</Channel>
+   <Channel>99</Channel>
+  </Head>
+  <Head>
+   <Channel>100</Channel>
+   <Channel>101</Channel>
+   <Channel>102</Channel>
+  </Head>
+  <Head>
+   <Channel>103</Channel>
+   <Channel>104</Channel>
+   <Channel>105</Channel>
+  </Head>
+  <Head>
+   <Channel>106</Channel>
+   <Channel>107</Channel>
+   <Channel>108</Channel>
+  </Head>
+  <Head>
+   <Channel>109</Channel>
+   <Channel>110</Channel>
+   <Channel>111</Channel>
+  </Head>
+  <Head>
+   <Channel>112</Channel>
+   <Channel>113</Channel>
+   <Channel>114</Channel>
+  </Head>
+  <Head>
+   <Channel>115</Channel>
+   <Channel>116</Channel>
+   <Channel>117</Channel>
+  </Head>
+  <Head>
+   <Channel>118</Channel>
+   <Channel>119</Channel>
+   <Channel>120</Channel>
+  </Head>
+  <Head>
+   <Channel>121</Channel>
+   <Channel>122</Channel>
+   <Channel>123</Channel>
+  </Head>
+  <Head>
+   <Channel>124</Channel>
+   <Channel>125</Channel>
+   <Channel>126</Channel>
+  </Head>
+  <Head>
+   <Channel>127</Channel>
+   <Channel>128</Channel>
+   <Channel>129</Channel>
+  </Head>
+  <Head>
+   <Channel>130</Channel>
+   <Channel>131</Channel>
+   <Channel>132</Channel>
+  </Head>
+  <Head>
+   <Channel>133</Channel>
+   <Channel>134</Channel>
+   <Channel>135</Channel>
+  </Head>
+  <Head>
+   <Channel>136</Channel>
+   <Channel>137</Channel>
+   <Channel>138</Channel>
+  </Head>
+  <Head>
+   <Channel>139</Channel>
+   <Channel>140</Channel>
+   <Channel>141</Channel>
+  </Head>
+  <Head>
+   <Channel>142</Channel>
+   <Channel>143</Channel>
+   <Channel>144</Channel>
+  </Head>
+  <Head>
+   <Channel>145</Channel>
+   <Channel>146</Channel>
+   <Channel>147</Channel>
+  </Head>
+  <Head>
+   <Channel>148</Channel>
+   <Channel>149</Channel>
+   <Channel>150</Channel>
+  </Head>
+  <Head>
+   <Channel>151</Channel>
+   <Channel>152</Channel>
+   <Channel>153</Channel>
+  </Head>
+  <Head>
+   <Channel>154</Channel>
+   <Channel>155</Channel>
+   <Channel>156</Channel>
+  </Head>
+  <Head>
+   <Channel>157</Channel>
+   <Channel>158</Channel>
+   <Channel>159</Channel>
+  </Head>
+  <Head>
+   <Channel>160</Channel>
+   <Channel>161</Channel>
+   <Channel>162</Channel>
+  </Head>
+  <Head>
+   <Channel>163</Channel>
+   <Channel>164</Channel>
+   <Channel>165</Channel>
+  </Head>
+  <Head>
+   <Channel>166</Channel>
+   <Channel>167</Channel>
+   <Channel>168</Channel>
+  </Head>
+  <Head>
+   <Channel>169</Channel>
+   <Channel>170</Channel>
+   <Channel>171</Channel>
+  </Head>
+  <Head>
+   <Channel>172</Channel>
+   <Channel>173</Channel>
+   <Channel>174</Channel>
+  </Head>
+  <Head>
+   <Channel>175</Channel>
+   <Channel>176</Channel>
+   <Channel>177</Channel>
+  </Head>
+  <Head>
+   <Channel>178</Channel>
+   <Channel>179</Channel>
+   <Channel>180</Channel>
+  </Head>
+  <Head>
+   <Channel>181</Channel>
+   <Channel>182</Channel>
+   <Channel>183</Channel>
+  </Head>
+  <Head>
+   <Channel>184</Channel>
+   <Channel>185</Channel>
+   <Channel>186</Channel>
+  </Head>
+  <Head>
+   <Channel>187</Channel>
+   <Channel>188</Channel>
+   <Channel>189</Channel>
+  </Head>
+  <Head>
+   <Channel>190</Channel>
+   <Channel>191</Channel>
+   <Channel>192</Channel>
+  </Head>
+  <Head>
+   <Channel>193</Channel>
+   <Channel>194</Channel>
+   <Channel>195</Channel>
+  </Head>
+  <Head>
+   <Channel>196</Channel>
+   <Channel>197</Channel>
+   <Channel>198</Channel>
+  </Head>
+  <Head>
+   <Channel>199</Channel>
+   <Channel>200</Channel>
+   <Channel>201</Channel>
+  </Head>
+  <Head>
+   <Channel>202</Channel>
+   <Channel>203</Channel>
+   <Channel>204</Channel>
+  </Head>
+  <Head>
+   <Channel>205</Channel>
+   <Channel>206</Channel>
+   <Channel>207</Channel>
+  </Head>
+  <Head>
+   <Channel>208</Channel>
+   <Channel>209</Channel>
+   <Channel>210</Channel>
+  </Head>
+  <Head>
+   <Channel>211</Channel>
+   <Channel>212</Channel>
+   <Channel>213</Channel>
+  </Head>
+  <Head>
+   <Channel>214</Channel>
+   <Channel>215</Channel>
+   <Channel>216</Channel>
+  </Head>
+  <Head>
+   <Channel>217</Channel>
+   <Channel>218</Channel>
+   <Channel>219</Channel>
+  </Head>
+  <Head>
+   <Channel>220</Channel>
+   <Channel>221</Channel>
+   <Channel>222</Channel>
+  </Head>
+  <Head>
+   <Channel>223</Channel>
+   <Channel>224</Channel>
+   <Channel>225</Channel>
+  </Head>
+  <Head>
+   <Channel>226</Channel>
+   <Channel>227</Channel>
+   <Channel>228</Channel>
+  </Head>
+  <Head>
+   <Channel>229</Channel>
+   <Channel>230</Channel>
+   <Channel>231</Channel>
+  </Head>
+  <Head>
+   <Channel>232</Channel>
+   <Channel>233</Channel>
+   <Channel>234</Channel>
+  </Head>
+  <Head>
+   <Channel>235</Channel>
+   <Channel>236</Channel>
+   <Channel>237</Channel>
+  </Head>
+  <Head>
+   <Channel>238</Channel>
+   <Channel>239</Channel>
+   <Channel>240</Channel>
+  </Head>
+  <Head>
+   <Channel>241</Channel>
+   <Channel>242</Channel>
+   <Channel>243</Channel>
+  </Head>
+  <Head>
+   <Channel>244</Channel>
+   <Channel>245</Channel>
+   <Channel>246</Channel>
+  </Head>
+  <Head>
+   <Channel>247</Channel>
+   <Channel>248</Channel>
+   <Channel>249</Channel>
+  </Head>
+  <Head>
+   <Channel>250</Channel>
+   <Channel>251</Channel>
+   <Channel>252</Channel>
+  </Head>
+  <Head>
+   <Channel>253</Channel>
+   <Channel>254</Channel>
+   <Channel>255</Channel>
+  </Head>
+  <Head>
+   <Channel>256</Channel>
+   <Channel>257</Channel>
+   <Channel>258</Channel>
+  </Head>
+  <Head>
+   <Channel>259</Channel>
+   <Channel>260</Channel>
+   <Channel>261</Channel>
+  </Head>
+  <Head>
+   <Channel>262</Channel>
+   <Channel>263</Channel>
+   <Channel>264</Channel>
+  </Head>
+  <Head>
+   <Channel>265</Channel>
+   <Channel>266</Channel>
+   <Channel>267</Channel>
+  </Head>
+  <Head>
+   <Channel>268</Channel>
+   <Channel>269</Channel>
+   <Channel>270</Channel>
+  </Head>
+  <Head>
+   <Channel>271</Channel>
+   <Channel>272</Channel>
+   <Channel>273</Channel>
+  </Head>
+  <Head>
+   <Channel>274</Channel>
+   <Channel>275</Channel>
+   <Channel>276</Channel>
+  </Head>
+  <Head>
+   <Channel>277</Channel>
+   <Channel>278</Channel>
+   <Channel>279</Channel>
+  </Head>
+  <Head>
+   <Channel>280</Channel>
+   <Channel>281</Channel>
+   <Channel>282</Channel>
+  </Head>
+  <Head>
+   <Channel>283</Channel>
+   <Channel>284</Channel>
+   <Channel>285</Channel>
+  </Head>
+  <Head>
+   <Channel>286</Channel>
+   <Channel>287</Channel>
+   <Channel>288</Channel>
+  </Head>
+  <Head>
+   <Channel>289</Channel>
+   <Channel>290</Channel>
+   <Channel>291</Channel>
+  </Head>
+  <Head>
+   <Channel>292</Channel>
+   <Channel>293</Channel>
+   <Channel>294</Channel>
+  </Head>
+  <Head>
+   <Channel>295</Channel>
+   <Channel>296</Channel>
+   <Channel>297</Channel>
+  </Head>
+  <Head>
+   <Channel>298</Channel>
+   <Channel>299</Channel>
+   <Channel>300</Channel>
+  </Head>
+  <Head>
+   <Channel>301</Channel>
+   <Channel>302</Channel>
+   <Channel>303</Channel>
+  </Head>
+  <Head>
+   <Channel>304</Channel>
+   <Channel>305</Channel>
+   <Channel>306</Channel>
+  </Head>
+  <Head>
+   <Channel>307</Channel>
+   <Channel>308</Channel>
+   <Channel>309</Channel>
+  </Head>
+  <Head>
+   <Channel>310</Channel>
+   <Channel>311</Channel>
+   <Channel>312</Channel>
+  </Head>
+  <Head>
+   <Channel>313</Channel>
+   <Channel>314</Channel>
+   <Channel>315</Channel>
+  </Head>
+  <Head>
+   <Channel>316</Channel>
+   <Channel>317</Channel>
+   <Channel>318</Channel>
+  </Head>
+  <Head>
+   <Channel>319</Channel>
+   <Channel>320</Channel>
+   <Channel>321</Channel>
+  </Head>
+  <Head>
+   <Channel>322</Channel>
+   <Channel>323</Channel>
+   <Channel>324</Channel>
+  </Head>
+  <Head>
+   <Channel>325</Channel>
+   <Channel>326</Channel>
+   <Channel>327</Channel>
+  </Head>
+  <Head>
+   <Channel>328</Channel>
+   <Channel>329</Channel>
+   <Channel>330</Channel>
+  </Head>
+  <Head>
+   <Channel>331</Channel>
+   <Channel>332</Channel>
+   <Channel>333</Channel>
+  </Head>
+  <Head>
+   <Channel>334</Channel>
+   <Channel>335</Channel>
+   <Channel>336</Channel>
+  </Head>
+  <Head>
+   <Channel>337</Channel>
+   <Channel>338</Channel>
+   <Channel>339</Channel>
+  </Head>
+  <Head>
+   <Channel>340</Channel>
+   <Channel>341</Channel>
+   <Channel>342</Channel>
+  </Head>
+  <Head>
+   <Channel>343</Channel>
+   <Channel>344</Channel>
+   <Channel>345</Channel>
+  </Head>
+  <Head>
+   <Channel>346</Channel>
+   <Channel>347</Channel>
+   <Channel>348</Channel>
+  </Head>
+  <Head>
+   <Channel>349</Channel>
+   <Channel>350</Channel>
+   <Channel>351</Channel>
+  </Head>
+  <Head>
+   <Channel>352</Channel>
+   <Channel>353</Channel>
+   <Channel>354</Channel>
+  </Head>
+  <Head>
+   <Channel>355</Channel>
+   <Channel>356</Channel>
+   <Channel>357</Channel>
+  </Head>
+  <Head>
+   <Channel>358</Channel>
+   <Channel>359</Channel>
+   <Channel>360</Channel>
+  </Head>
+  <Head>
+   <Channel>361</Channel>
+   <Channel>362</Channel>
+   <Channel>363</Channel>
+  </Head>
+  <Head>
+   <Channel>364</Channel>
+   <Channel>365</Channel>
+   <Channel>366</Channel>
+  </Head>
+  <Head>
+   <Channel>367</Channel>
+   <Channel>368</Channel>
+   <Channel>369</Channel>
+  </Head>
+  <Head>
+   <Channel>370</Channel>
+   <Channel>371</Channel>
+   <Channel>372</Channel>
+  </Head>
+  <Head>
+   <Channel>373</Channel>
+   <Channel>374</Channel>
+   <Channel>375</Channel>
+  </Head>
+  <Head>
+   <Channel>376</Channel>
+   <Channel>377</Channel>
+   <Channel>378</Channel>
+  </Head>
+  <Head>
+   <Channel>379</Channel>
+   <Channel>380</Channel>
+   <Channel>381</Channel>
+  </Head>
+  <Head>
+   <Channel>382</Channel>
+   <Channel>383</Channel>
+   <Channel>384</Channel>
+  </Head>
+  <Head>
+   <Channel>385</Channel>
+   <Channel>386</Channel>
+   <Channel>387</Channel>
+  </Head>
+  <Head>
+   <Channel>388</Channel>
+   <Channel>389</Channel>
+   <Channel>390</Channel>
+  </Head>
+  <Head>
+   <Channel>391</Channel>
+   <Channel>392</Channel>
+   <Channel>393</Channel>
+  </Head>
+  <Head>
+   <Channel>394</Channel>
+   <Channel>395</Channel>
+   <Channel>396</Channel>
+  </Head>
+  <Head>
+   <Channel>397</Channel>
+   <Channel>398</Channel>
+   <Channel>399</Channel>
+  </Head>
+  <Head>
+   <Channel>400</Channel>
+   <Channel>401</Channel>
+   <Channel>402</Channel>
+  </Head>
+  <Head>
+   <Channel>403</Channel>
+   <Channel>404</Channel>
+   <Channel>405</Channel>
+  </Head>
+  <Head>
+   <Channel>406</Channel>
+   <Channel>407</Channel>
+   <Channel>408</Channel>
+  </Head>
+  <Head>
+   <Channel>409</Channel>
+   <Channel>410</Channel>
+   <Channel>411</Channel>
+  </Head>
+  <Head>
+   <Channel>412</Channel>
+   <Channel>413</Channel>
+   <Channel>414</Channel>
+  </Head>
+  <Head>
+   <Channel>415</Channel>
+   <Channel>416</Channel>
+   <Channel>417</Channel>
+  </Head>
+  <Head>
+   <Channel>418</Channel>
+   <Channel>419</Channel>
+   <Channel>420</Channel>
+  </Head>
+  <Head>
+   <Channel>421</Channel>
+   <Channel>422</Channel>
+   <Channel>423</Channel>
+  </Head>
+  <Head>
+   <Channel>424</Channel>
+   <Channel>425</Channel>
+   <Channel>426</Channel>
+  </Head>
+  <Head>
+   <Channel>427</Channel>
+   <Channel>428</Channel>
+   <Channel>429</Channel>
+  </Head>
+  <Head>
+   <Channel>430</Channel>
+   <Channel>431</Channel>
+   <Channel>432</Channel>
+  </Head>
+  <Head>
+   <Channel>433</Channel>
+   <Channel>434</Channel>
+   <Channel>435</Channel>
+  </Head>
+  <Head>
+   <Channel>436</Channel>
+   <Channel>437</Channel>
+   <Channel>438</Channel>
+  </Head>
+  <Head>
+   <Channel>439</Channel>
+   <Channel>440</Channel>
+   <Channel>441</Channel>
+  </Head>
+  <Head>
+   <Channel>442</Channel>
+   <Channel>443</Channel>
+   <Channel>444</Channel>
+  </Head>
+  <Head>
+   <Channel>445</Channel>
+   <Channel>446</Channel>
+   <Channel>447</Channel>
+  </Head>
+  <Head>
+   <Channel>448</Channel>
+   <Channel>449</Channel>
+   <Channel>450</Channel>
+  </Head>
+  <Head>
+   <Channel>451</Channel>
+   <Channel>452</Channel>
+   <Channel>453</Channel>
+  </Head>
+  <Head>
+   <Channel>454</Channel>
+   <Channel>455</Channel>
+   <Channel>456</Channel>
+  </Head>
+  <Head>
+   <Channel>457</Channel>
+   <Channel>458</Channel>
+   <Channel>459</Channel>
+  </Head>
+  <Head>
+   <Channel>460</Channel>
+   <Channel>461</Channel>
+   <Channel>462</Channel>
+  </Head>
+  <Head>
+   <Channel>463</Channel>
+   <Channel>464</Channel>
+   <Channel>465</Channel>
+  </Head>
+  <Head>
+   <Channel>466</Channel>
+   <Channel>467</Channel>
+   <Channel>468</Channel>
+  </Head>
+  <Head>
+   <Channel>469</Channel>
+   <Channel>470</Channel>
+   <Channel>471</Channel>
+  </Head>
+  <Head>
+   <Channel>472</Channel>
+   <Channel>473</Channel>
+   <Channel>474</Channel>
+  </Head>
+  <Head>
+   <Channel>475</Channel>
+   <Channel>476</Channel>
+   <Channel>477</Channel>
+  </Head>
+  <Head>
+   <Channel>478</Channel>
+   <Channel>479</Channel>
+   <Channel>480</Channel>
+  </Head>
+  <Head>
+   <Channel>481</Channel>
+   <Channel>482</Channel>
+   <Channel>483</Channel>
+  </Head>
+  <Head>
+   <Channel>484</Channel>
+   <Channel>485</Channel>
+   <Channel>486</Channel>
+  </Head>
+  <Head>
+   <Channel>487</Channel>
+   <Channel>488</Channel>
+   <Channel>489</Channel>
+  </Head>
+  <Head>
+   <Channel>490</Channel>
+   <Channel>491</Channel>
+   <Channel>492</Channel>
+  </Head>
+  <Head>
+   <Channel>493</Channel>
+   <Channel>494</Channel>
+   <Channel>495</Channel>
+  </Head>
+  <Head>
+   <Channel>496</Channel>
+   <Channel>497</Channel>
+   <Channel>498</Channel>
+  </Head>
+  <Head>
+   <Channel>499</Channel>
+   <Channel>500</Channel>
+   <Channel>501</Channel>
+  </Head>
+  <Head>
+   <Channel>502</Channel>
+   <Channel>503</Channel>
+   <Channel>504</Channel>
+  </Head>
+  <Head>
+   <Channel>505</Channel>
+   <Channel>506</Channel>
+   <Channel>507</Channel>
+  </Head>
+  <Head>
+   <Channel>508</Channel>
+   <Channel>509</Channel>
+   <Channel>510</Channel>
+  </Head>
+ </Mode>
+ <Mode Name="Pixels part 2 (pixels 171-256)">
+  <Channel Number="0">Red 171</Channel>
+  <Channel Number="1">Green 171</Channel>
+  <Channel Number="2">Blue 171</Channel>
+  <Channel Number="3">Red 172</Channel>
+  <Channel Number="4">Green 172</Channel>
+  <Channel Number="5">Blue 172</Channel>
+  <Channel Number="6">Red 173</Channel>
+  <Channel Number="7">Green 173</Channel>
+  <Channel Number="8">Blue 173</Channel>
+  <Channel Number="9">Red 174</Channel>
+  <Channel Number="10">Green 174</Channel>
+  <Channel Number="11">Blue 174</Channel>
+  <Channel Number="12">Red 175</Channel>
+  <Channel Number="13">Green 175</Channel>
+  <Channel Number="14">Blue 175</Channel>
+  <Channel Number="15">Red 176</Channel>
+  <Channel Number="16">Green 176</Channel>
+  <Channel Number="17">Blue 176</Channel>
+  <Channel Number="18">Red 177</Channel>
+  <Channel Number="19">Green 177</Channel>
+  <Channel Number="20">Blue 177</Channel>
+  <Channel Number="21">Red 178</Channel>
+  <Channel Number="22">Green 178</Channel>
+  <Channel Number="23">Blue 178</Channel>
+  <Channel Number="24">Red 179</Channel>
+  <Channel Number="25">Green 179</Channel>
+  <Channel Number="26">Blue 179</Channel>
+  <Channel Number="27">Red 180</Channel>
+  <Channel Number="28">Green 180</Channel>
+  <Channel Number="29">Blue 180</Channel>
+  <Channel Number="30">Red 181</Channel>
+  <Channel Number="31">Green 181</Channel>
+  <Channel Number="32">Blue 181</Channel>
+  <Channel Number="33">Red 182</Channel>
+  <Channel Number="34">Green 182</Channel>
+  <Channel Number="35">Blue 182</Channel>
+  <Channel Number="36">Red 183</Channel>
+  <Channel Number="37">Green 183</Channel>
+  <Channel Number="38">Blue 183</Channel>
+  <Channel Number="39">Red 184</Channel>
+  <Channel Number="40">Green 184</Channel>
+  <Channel Number="41">Blue 184</Channel>
+  <Channel Number="42">Red 185</Channel>
+  <Channel Number="43">Green 185</Channel>
+  <Channel Number="44">Blue 185</Channel>
+  <Channel Number="45">Red 186</Channel>
+  <Channel Number="46">Green 186</Channel>
+  <Channel Number="47">Blue 186</Channel>
+  <Channel Number="48">Red 187</Channel>
+  <Channel Number="49">Green 187</Channel>
+  <Channel Number="50">Blue 187</Channel>
+  <Channel Number="51">Red 188</Channel>
+  <Channel Number="52">Green 188</Channel>
+  <Channel Number="53">Blue 188</Channel>
+  <Channel Number="54">Red 189</Channel>
+  <Channel Number="55">Green 189</Channel>
+  <Channel Number="56">Blue 189</Channel>
+  <Channel Number="57">Red 190</Channel>
+  <Channel Number="58">Green 190</Channel>
+  <Channel Number="59">Blue 190</Channel>
+  <Channel Number="60">Red 191</Channel>
+  <Channel Number="61">Green 191</Channel>
+  <Channel Number="62">Blue 191</Channel>
+  <Channel Number="63">Red 192</Channel>
+  <Channel Number="64">Green 192</Channel>
+  <Channel Number="65">Blue 192</Channel>
+  <Channel Number="66">Red 193</Channel>
+  <Channel Number="67">Green 193</Channel>
+  <Channel Number="68">Blue 193</Channel>
+  <Channel Number="69">Red 194</Channel>
+  <Channel Number="70">Green 194</Channel>
+  <Channel Number="71">Blue 194</Channel>
+  <Channel Number="72">Red 195</Channel>
+  <Channel Number="73">Green 195</Channel>
+  <Channel Number="74">Blue 195</Channel>
+  <Channel Number="75">Red 196</Channel>
+  <Channel Number="76">Green 196</Channel>
+  <Channel Number="77">Blue 196</Channel>
+  <Channel Number="78">Red 197</Channel>
+  <Channel Number="79">Green 197</Channel>
+  <Channel Number="80">Blue 197</Channel>
+  <Channel Number="81">Red 198</Channel>
+  <Channel Number="82">Green 198</Channel>
+  <Channel Number="83">Blue 198</Channel>
+  <Channel Number="84">Red 199</Channel>
+  <Channel Number="85">Green 199</Channel>
+  <Channel Number="86">Blue 199</Channel>
+  <Channel Number="87">Red 200</Channel>
+  <Channel Number="88">Green 200</Channel>
+  <Channel Number="89">Blue 200</Channel>
+  <Channel Number="90">Red 201</Channel>
+  <Channel Number="91">Green 201</Channel>
+  <Channel Number="92">Blue 201</Channel>
+  <Channel Number="93">Red 202</Channel>
+  <Channel Number="94">Green 202</Channel>
+  <Channel Number="95">Blue 202</Channel>
+  <Channel Number="96">Red 203</Channel>
+  <Channel Number="97">Green 203</Channel>
+  <Channel Number="98">Blue 203</Channel>
+  <Channel Number="99">Red 204</Channel>
+  <Channel Number="100">Green 204</Channel>
+  <Channel Number="101">Blue 204</Channel>
+  <Channel Number="102">Red 205</Channel>
+  <Channel Number="103">Green 205</Channel>
+  <Channel Number="104">Blue 205</Channel>
+  <Channel Number="105">Red 206</Channel>
+  <Channel Number="106">Green 206</Channel>
+  <Channel Number="107">Blue 206</Channel>
+  <Channel Number="108">Red 207</Channel>
+  <Channel Number="109">Green 207</Channel>
+  <Channel Number="110">Blue 207</Channel>
+  <Channel Number="111">Red 208</Channel>
+  <Channel Number="112">Green 208</Channel>
+  <Channel Number="113">Blue 208</Channel>
+  <Channel Number="114">Red 209</Channel>
+  <Channel Number="115">Green 209</Channel>
+  <Channel Number="116">Blue 209</Channel>
+  <Channel Number="117">Red 210</Channel>
+  <Channel Number="118">Green 210</Channel>
+  <Channel Number="119">Blue 210</Channel>
+  <Channel Number="120">Red 211</Channel>
+  <Channel Number="121">Green 211</Channel>
+  <Channel Number="122">Blue 211</Channel>
+  <Channel Number="123">Red 212</Channel>
+  <Channel Number="124">Green 212</Channel>
+  <Channel Number="125">Blue 212</Channel>
+  <Channel Number="126">Red 213</Channel>
+  <Channel Number="127">Green 213</Channel>
+  <Channel Number="128">Blue 213</Channel>
+  <Channel Number="129">Red 214</Channel>
+  <Channel Number="130">Green 214</Channel>
+  <Channel Number="131">Blue 214</Channel>
+  <Channel Number="132">Red 215</Channel>
+  <Channel Number="133">Green 215</Channel>
+  <Channel Number="134">Blue 215</Channel>
+  <Channel Number="135">Red 216</Channel>
+  <Channel Number="136">Green 216</Channel>
+  <Channel Number="137">Blue 216</Channel>
+  <Channel Number="138">Red 217</Channel>
+  <Channel Number="139">Green 217</Channel>
+  <Channel Number="140">Blue 217</Channel>
+  <Channel Number="141">Red 218</Channel>
+  <Channel Number="142">Green 218</Channel>
+  <Channel Number="143">Blue 218</Channel>
+  <Channel Number="144">Red 219</Channel>
+  <Channel Number="145">Green 219</Channel>
+  <Channel Number="146">Blue 219</Channel>
+  <Channel Number="147">Red 220</Channel>
+  <Channel Number="148">Green 220</Channel>
+  <Channel Number="149">Blue 220</Channel>
+  <Channel Number="150">Red 221</Channel>
+  <Channel Number="151">Green 221</Channel>
+  <Channel Number="152">Blue 221</Channel>
+  <Channel Number="153">Red 222</Channel>
+  <Channel Number="154">Green 222</Channel>
+  <Channel Number="155">Blue 222</Channel>
+  <Channel Number="156">Red 223</Channel>
+  <Channel Number="157">Green 223</Channel>
+  <Channel Number="158">Blue 223</Channel>
+  <Channel Number="159">Red 224</Channel>
+  <Channel Number="160">Green 224</Channel>
+  <Channel Number="161">Blue 224</Channel>
+  <Channel Number="162">Red 225</Channel>
+  <Channel Number="163">Green 225</Channel>
+  <Channel Number="164">Blue 225</Channel>
+  <Channel Number="165">Red 226</Channel>
+  <Channel Number="166">Green 226</Channel>
+  <Channel Number="167">Blue 226</Channel>
+  <Channel Number="168">Red 227</Channel>
+  <Channel Number="169">Green 227</Channel>
+  <Channel Number="170">Blue 227</Channel>
+  <Channel Number="171">Red 228</Channel>
+  <Channel Number="172">Green 228</Channel>
+  <Channel Number="173">Blue 228</Channel>
+  <Channel Number="174">Red 229</Channel>
+  <Channel Number="175">Green 229</Channel>
+  <Channel Number="176">Blue 229</Channel>
+  <Channel Number="177">Red 230</Channel>
+  <Channel Number="178">Green 230</Channel>
+  <Channel Number="179">Blue 230</Channel>
+  <Channel Number="180">Red 231</Channel>
+  <Channel Number="181">Green 231</Channel>
+  <Channel Number="182">Blue 231</Channel>
+  <Channel Number="183">Red 232</Channel>
+  <Channel Number="184">Green 232</Channel>
+  <Channel Number="185">Blue 232</Channel>
+  <Channel Number="186">Red 233</Channel>
+  <Channel Number="187">Green 233</Channel>
+  <Channel Number="188">Blue 233</Channel>
+  <Channel Number="189">Red 234</Channel>
+  <Channel Number="190">Green 234</Channel>
+  <Channel Number="191">Blue 234</Channel>
+  <Channel Number="192">Red 235</Channel>
+  <Channel Number="193">Green 235</Channel>
+  <Channel Number="194">Blue 235</Channel>
+  <Channel Number="195">Red 236</Channel>
+  <Channel Number="196">Green 236</Channel>
+  <Channel Number="197">Blue 236</Channel>
+  <Channel Number="198">Red 237</Channel>
+  <Channel Number="199">Green 237</Channel>
+  <Channel Number="200">Blue 237</Channel>
+  <Channel Number="201">Red 238</Channel>
+  <Channel Number="202">Green 238</Channel>
+  <Channel Number="203">Blue 238</Channel>
+  <Channel Number="204">Red 239</Channel>
+  <Channel Number="205">Green 239</Channel>
+  <Channel Number="206">Blue 239</Channel>
+  <Channel Number="207">Red 240</Channel>
+  <Channel Number="208">Green 240</Channel>
+  <Channel Number="209">Blue 240</Channel>
+  <Channel Number="210">Red 241</Channel>
+  <Channel Number="211">Green 241</Channel>
+  <Channel Number="212">Blue 241</Channel>
+  <Channel Number="213">Red 242</Channel>
+  <Channel Number="214">Green 242</Channel>
+  <Channel Number="215">Blue 242</Channel>
+  <Channel Number="216">Red 243</Channel>
+  <Channel Number="217">Green 243</Channel>
+  <Channel Number="218">Blue 243</Channel>
+  <Channel Number="219">Red 244</Channel>
+  <Channel Number="220">Green 244</Channel>
+  <Channel Number="221">Blue 244</Channel>
+  <Channel Number="222">Red 245</Channel>
+  <Channel Number="223">Green 245</Channel>
+  <Channel Number="224">Blue 245</Channel>
+  <Channel Number="225">Red 246</Channel>
+  <Channel Number="226">Green 246</Channel>
+  <Channel Number="227">Blue 246</Channel>
+  <Channel Number="228">Red 247</Channel>
+  <Channel Number="229">Green 247</Channel>
+  <Channel Number="230">Blue 247</Channel>
+  <Channel Number="231">Red 248</Channel>
+  <Channel Number="232">Green 248</Channel>
+  <Channel Number="233">Blue 248</Channel>
+  <Channel Number="234">Red 249</Channel>
+  <Channel Number="235">Green 249</Channel>
+  <Channel Number="236">Blue 249</Channel>
+  <Channel Number="237">Red 250</Channel>
+  <Channel Number="238">Green 250</Channel>
+  <Channel Number="239">Blue 250</Channel>
+  <Channel Number="240">Red 251</Channel>
+  <Channel Number="241">Green 251</Channel>
+  <Channel Number="242">Blue 251</Channel>
+  <Channel Number="243">Red 252</Channel>
+  <Channel Number="244">Green 252</Channel>
+  <Channel Number="245">Blue 252</Channel>
+  <Channel Number="246">Red 253</Channel>
+  <Channel Number="247">Green 253</Channel>
+  <Channel Number="248">Blue 253</Channel>
+  <Channel Number="249">Red 254</Channel>
+  <Channel Number="250">Green 254</Channel>
+  <Channel Number="251">Blue 254</Channel>
+  <Channel Number="252">Red 255</Channel>
+  <Channel Number="253">Green 255</Channel>
+  <Channel Number="254">Blue 255</Channel>
+  <Channel Number="255">Red 256</Channel>
+  <Channel Number="256">Green 256</Channel>
+  <Channel Number="257">Blue 256</Channel>
+  <Head>
+   <Channel>0</Channel>
+   <Channel>1</Channel>
+   <Channel>2</Channel>
+  </Head>
+  <Head>
+   <Channel>3</Channel>
+   <Channel>4</Channel>
+   <Channel>5</Channel>
+  </Head>
+  <Head>
+   <Channel>6</Channel>
+   <Channel>7</Channel>
+   <Channel>8</Channel>
+  </Head>
+  <Head>
+   <Channel>9</Channel>
+   <Channel>10</Channel>
+   <Channel>11</Channel>
+  </Head>
+  <Head>
+   <Channel>12</Channel>
+   <Channel>13</Channel>
+   <Channel>14</Channel>
+  </Head>
+  <Head>
+   <Channel>15</Channel>
+   <Channel>16</Channel>
+   <Channel>17</Channel>
+  </Head>
+  <Head>
+   <Channel>18</Channel>
+   <Channel>19</Channel>
+   <Channel>20</Channel>
+  </Head>
+  <Head>
+   <Channel>21</Channel>
+   <Channel>22</Channel>
+   <Channel>23</Channel>
+  </Head>
+  <Head>
+   <Channel>24</Channel>
+   <Channel>25</Channel>
+   <Channel>26</Channel>
+  </Head>
+  <Head>
+   <Channel>27</Channel>
+   <Channel>28</Channel>
+   <Channel>29</Channel>
+  </Head>
+  <Head>
+   <Channel>30</Channel>
+   <Channel>31</Channel>
+   <Channel>32</Channel>
+  </Head>
+  <Head>
+   <Channel>33</Channel>
+   <Channel>34</Channel>
+   <Channel>35</Channel>
+  </Head>
+  <Head>
+   <Channel>36</Channel>
+   <Channel>37</Channel>
+   <Channel>38</Channel>
+  </Head>
+  <Head>
+   <Channel>39</Channel>
+   <Channel>40</Channel>
+   <Channel>41</Channel>
+  </Head>
+  <Head>
+   <Channel>42</Channel>
+   <Channel>43</Channel>
+   <Channel>44</Channel>
+  </Head>
+  <Head>
+   <Channel>45</Channel>
+   <Channel>46</Channel>
+   <Channel>47</Channel>
+  </Head>
+  <Head>
+   <Channel>48</Channel>
+   <Channel>49</Channel>
+   <Channel>50</Channel>
+  </Head>
+  <Head>
+   <Channel>51</Channel>
+   <Channel>52</Channel>
+   <Channel>53</Channel>
+  </Head>
+  <Head>
+   <Channel>54</Channel>
+   <Channel>55</Channel>
+   <Channel>56</Channel>
+  </Head>
+  <Head>
+   <Channel>57</Channel>
+   <Channel>58</Channel>
+   <Channel>59</Channel>
+  </Head>
+  <Head>
+   <Channel>60</Channel>
+   <Channel>61</Channel>
+   <Channel>62</Channel>
+  </Head>
+  <Head>
+   <Channel>63</Channel>
+   <Channel>64</Channel>
+   <Channel>65</Channel>
+  </Head>
+  <Head>
+   <Channel>66</Channel>
+   <Channel>67</Channel>
+   <Channel>68</Channel>
+  </Head>
+  <Head>
+   <Channel>69</Channel>
+   <Channel>70</Channel>
+   <Channel>71</Channel>
+  </Head>
+  <Head>
+   <Channel>72</Channel>
+   <Channel>73</Channel>
+   <Channel>74</Channel>
+  </Head>
+  <Head>
+   <Channel>75</Channel>
+   <Channel>76</Channel>
+   <Channel>77</Channel>
+  </Head>
+  <Head>
+   <Channel>78</Channel>
+   <Channel>79</Channel>
+   <Channel>80</Channel>
+  </Head>
+  <Head>
+   <Channel>81</Channel>
+   <Channel>82</Channel>
+   <Channel>83</Channel>
+  </Head>
+  <Head>
+   <Channel>84</Channel>
+   <Channel>85</Channel>
+   <Channel>86</Channel>
+  </Head>
+  <Head>
+   <Channel>87</Channel>
+   <Channel>88</Channel>
+   <Channel>89</Channel>
+  </Head>
+  <Head>
+   <Channel>90</Channel>
+   <Channel>91</Channel>
+   <Channel>92</Channel>
+  </Head>
+  <Head>
+   <Channel>93</Channel>
+   <Channel>94</Channel>
+   <Channel>95</Channel>
+  </Head>
+  <Head>
+   <Channel>96</Channel>
+   <Channel>97</Channel>
+   <Channel>98</Channel>
+  </Head>
+  <Head>
+   <Channel>99</Channel>
+   <Channel>100</Channel>
+   <Channel>101</Channel>
+  </Head>
+  <Head>
+   <Channel>102</Channel>
+   <Channel>103</Channel>
+   <Channel>104</Channel>
+  </Head>
+  <Head>
+   <Channel>105</Channel>
+   <Channel>106</Channel>
+   <Channel>107</Channel>
+  </Head>
+  <Head>
+   <Channel>108</Channel>
+   <Channel>109</Channel>
+   <Channel>110</Channel>
+  </Head>
+  <Head>
+   <Channel>111</Channel>
+   <Channel>112</Channel>
+   <Channel>113</Channel>
+  </Head>
+  <Head>
+   <Channel>114</Channel>
+   <Channel>115</Channel>
+   <Channel>116</Channel>
+  </Head>
+  <Head>
+   <Channel>117</Channel>
+   <Channel>118</Channel>
+   <Channel>119</Channel>
+  </Head>
+  <Head>
+   <Channel>120</Channel>
+   <Channel>121</Channel>
+   <Channel>122</Channel>
+  </Head>
+  <Head>
+   <Channel>123</Channel>
+   <Channel>124</Channel>
+   <Channel>125</Channel>
+  </Head>
+  <Head>
+   <Channel>126</Channel>
+   <Channel>127</Channel>
+   <Channel>128</Channel>
+  </Head>
+  <Head>
+   <Channel>129</Channel>
+   <Channel>130</Channel>
+   <Channel>131</Channel>
+  </Head>
+  <Head>
+   <Channel>132</Channel>
+   <Channel>133</Channel>
+   <Channel>134</Channel>
+  </Head>
+  <Head>
+   <Channel>135</Channel>
+   <Channel>136</Channel>
+   <Channel>137</Channel>
+  </Head>
+  <Head>
+   <Channel>138</Channel>
+   <Channel>139</Channel>
+   <Channel>140</Channel>
+  </Head>
+  <Head>
+   <Channel>141</Channel>
+   <Channel>142</Channel>
+   <Channel>143</Channel>
+  </Head>
+  <Head>
+   <Channel>144</Channel>
+   <Channel>145</Channel>
+   <Channel>146</Channel>
+  </Head>
+  <Head>
+   <Channel>147</Channel>
+   <Channel>148</Channel>
+   <Channel>149</Channel>
+  </Head>
+  <Head>
+   <Channel>150</Channel>
+   <Channel>151</Channel>
+   <Channel>152</Channel>
+  </Head>
+  <Head>
+   <Channel>153</Channel>
+   <Channel>154</Channel>
+   <Channel>155</Channel>
+  </Head>
+  <Head>
+   <Channel>156</Channel>
+   <Channel>157</Channel>
+   <Channel>158</Channel>
+  </Head>
+  <Head>
+   <Channel>159</Channel>
+   <Channel>160</Channel>
+   <Channel>161</Channel>
+  </Head>
+  <Head>
+   <Channel>162</Channel>
+   <Channel>163</Channel>
+   <Channel>164</Channel>
+  </Head>
+  <Head>
+   <Channel>165</Channel>
+   <Channel>166</Channel>
+   <Channel>167</Channel>
+  </Head>
+  <Head>
+   <Channel>168</Channel>
+   <Channel>169</Channel>
+   <Channel>170</Channel>
+  </Head>
+  <Head>
+   <Channel>171</Channel>
+   <Channel>172</Channel>
+   <Channel>173</Channel>
+  </Head>
+  <Head>
+   <Channel>174</Channel>
+   <Channel>175</Channel>
+   <Channel>176</Channel>
+  </Head>
+  <Head>
+   <Channel>177</Channel>
+   <Channel>178</Channel>
+   <Channel>179</Channel>
+  </Head>
+  <Head>
+   <Channel>180</Channel>
+   <Channel>181</Channel>
+   <Channel>182</Channel>
+  </Head>
+  <Head>
+   <Channel>183</Channel>
+   <Channel>184</Channel>
+   <Channel>185</Channel>
+  </Head>
+  <Head>
+   <Channel>186</Channel>
+   <Channel>187</Channel>
+   <Channel>188</Channel>
+  </Head>
+  <Head>
+   <Channel>189</Channel>
+   <Channel>190</Channel>
+   <Channel>191</Channel>
+  </Head>
+  <Head>
+   <Channel>192</Channel>
+   <Channel>193</Channel>
+   <Channel>194</Channel>
+  </Head>
+  <Head>
+   <Channel>195</Channel>
+   <Channel>196</Channel>
+   <Channel>197</Channel>
+  </Head>
+  <Head>
+   <Channel>198</Channel>
+   <Channel>199</Channel>
+   <Channel>200</Channel>
+  </Head>
+  <Head>
+   <Channel>201</Channel>
+   <Channel>202</Channel>
+   <Channel>203</Channel>
+  </Head>
+  <Head>
+   <Channel>204</Channel>
+   <Channel>205</Channel>
+   <Channel>206</Channel>
+  </Head>
+  <Head>
+   <Channel>207</Channel>
+   <Channel>208</Channel>
+   <Channel>209</Channel>
+  </Head>
+  <Head>
+   <Channel>210</Channel>
+   <Channel>211</Channel>
+   <Channel>212</Channel>
+  </Head>
+  <Head>
+   <Channel>213</Channel>
+   <Channel>214</Channel>
+   <Channel>215</Channel>
+  </Head>
+  <Head>
+   <Channel>216</Channel>
+   <Channel>217</Channel>
+   <Channel>218</Channel>
+  </Head>
+  <Head>
+   <Channel>219</Channel>
+   <Channel>220</Channel>
+   <Channel>221</Channel>
+  </Head>
+  <Head>
+   <Channel>222</Channel>
+   <Channel>223</Channel>
+   <Channel>224</Channel>
+  </Head>
+  <Head>
+   <Channel>225</Channel>
+   <Channel>226</Channel>
+   <Channel>227</Channel>
+  </Head>
+  <Head>
+   <Channel>228</Channel>
+   <Channel>229</Channel>
+   <Channel>230</Channel>
+  </Head>
+  <Head>
+   <Channel>231</Channel>
+   <Channel>232</Channel>
+   <Channel>233</Channel>
+  </Head>
+  <Head>
+   <Channel>234</Channel>
+   <Channel>235</Channel>
+   <Channel>236</Channel>
+  </Head>
+  <Head>
+   <Channel>237</Channel>
+   <Channel>238</Channel>
+   <Channel>239</Channel>
+  </Head>
+  <Head>
+   <Channel>240</Channel>
+   <Channel>241</Channel>
+   <Channel>242</Channel>
+  </Head>
+  <Head>
+   <Channel>243</Channel>
+   <Channel>244</Channel>
+   <Channel>245</Channel>
+  </Head>
+  <Head>
+   <Channel>246</Channel>
+   <Channel>247</Channel>
+   <Channel>248</Channel>
+  </Head>
+  <Head>
+   <Channel>249</Channel>
+   <Channel>250</Channel>
+   <Channel>251</Channel>
+  </Head>
+  <Head>
+   <Channel>252</Channel>
+   <Channel>253</Channel>
+   <Channel>254</Channel>
+  </Head>
+  <Head>
+   <Channel>255</Channel>
+   <Channel>256</Channel>
+   <Channel>257</Channel>
+  </Head>
  </Mode>
 </FixtureDefinition>

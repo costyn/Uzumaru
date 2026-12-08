@@ -9,10 +9,18 @@ universe about 30 times a second, like a lighting desk.
     python3 tools/artnet_demo.py 192.168.178.162 --universe 0 --start 1
     python3 tools/artnet_demo.py broadcast
 
+With --pixels it plays pixel-mode effects instead (set the lamp to pixel mode,
+start address 1, on its web page first): the dimmer in universe U channel 1,
+pixels 1-170 after it, pixels 171-256 in universe U+1, numbered from the centre.
+
+    python3 tools/artnet_demo.py uzumaru-show-67c9.local --pixels
+
 Ctrl-C stops it; the lamp then holds the last look (power-cycle it, or send
 all zeros, to get the normal home lamp back).
 """
 import argparse
+import colorsys
+import math
 import os
 import re
 import socket
@@ -24,7 +32,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from artnet_send import art_dmx  # noqa: E402
 
 CHART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "show", "DMX_CHART.md")
+GEOMETRY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "geometry.h")
 FPS = 30
+# Dimmer the demos work at (0-255; square law, so 100 is about 15% of full power). Raise it to see more.
+LEVEL = 100
 
 # Profile 1 channel numbers (1-based, relative to the start address)
 DIMMER, GOBO, SPEED, MACRO, RED, GREEN, BLUE, AMOUNT, DESAT, XFADE = range(1, 11)
@@ -96,7 +107,9 @@ class Desk:
 
 
 def say(text, wait=0):
-    print(time.strftime("%H:%M:%S"), text, flush=True)
+    # Same clock format as tools/lamp_log.py, to line the two up
+    now = time.time()
+    print(time.strftime("%H:%M:%S", time.localtime(now)) + f".{int(now * 1000) % 1000:03d}", text, flush=True)
     time.sleep(wait)
 
 
@@ -106,12 +119,12 @@ def demo(d):
 
     say("== Dimmer (ch1) ==")
     say("All channels 0: the lamp's own look, but dark (dimmer 0)", 2)
-    say("Fade the dimmer up to 160 over 3 s")
-    d.fade("dimmer", 160, 3)
+    say(f"Fade the dimmer up to {LEVEL} over 3 s")
+    d.fade("dimmer", LEVEL, 3)
     d.set(dimmer=255)
     say("Dimmer full (255)", 3)
-    d.set(dimmer=160)
-    say("Back to 160", 2)
+    d.set(dimmer=LEVEL)
+    say(f"Back to {LEVEL}", 2)
 
     say("== Gobos = patterns (ch2) ==")
     d.set(xfade=1)  # hard cuts so each step is quick to see
@@ -177,16 +190,101 @@ def demo(d):
     say("Demo done. The lamp keeps this look until something else is sent.")
 
 
+# --- Pixel mode ---
+
+def pixel_geometry():
+    """Radius and angle (0-255) of pixel n, pixels numbered from the centre (seed order)."""
+    src = open(GEOMETRY).read()
+
+    def table(name):
+        body = re.search(r"\b" + name + r"\[NUM_LEDS\][^{]*\{(.*?)\};", src, re.S).group(1)
+        return [int(v) for v in body.replace("\n", "").split(",") if v.strip()]
+
+    rank, radius, angle = table("ledRank"), table("ledRadius"), table("ledAngle")
+    led_for_pixel = sorted(range(256), key=lambda led: rank[led])
+    return [radius[led] for led in led_for_pixel], [angle[led] for led in led_for_pixel]
+
+
+class PixelDesk:
+    """Sends the dimmer and 256 pixels (start address 1): universe U and U+1."""
+
+    def __init__(self, ip, universe):
+        self.addr = (ip, 6454)
+        self.universe = universe
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        self.seq = 1
+        self.dimmer = 0
+
+    def send(self, frame):
+        flat = [c for rgb in frame for c in rgb]
+        parts = ([self.dimmer] + flat[:510], flat[510:])
+        for i, data in enumerate(parts):
+            self.sock.sendto(art_dmx(self.universe + i, data, self.seq), self.addr)
+        self.seq = self.seq % 255 + 1
+
+    def play(self, effect, seconds, dimmer_to=None):
+        """Send effect(n, t) -> (r, g, b) for every pixel for `seconds`, fading the dimmer if asked."""
+        start, dimmer_from = time.time(), self.dimmer
+        while (t := time.time() - start) < seconds:
+            if dimmer_to is not None:
+                self.dimmer = round(dimmer_from + (dimmer_to - dimmer_from) * min(1, t / seconds))
+            self.send([effect(n, t) for n in range(256)])
+            time.sleep(1 / FPS)
+
+
+def hsv(h, s=1.0, v=1.0):
+    return tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h % 1.0, s, v))
+
+
+def pixel_demo(d):
+    radius, angle = pixel_geometry()
+    rings = lambda n, t: hsv(radius[n] / 255 - t * 0.25)
+
+    say("== Pixel mode ==")
+    say(f"Dimmer (U ch1) fades up to {LEVEL} on warm white")
+    d.play(lambda n, t: (255, 120, 40), 3, dimmer_to=LEVEL)
+    # Seed order: each next pixel sits 137.5 degrees further round, so pixels 1, 2, 3 are not
+    # neighbours; a moving window of pixel numbers shows the numbering as a ring growing outward.
+    say("Pixel numbers: a ring of pixels moves from 1 (centre) to 256 (edge), fading behind")
+    walk = lambda n, t: (0, 0, 8) if n > t * 32 else (round(255 * max(0.0, 1 - (t * 32 - n) / 24)),) * 3
+    d.play(walk, 9)
+    say("Rainbow rings moving outward (hue by distance from the centre)")
+    d.play(rings, 10)
+    say("Colour wheel turning (hue by angle)")
+    d.play(lambda n, t: hsv(angle[n] / 255 + t * 0.15), 10)
+    # Pixel n is on arm n % 21; (n * 8) % 21 is that arm's place round the disc
+    say("Spiral arms: the 21 arms the PCB is wired along, lit in turn round the disc")
+    d.play(lambda n, t: (255, 200, 120) if (n * 8) % 21 == int(t * 6) % 21 else (0, 0, 30), 10)
+    say("Breathing: brightness waves outward over a calm blue")
+    d.play(lambda n, t: hsv(0.6, 0.8, 0.15 + 0.85 * (0.5 + 0.5 * math.sin(radius[n] / 20 - t * 3))), 10)
+    say("Dimmer down and back up (the pixels keep their colours)")
+    d.play(rings, 3, dimmer_to=0)
+    d.play(rings, 3, dimmer_to=LEVEL)
+    say("Fade out, then all black")
+    d.play(rings, 2, dimmer_to=0)
+    d.play(lambda n, t: (0, 0, 0), 0.5)
+    say("Demo done: all black. The lamp holds that until something else is sent.")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("target", help="lamp IP, hostname (e.g. uzumaru-show-67c9.local) or 'broadcast'")
     p.add_argument("--universe", type=int, default=0)
     p.add_argument("--start", type=int, default=1, help="DMX start address (1-503)")
+    p.add_argument("--pixels", action="store_true", help="pixel-mode demo (lamp in pixel mode, start address 1)")
     a = p.parse_args()
     if not 1 <= a.start <= 503:
         p.error("--start must be 1-503")
 
     ip = "255.255.255.255" if a.target == "broadcast" else socket.gethostbyname(a.target)
+    if a.pixels:
+        print(f"Sending Art-Net pixels to {ip}, universes {a.universe}-{a.universe + 1}")
+        try:
+            pixel_demo(PixelDesk(ip, a.universe))
+        except KeyboardInterrupt:
+            print("\nStopped. The lamp holds its last frame.")
+        return
     print(f"Sending Art-Net to {ip}, universe {a.universe}, channels {a.start}-{a.start + 9}")
     if not GOBOS:
         print("(could not read docs/show/DMX_CHART.md: printing numbers only)")

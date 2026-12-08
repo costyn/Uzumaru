@@ -66,7 +66,8 @@ tools/wokwi/smoke.sh                                             # Wokwi boot te
 - **Show edition** (`m5stack_atoms3_show`, `boards/atom_s3_show.h`, `docs/show/`): PoE, W5500 Ethernet through the
   core's `ETH.h` (never `Ethernet.h`: it uses the W5500's own TCP/IP stack and fails silently on the ESP32), Art-Net
   with hideakitai/ArtNet's `ArtnetETH.h`, no encoder (`HAS_ENCODER 0`). Inputs change the lamp only through
-  `controls.h`. The gobo and colour-macro lists in `show_profile.cpp` are **append-only** (saved desk scenes use their
+  `controls.h`. DMX mode, universe and start address are settings on the web page (`show_settings.cpp`); pixel mode
+  (`show_pixels.cpp`) numbers the pixels from the centre outward. The gobo and colour-macro lists in `show_profile.cpp` are **append-only** (saved desk scenes use their
   numbers); a new playlist pattern or palette must be appended there too, or `--selftest` fails.
 - Log with `logPrintf()` (`lamp_log.h`, via `globals.h`), not `Serial.printf()`: the Show edition also sends every
   line to its web log page (`show_web.cpp`, ElegantOTA at `/update`).
@@ -153,5 +154,9 @@ in this repo.
 - Use subagents for self-contained work (broad searches, dependency upgrades, research, tool setup), with a cheaper model
   where the task allows, to save tokens. Give them exact paths and tell them which files they may touch.
 - Work on a feature branch; don't push to `main` and don't open PRs unless the owner asks (the owner usually says
-  "merge to main" once happy; a fast-forward is fine). The same goes for costyn.github.io, the live site.
+  "merge to main" once happy). The same goes for costyn.github.io, the live site.
+- **Merge to `main` as one squashed commit** (`git merge --squash`), with a message that sums up the whole branch: what
+  changed, why, and what was verified. The owner doesn't want the branch's small steps on `main`. After the merge,
+  restart the feature branch from the new `main` (`git checkout -B <branch> main`, then force-push it with lease) so
+  the next merge doesn't carry the old commits again.
 - Commit messages: a short imperative subject, then what changed and why, and what was verified (and how).
