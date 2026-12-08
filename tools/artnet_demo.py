@@ -106,12 +106,12 @@ def demo(d):
 
     say("== Dimmer (ch1) ==")
     say("All channels 0: the lamp's own look, but dark (dimmer 0)", 2)
-    say("Fade the dimmer up to 100 over 3 s")
-    d.fade("dimmer", 100, 3)
+    say("Fade the dimmer up to 160 over 3 s")
+    d.fade("dimmer", 160, 3)
     d.set(dimmer=255)
     say("Dimmer full (255)", 3)
-    d.set(dimmer=100)
-    say("Back to 100", 2)
+    d.set(dimmer=160)
+    say("Back to 160", 2)
 
     say("== Gobos = patterns (ch2) ==")
     d.set(xfade=1)  # hard cuts so each step is quick to see
@@ -171,9 +171,9 @@ def demo(d):
         say(f"  -> {gobo(n)} (watch it blend)", 12)
 
     say("== Back home ==")
-    d.set(gobo=0, speed=0, macro=0, red=0, green=0, blue=0, amount=0, desat=0, xfade=0, dimmer=102)
+    d.set(gobo=0, speed=0, macro=0, red=0, green=0, blue=0, amount=0, desat=0, xfade=0, dimmer=161)
     say("ch2-10 = 0: autoplay, default speed, automatic palettes, normal 4 s crossfades")
-    say("ch1 = 102: about the lamp's normal brightness", 3)
+    say("ch1 = 161: about the lamp's normal brightness", 3)
     say("Demo done. The lamp keeps this look until something else is sent.")
 
 

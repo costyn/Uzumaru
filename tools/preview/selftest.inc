@@ -78,7 +78,9 @@ static std::string selftest_allZeroIsDefault()
 static std::string selftest_dimmer()
 {
     if (decodeWith(1, 255).brightness != MAX_BRIGHTNESS) return "255";
-    if (!near(decodeWith(1, 128).brightness, MAX_BRIGHTNESS * 128 / 255, 1)) return "128";
+    // square-law curve: half way up the fader is about a quarter of the light
+    if (!near(decodeWith(1, 128).brightness, MAX_BRIGHTNESS * 128 * 128 / 65025, 1)) return "128";
+    if (decodeWith(1, 1).brightness != 1) return "1 must stay lit";
     return "";
 }
 
@@ -197,9 +199,9 @@ static std::string selftest_idempotentApply()
 static std::string selftest_changesDimmerOnly()
 {
     // A desk fading the dimmer must not touch the crossfade (it would stall a running fade)
-    uint8_t ch[PROFILE1_CHANNELS] = {10, 4, 0, 0, 0, 0, 0, 0, 0, 200};
+    uint8_t ch[PROFILE1_CHANNELS] = {100, 4, 0, 0, 0, 0, 0, 0, 0, 200};
     Profile1 a = decodeProfile1(ch);
-    ch[0] = 11;
+    ch[0] = 101;
     Profile1 b = decodeProfile1(ch);
     uint8_t m = profile1Changes(a, b);
     return m == PROFILE1_CHANGED_BRIGHTNESS ? "" : "mask " + std::to_string(m);
@@ -289,7 +291,7 @@ static int printDmxChart()
            "10 channels from the start address (default: universe 0, address 1). "
            "**0 means default on every channel**: with only the dimmer up the lamp looks like the home lamp.\n\n"
            "| Ch | Function | Values |\n|----|----------|--------|\n"
-           "| 1 | Dimmer | 0 = black ... 255 = full |\n"
+           "| 1 | Dimmer | 0 = black ... 255 = full (square-law curve: 128 is about a quarter of the light) |\n"
            "| 2 | Gobo (pattern) | 0 = autoplay (a new gobo every %d s); then 3 values per gobo, see below |\n"
            "| 3 | Speed | 0 = default; 1-126 reverse (1 = fastest); 127-129 stopped; 130-255 forward (255 = fastest) |\n"
            "| 4 | Colour macro (palette) | 0 = automatic (a new palette every %d s); then 3 values per macro, see below |\n"
