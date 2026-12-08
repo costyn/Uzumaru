@@ -53,6 +53,8 @@ int main(int argc, char **argv)
         return printDmxChart();
     if (!strcmp(argv[1], "--qxf"))
         return printQxf();
+    if (!strcmp(argv[1], "--gdtf"))
+        return printGdtf();
     if (!strcmp(argv[1], "--list"))
     {
         for (int i = 0; i < hostPatternCount(); i++)
