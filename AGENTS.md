@@ -157,6 +157,10 @@ in this repo.
   "merge to main" once happy). The same goes for costyn.github.io, the live site.
 - **Merge to `main` as one squashed commit** (`git merge --squash`), with a message that sums up the whole branch: what
   changed, why, and what was verified. The owner doesn't want the branch's small steps on `main`. After the merge,
-  restart the feature branch from the new `main` (`git checkout -B <branch> main`, then force-push it with lease) so
-  the next merge doesn't carry the old commits again.
+  don't reuse the merged branch: start the next piece of work on a new branch from `main` (no force-push), so the next
+  squash doesn't carry the old commits again.
+- **Ask before large or hard-to-reverse changes, and confirm what the owner means before merging.** Before squash
+  merging a branch with many commits (20+), rewriting history, force-pushing, or any change touching many files, check
+  `git log main..<branch>` and `git status`, say what you are about to do ("squash N commits into one on main, then
+  push"), and wait for a yes. Ambiguous requests such as "merge the branch" get a question, not a guess.
 - Commit messages: a short imperative subject, then what changed and why, and what was verified (and how).
