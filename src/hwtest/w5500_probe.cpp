@@ -81,9 +81,33 @@ void setup()
     printPhy("after PHY reset");
 }
 
+// Every 15 s try the next PHY mode: a link at 10 Mbit only points at a marginal
+// analog side (socket magnetics, termination), none at all at the receive path.
+static const struct
+{
+    uint8_t phycfgr; // OPMD=1 (software) + mode, with RST=0; RST is then released
+    const char *name;
+} s_modes[] = {
+    {0x78, "all capable, auto-neg"},
+    {0x58, "100BT full, fixed"},
+    {0x40, "10BT half, fixed"},
+    {0x48, "10BT full, fixed"},
+};
+
 void loop()
 {
+    static uint8_t mode = 0;
+    static uint32_t modeSince = millis();
     delay(1000);
+    if (millis() - modeSince > 15000)
+    {
+        mode = (mode + 1) % (sizeof s_modes / sizeof s_modes[0]);
+        modeSince = millis();
+        writeReg(W5500_PHYCFGR, s_modes[mode].phycfgr);
+        delay(10);
+        writeReg(W5500_PHYCFGR, s_modes[mode].phycfgr | 0x80);
+        Serial.printf("--- PHY mode: %s ---\n", s_modes[mode].name);
+    }
     printPhy("");
 }
 #endif
