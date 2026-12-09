@@ -15,6 +15,10 @@ and on GitHub. Open work: [TODO.md](TODO.md).
   tabbed web page, `tools/web_dev.py`. At the lamp: unchanged automatic hostname, a set hostname, sACN from QLC+
   (multicast) and `artnet_demo.py --sacn`, a static address, recovery through the access point.
 - **9 December:** releases with semantic-release; the version in the boot log and on the web page.
+- **9 December, at the lamp:** flicker at dark/light edges of slow patterns (Parastichy) was FastLED's temporal
+  dithering, not an uneven frame rate (a steady ~131 frames/s). Dithering off: no flicker, slightly steppy fades,
+  which the owner preferred. Confirmed: the colour override (Show), Bloom's last tuning round, the default
+  brightness of 100.
 
 ## The 2026 rework (October-November)
 

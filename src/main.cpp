@@ -39,6 +39,9 @@
 void changeToBrightness();
 void runPattern();
 void autoNextPattern();
+#ifdef UZUMARU_FRAME_STATS
+static void logFrameStats(uint32_t frameUs);
+#endif
 void changePalette();
 void blendPalette();
 void bufferCrossfade();
@@ -205,6 +208,9 @@ void runPattern()
     }
     return;
   }
+#ifdef UZUMARU_FRAME_STATS
+  uint32_t frameStartUs = micros();
+#endif
   // Update global time accumulator
   // Use g_animationSpeed to control the speed of the patterns
   static unsigned long lastUpdate = 0;
@@ -225,7 +231,30 @@ void runPattern()
   applyColorOverride(leds, NUM_LEDS, g_colorOverride);
 
   FastLED.show();
+#ifdef UZUMARU_FRAME_STATS
+  logFrameStats(micros() - frameStartUs);
+#endif
 }
+
+#ifdef UZUMARU_FRAME_STATS
+// -D UZUMARU_FRAME_STATS: frames per second and the slowest frame (render + show), every 10 s
+static void logFrameStats(uint32_t frameUs)
+{
+  static uint32_t frames = 0, maxUs = 0, sumUs = 0, startMs = millis();
+  frames++;
+  sumUs += frameUs;
+  if (frameUs > maxUs)
+    maxUs = frameUs;
+  uint32_t elapsed = millis() - startMs;
+  if (elapsed < 10000)
+    return;
+  logPrintf("frames: %.1f/s, render+show avg %.1f ms, max %.1f ms (%s / %s)\n",
+            frames * 1000.0f / elapsed, sumUs / 1000.0f / frames, maxUs / 1000.0f,
+            gPatterns[gBuffer1PatternNumber].name, gPatterns[gBuffer2PatternNumber].name);
+  frames = maxUs = sumUs = 0;
+  startMs = millis();
+}
+#endif
 
 void autoNextPattern()
 {
@@ -457,7 +486,10 @@ void initializeLEDs()
   FastLED.addLeds<LED_TYPE, DATA_PIN, COLOR_ORDER>(leds, NUM_LEDS);
   FastLED.setMaxPowerInVoltsAndMilliamps(5, MAX_POWER_MILLIAMPS);
   FastLED.setCorrection(TypicalLEDStrip);
-  FastLED.setDither(BINARY_DITHER);
+  // No temporal dithering: at low brightness it flickers at dark/light edges of slow patterns
+  // (Parastichy), even at the steady ~130 frames/s. Slow fades step a little instead; the
+  // owner preferred that at the lamp (December 2026).
+  FastLED.setDither(DISABLE_DITHER);
   FastLED.clear();
 }
 

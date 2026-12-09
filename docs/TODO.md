@@ -9,8 +9,8 @@ Priorities: **P1** next up · **P2** soon · **P3** some day. 🔦 = needs the o
 ## Now
 
 All lamps run `main` as of December 2026. Home lamps: owner-reviewed patterns (guidelines in `AGENTS.md`). Show
-edition: confirmed at the lamp up to sACN, static IP and the access point (see HISTORY.md). The first automatic
-release (v3.1.0) happens when the releases branch merges.
+edition: confirmed at the lamp up to sACN, static IP and the access point (see HISTORY.md). Releases are
+automatic; v3.1.0 was the first (9 December).
 
 ## Hardware
 
@@ -25,15 +25,15 @@ release (v3.1.0) happens when the releases branch merges.
 
 ## Firmware: runtime and patterns
 
-- **P1 🔦 Flicker on slow patterns** at dark/light edges (e.g. Parastichy): FastLED's temporal dithering at low
-  brightness, with an uneven frame rate. Lumifera fixed the same thing (its commits 95d4f68, 1e1d191, 7ba84c9) with a
-  16-bit colour pipeline and its own dithering, updated once per transmitted frame by I2SClocklessLedDriver. Uzumaru
-  uses FastLED on RMT (256 LEDs = 7.7 ms per frame, at most ~130 updates/s), so it doesn't carry over as is. First
-  step: A/B builds (dither off; dither on with a steady `show()` rate) for the owner to compare. Related: the next item.
-- **P2 Cap the frame rate.** `runPattern` runs every 1 ms, so the frame rate is whatever the pattern pair allows (an
-  estimated 60-90 fps; worth logging). Feedback patterns (`nblend(..., 16)`, `fadeToBlackBy`, SoftTwinkles, FireComets,
-  PlasmaBall) and `EVERY_N_MILLISECONDS` ones then run at a speed that depends on the other pattern in the frame. A
-  fixed rate makes them consistent but slows some down; the alternative is elapsed-time fades (`fadeByTime()`).
+- **P3 Smoother slow fades without dithering.** Dithering is off (it flickered at dark/light edges), so slow fades
+  at low brightness step visibly. Lumifera's fix (its commits 95d4f68, 1e1d191, 7ba84c9): a 16-bit colour pipeline
+  with its own dithering, synced to the transmitted frames. Big change; only if the steps bother.
+- **P2 Cap the frame rate.** `runPattern` runs every 1 ms, so the frame rate is whatever the pattern pair allows:
+  measured ~131/s on the Show lamp (Uzumaki/Parastichy), almost all of it `show()` (7.5 ms; build with
+  `-D UZUMARU_FRAME_STATS` to log it). Feedback patterns (`nblend(..., 16)`, `fadeToBlackBy`, SoftTwinkles,
+  FireComets, PlasmaBall) and `EVERY_N_MILLISECONDS` ones then run at a speed that depends on the other pattern in
+  the frame. A fixed rate makes them consistent but slows some down; the alternative is elapsed-time fades
+  (`fadeByTime()`).
 - **P2 Render only the visible buffer outside a crossfade:** halves the CPU per frame (room for beatsense polling).
   Needs `patternNeedsInit` on the incoming buffer, which `changePattern()` already sets.
 - **P3 Patterns that ignore the speed knob:** fire2021 (on purpose), DigitalRain and F_lying (fixed
@@ -43,11 +43,20 @@ release (v3.1.0) happens when the releases branch merges.
   brightness 100 it peaks at about 15% output. If not intended, use 127.5 like hypnoticWings.
 - **P3 Music reactivity:** decide which patterns react (a per-pattern flag); use `energy`/`groove` to pick calmer or
   busier patterns; poll every second frame if polling costs too much.
-- **🔦 Unconfirmed tuning:** Bloom's last round (deeper glint, bright palettes only), the default brightness of 100.
+
+## Firmware: misc features / ideas
+- new pattern ideas: 
+  - waterbug; like the ripples water effect, it would be cool if a single point ran across the disc, causing a slowly fading V wake, then bouncing off the side and going in another random direction 
+  - wavepool: instead of random ripples, have slow waves eminating from one point on the disc. change wave generator spot every 20 seconds or so.
+- home edition / wifi only:
+  - Research: how to neatly configure wifi on the device? other projects use  tzapu/WiFiManager, but it's a bit clunky. What other options are there for esp32's these days? Some smart home devices have bluetooth that first discovers the device and then sets it. Nice, but requires an app. And I dont want a full-fledged iOS app - not sure webapps are allowed to do bluetooth and wifi stuff like that. 
+  - once we have reliable way to configure wifi, we can use elegantOta for the home lamps too.
+  - Then, because we already have it, artnet/sacn control (I'd love to have a multi-Uzumaru lightshow some day) on the home units.
+- A webapp to control animation parameters on all lamps.
 
 ## Show edition: DMX and network
 
-- **P2 🔦 Untested at the lamp:** the colour override, a real lighting desk, crossfades under fader moves, the fixed
+- **P2 🔦 Untested at the lamp:** a real lighting desk, crossfades under fader moves, the fixed
   walk/arm effects in `artnet_demo.py --pixels`, the LED pause during a firmware update.
 - **P2 Upload the current GDTF to GDTF Share** (owner): Share has the first version; the repo's lists sACN too.
 - **P2 Combined mode:** profile 1 + pixels (+ a pixel-mix channel); decide how modes switch.
@@ -57,6 +66,9 @@ release (v3.1.0) happens when the releases branch merges.
 - **P3 DMX on the home lamp over Wi-Fi** (sACN/Art-Net): the control layer keeps it a small step.
 - **P3 sACN universe discovery** (E1.31 section 8) so desks list the lamp, as Art-Net's ArtPoll does.
 
+## Show edition: misc features
+- a config option to configure the animation orientation, in case it's mounted upside down or sideways: rotate 0, 90, 180, 270. Some patterns (digital rain, fire) are "gravity" oriented.
+
 ## Web page
 
 - **P3 Screenshot test in CI:** render the page with `tools/web_dev.py` (mock) and headless Chrome, to catch layout
@@ -64,12 +76,16 @@ release (v3.1.0) happens when the releases branch merges.
 
 ## Tooling, CI, releases
 
-- **P1 Watch the first release run** after the releases branch merges: tag v3.1.0, the six .bin files and checksums
-  on the GitHub release, the `chore(release)` commit with CHANGELOG.md. Flash `uzumaru-show-3.1.0.bin` through the web
-  page once to check the version shows.
+- **P2 🔦 Check the release build at the lamp:** flash `uzumaru-show-3.1.0.bin` (GitHub release) through the web
+  page and check the System tab shows 3.1.0.
 - **P3 Wokwi CI** needs a `WOKWI_CLI_TOKEN` secret (the owner couldn't set it from the iOS app).
 - **P3 Old branches** the cloud sessions couldn't delete: `claude/uzumaru-restructure-review-eumy7o` here (identical to
   `main`), `claude/uzumaru-preview`, `-39`, `-update`, `-tuning` in costyn/costyn.github.io (all merged or superseded).
+
+- **P1 Web installer for home lamps** (owner's request): https://costyn.github.io/esp-web-tools/ (folder
+  `esp-web-tools/` in costyn.github.io) still flashes an old Splendida firmware, and it is the only way home users
+  can update. Copy each release's `-full.bin` files there by hand (no automation from Uzumaru CI; rarely needed).
+  Later it can also bring network features to the standalone lamps.
 
 ## Technical debt
 

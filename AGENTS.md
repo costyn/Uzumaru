@@ -123,8 +123,8 @@ raised from 50 in late October 2026; speed 0.08). What worked and what didn't, O
   even full brightness on the web doesn't match the lamp at 50), so its slider starts at full; use the numbers.
 - **Palettes with dark stretches** (about half the set: Vintage, Semi Blue, Yelblu Hot...) suit patterns where dark is
   the background. A pattern that spreads a whole palette over the disc (Bloom) should skip them.
-- **Smooth at the default speed.** Slow gradients on few LEDs step visibly, and FastLED's dithering flickers at low
-  brightness. Use 16-bit palette positions (`paletteColor16()`) for slow-moving gradients, and pick rates that look
+- **Smooth at the default speed.** Slow gradients on few LEDs step visibly (FastLED's dithering is off: it flickered at
+  low brightness). Use 16-bit palette positions (`paletteColor16()`) for slow-moving gradients, and pick rates that look
   smooth at speed 0.08 (ColorWheel needed 1.6x its first rates).
 - **Loops stay calm.** Strobing, high-contrast pulses (Heartbeat) are too intense for the playlist; keep them for
   one-shot music reactions.
