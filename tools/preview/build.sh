@@ -28,11 +28,13 @@ if grep -q 'stub::fl::micros' "$FASTLED/src/$MOCK" 2>/dev/null; then
   sed 's/stub::fl::micros/::micros/' "$FASTLED/src/$MOCK" > "$PATCH/$MOCK"
   PATCH_INC=(-I"$PATCH")
 fi
-# FastLED itself (cached between runs); our own clock replaces the stub one.
-for f in $(cd "$FASTLED" && find src -name '*.cpp' ! -name led_sysdefs_stub.cpp); do
-  o="$OUT/fastled-obj/$(echo "$f" | tr / _).o"
-  [ -f "$o" ] || "$CXX" "${FLAGS[@]}" "${PATCH_INC[@]}" -I"$FASTLED/src" -c "$FASTLED/$f" -o "$o"
-done
+# FastLED itself (cached between runs; CI caches the folder too), one compiler per core;
+# our own clock replaces the stub one. ${arr[@]+...}: an empty array under `set -u` in bash 3.2 (macOS).
+JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}"
+(cd "$FASTLED" && find src -name '*.cpp' ! -name led_sysdefs_stub.cpp) |
+  xargs -P "$JOBS" -I{} bash -c 'o="$1/$(echo "$2" | tr / _).o" src="$3/$2"; shift 3
+    [ -f "$o" ] || "$@" -c "$src" -o "$o"' _ "$OUT/fastled-obj" {} "$FASTLED" \
+    "$CXX" "${FLAGS[@]}" ${PATCH_INC[@]+"${PATCH_INC[@]}"} -I"$FASTLED/src"
 # Everything except the firmware entry point and the encoder driver.
 SOURCES=$(find "$ROOT/src" -name '*.cpp' ! -name 'main.cpp' ! -name 'splendidanew.cpp' ! -name 'encoder*.cpp' | sort)
 "$CXX" "${FLAGS[@]}" -DHOST_GLOBALS="\"$INC\"" -DHOST_PREVIEW -include "$HERE/stubs/Arduino.h" \

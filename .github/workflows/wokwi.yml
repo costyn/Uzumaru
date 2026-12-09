@@ -7,11 +7,9 @@ name: Wokwi
 # Without the secret the simulation steps are skipped (the job still builds and passes).
 # See tools/wokwi/README.md.
 
-# Only on main, pull requests and by hand: the free Wokwi plan has 50 simulated minutes a month.
+# By hand only (Actions > Wokwi > Run workflow): the free Wokwi plan has 50 simulated minutes a
+# month, and Build already compiles this firmware on every push.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 jobs:

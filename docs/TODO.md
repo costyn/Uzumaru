@@ -75,10 +75,13 @@ release (v3.1.0) happens when the releases branch merges.
 
 Shortcuts taken knowingly, to fix later. Add one when you create it (AGENTS.md asks for this); say why it was taken.
 
-- **The desktop renderer only builds on Linux:** `build.sh` links with GNU ld's `--allow-multiple-definition`, and
-  its empty-array expansion fails under macOS's bash 3.2. On the owner's Mac the self-tests can only run in a
-  hand-made harness. Fix: a link that doesn't need multiple definitions (or `-Wl,-multiply_defined` equivalents),
-  `${arr[@]+...}` expansions.
+- **The desktop renderer only links on Linux:** `build.sh` links with GNU ld's `--allow-multiple-definition` (our clock
+  and FastLED's stub both define the time functions). On the owner's Mac the self-tests can only run in a hand-made
+  harness. Fix: leave FastLED's stub clock out of the link instead of overriding it.
+- **`conventional-changelog-conventionalcommits` pinned to ^9** (package.json): 10.x needs
+  conventional-changelog-writer 9, but `@semantic-release/release-notes-generator` 14.1.1 brings writer 8, and the
+  first release run failed on it ("Missing helper"). Unpin when release-notes-generator moves to writer 9 (check with
+  a dry run: `npx semantic-release --dry-run --no-ci` on a checkout of `main`, Node >= 26.13).
 - **`artnet_send.py` and `artnet_demo.py` also send sACN** (`--sacn`) but keep their names, to avoid churn in the
   docs. Rename to `dmx_send.py` / `dmx_demo.py` some time.
 - **`selftest.inc` is ~900 lines** mixing tests with the chart, QLC+ and GDTF generators. Split the generators out.

@@ -51,8 +51,10 @@ python3 tools/web_dev.py [--lamp <host>]                          # Show web pag
   uptime (e.g. 60) for anything time-based.
 - For memory/overflow bugs, build the renderer with `-fsanitize=address,undefined` (see the g++ line in `build.sh`) and
   run all patterns.
-- CI (`.github/workflows/build.yml`) builds both boards and the beatsense variant, checks `geometry.h`, and renders every
-  pattern. `.github/workflows/wokwi.yml` boots the Atom Lite build in Wokwi when the `WOKWI_CLI_TOKEN` secret is set (it
+- CI (`.github/workflows/build.yml`) builds every env and the beatsense variant, checks the generated files, runs the
+  self-tests and renders every pattern. It runs on `main`, pull requests, weekly and by hand, not on branch pushes (to
+  spare GitHub): check a branch with `gh workflow run Build --ref <branch>` when it matters, and don't push just to
+  trigger CI. Markdown-only changes don't run it. `.github/workflows/wokwi.yml` (run by hand) boots the Atom Lite build in Wokwi when the `WOKWI_CLI_TOKEN` secret is set (it
   isn't yet: the owner can't set secrets from the iOS app). Wokwi has no part for the encoder.
 - When patterns change, refresh the public preview with `publish.sh` and propose the Pages change on a branch of
   costyn/costyn.github.io (it is the owner's live site; don't push its `main` without asking).

@@ -41,7 +41,7 @@ Not useful here: heap monitoring (ESP-IDF only), SD card, VCD (needs a logic ana
 
 ## 3. Run in GitHub Actions
 
-`.github/workflows/wokwi.yml` runs on every push and manually (Actions tab > Wokwi > Run workflow). It always builds the
+`.github/workflows/wokwi.yml` runs only by hand (Actions tab > Wokwi > Run workflow). It always builds the
 firmware and uploads `firmware-merged.bin`; the simulation steps only run when the secret exists:
 
 GitHub repo > Settings > Secrets and variables > Actions > New repository secret > name `WOKWI_CLI_TOKEN`, value `wok_...`.

@@ -1,11 +1,22 @@
 name: Build
 
+# Not on every branch push (agents push a lot): main, pull requests, weekly, and by hand
+# (Actions > Build > Run workflow) for a branch. Markdown-only changes don't build (they never
+# release); photos and docs/show/ files still do (GPS and fixture-file checks).
 on:
   push:
+    branches: [main]
+    paths-ignore: ["**/*.md"]
   pull_request:
+    paths-ignore: ["**/*.md"]
   workflow_dispatch:
   schedule:
     - cron: "17 6 * * 1" # Mondays: catch upstream library releases that break the build
+
+# A newer push to the same branch cancels the older run; never on main, where a release may be publishing.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   firmware:
@@ -27,8 +38,15 @@ jobs:
         run: pio run -e m5stack_atomlite_s3 -e m5stack_atomlite -e m5stack_atoms3_show -e m5stack_atoms3_w5500probe
       - name: No header names that clash on macOS (case-insensitive file system)
         run: python3 tools/check_header_case.py
+      # The renderer compiles all of FastLED (a few hundred files): cache the objects per FastLED version
+      - uses: actions/cache@v5
+        with:
+          path: .pio/preview/fastled-obj
+          key: preview-fastled-${{ hashFiles('.pio/libdeps/*/FastLED/library.json', 'tools/preview/build.sh') }}
+      - name: Build the desktop renderer
+        run: tools/preview/build.sh
       - name: DMX chart is up to date
-        run: tools/preview/build.sh && .pio/preview/preview --dmx-chart | diff -u docs/show/DMX_CHART.md -
+        run: .pio/preview/preview --dmx-chart | diff -u docs/show/DMX_CHART.md -
       - name: QLC+ fixture definition is up to date
         run: .pio/preview/preview --qxf | diff -u docs/show/Lazarus_Lightworks-Uzumaru_Show.qxf -
       - name: GDTF fixture file is up to date
@@ -56,7 +74,6 @@ jobs:
         run: python3 tools/gen_geometry.py > /tmp/geometry.h && diff -u src/geometry.h /tmp/geometry.h
       - name: Render every pattern on the desktop
         run: |
-          tools/preview/build.sh
           .pio/preview/preview --selftest
           for p in $(.pio/preview/preview --list | grep -v '#'); do
             .pio/preview/preview "$p" 2 7 12 10 > /dev/null
