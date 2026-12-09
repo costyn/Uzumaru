@@ -1,0 +1,51 @@
+/* Uzumaru Show web page. Served by the lamp at /style.css (src/show_web.cpp). */
+/* Warm dark scheme, taken from how the Dark Reader extension rendered the first version (the owner liked it). */
+:root {
+  --bg: #0b0c0f;          /* page, inputs */
+  --panel: #121419;       /* cards, selected tab */
+  --line: #7b7468;        /* borders: warm grey */
+  --text: #d8d6d1;
+  --dim: #a39c91;         /* labels, notes */
+  --placeholder: #5e5c59;
+  --accent: #e6a761;      /* logo, selected tab, focus */
+  --button: #925922;      /* primary button */
+  --button-text: #dddbd7;
+  --ok: #6fc28f;
+  --bad: #df716d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.02em}
+header .who{margin-left:auto;color:var(--dim);font-size:13px;display:flex;gap:10px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim);display:inline-block}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+.wrap{display:flex;max-width:1100px;margin:0 auto}
+nav{width:180px;padding:20px 12px;flex:none}
+nav a{display:block;padding:9px 14px;border-radius:8px;color:var(--dim);text-decoration:none;margin-bottom:2px}
+nav a:hover{color:var(--text)}
+nav a.on{background:var(--panel);color:var(--accent)}
+main{flex:1;padding:20px;min-width:0}
+section{display:none}section.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+label{display:block;font-size:13px;color:var(--dim)}
+label.check{display:flex;gap:8px;align-items:center;color:var(--text);font-size:15px;margin:4px 0 14px}
+input,select{display:block;width:100%;margin-top:5px;padding:8px 10px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit}
+input[type=checkbox]{width:auto;margin:0;accent-color:var(--accent)}
+input:disabled{opacity:.45}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+button,.button{display:inline-block;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;cursor:pointer;text-decoration:none}
+button.primary{background:var(--button);border-color:var(--button);color:var(--button-text);font-weight:600}
+button.primary:hover{filter:brightness(1.12)}
+::placeholder{color:var(--placeholder)}
+button.danger{color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.msg{color:var(--dim);font-size:14px}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.note{color:var(--dim);font-size:13px;margin:10px 0 0}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0}
+dt{color:var(--dim)}dd{margin:0;word-break:break-word}
+#logLines{margin:0;padding:12px;background:#08090b;border:1px solid var(--line);border-radius:10px;height:65vh;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+footer{color:var(--dim);font-size:12px;text-align:center;padding:24px}
+@media(max-width:720px){.wrap{display:block}nav{width:auto;display:flex;overflow-x:auto;padding:8px}nav a{white-space:nowrap}main{padding:12px}}

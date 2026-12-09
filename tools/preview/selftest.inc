@@ -2,9 +2,13 @@
 // Included from host_main.cpp. Each test returns an empty string on success,
 // or what went wrong.
 #include <string>
+#include <vector>
+#include <cstring>
 #include "color_override.h"
 #include "show_profile.h"
 #include "show_pixels.h"
+#include "show_e131.h"
+#include "show_settings.h"
 #include "geometry.h"
 #include "palettes.h"
 
@@ -146,7 +150,7 @@ static std::string selftest_shortPacket()
 {
     uint8_t dst[PROFILE1_CHANNELS] = {0};
     const uint8_t data[2] = {255, 7};
-    if (!artnetMergeDmx(dst, data, 2, 1)) return "should report a change";
+    if (!profileMergeDmx(dst, data, 2, 1)) return "should report a change";
     if (dst[0] != 255 || dst[1] != 7) return "first two channels";
     for (int i = 2; i < PROFILE1_CHANNELS; i++)
         if (dst[i] != 0) return "channels past the packet changed";
@@ -159,7 +163,7 @@ static std::string selftest_startAddress()
     uint8_t data[512] = {0};
     for (int i = 0; i < 10; i++)
         data[4 + i] = i + 1;
-    artnetMergeDmx(dst, data, 512, 5);
+    profileMergeDmx(dst, data, 512, 5);
     for (int i = 0; i < 10; i++)
         if (dst[i] != i + 1) return "channel " + std::to_string(i + 1);
     return "";
@@ -169,7 +173,7 @@ static std::string selftest_packetBeforeStart()
 {
     uint8_t dst[PROFILE1_CHANNELS] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
     uint8_t data[400] = {0};
-    if (artnetMergeDmx(dst, data, 400, 500)) return "reported a change";
+    if (profileMergeDmx(dst, data, 400, 500)) return "reported a change";
     for (int i = 0; i < 10; i++)
         if (dst[i] != i + 1) return "changed";
     return "";
@@ -181,7 +185,7 @@ static std::string selftest_lastChannelsOfUniverse()
     uint8_t dst[PROFILE1_CHANNELS] = {0};
     uint8_t data[512];
     memset(data, 9, sizeof data);
-    artnetMergeDmx(dst, data, 512, 507);
+    profileMergeDmx(dst, data, 512, 507);
     for (int i = 0; i < 6; i++)
         if (dst[i] != 9) return "channel " + std::to_string(i + 1);
     for (int i = 6; i < 10; i++)
@@ -193,8 +197,8 @@ static std::string selftest_idempotentApply()
 {
     uint8_t dst[PROFILE1_CHANNELS] = {0};
     const uint8_t data[10] = {200, 10, 0, 0, 1, 2, 3, 4, 5, 6};
-    if (!artnetMergeDmx(dst, data, 10, 1)) return "first packet";
-    if (artnetMergeDmx(dst, data, 10, 1)) return "same packet again reported a change";
+    if (!profileMergeDmx(dst, data, 10, 1)) return "first packet";
+    if (profileMergeDmx(dst, data, 10, 1)) return "same packet again reported a change";
     return "";
 }
 
@@ -310,6 +314,179 @@ static std::string selftest_changesEachField()
     return "";
 }
 
+
+// --- sACN (E1.31) ---
+// A data packet built field by field from the standard (E1.31-2018 section 4), independent of the parser.
+static std::vector<uint8_t> e131DataPacket(uint16_t universe, uint16_t slots, uint8_t priority = 100, uint8_t seq = 0,
+                                           uint8_t options = 0, uint8_t cidByte = 1, uint16_t syncAddress = 0)
+{
+    std::vector<uint8_t> p(126 + slots, 0);
+    auto put16 = [&](size_t at, uint16_t v) { p[at] = v >> 8; p[at + 1] = v & 255; };
+    auto put32 = [&](size_t at, uint32_t v) { put16(at, v >> 16); put16(at + 2, v & 0xffff); };
+    put16(0, 0x0010);
+    memcpy(&p[4], "ASC-E1.17\0\0\0", 12);
+    put16(16, 0x7000 | (p.size() - 16));
+    put32(18, 4);
+    memset(&p[22], cidByte, 16);
+    put16(38, 0x7000 | (p.size() - 38));
+    put32(40, 2);
+    strcpy((char *)&p[44], "Test desk");
+    p[108] = priority;
+    put16(109, syncAddress);
+    p[111] = seq;
+    p[112] = options;
+    put16(113, universe);
+    put16(115, 0x7000 | (p.size() - 115));
+    p[117] = 2;
+    p[118] = 0xa1;
+    put16(119, 0);
+    put16(121, 1);
+    put16(123, slots + 1);
+    p[125] = 0; // start code
+    for (uint16_t i = 0; i < slots; i++)
+        p[126 + i] = (uint8_t)(i + 1);
+    return p;
+}
+
+static std::vector<uint8_t> e131SyncPacket(uint16_t syncAddress, uint8_t seq)
+{
+    std::vector<uint8_t> p(49, 0);
+    auto put16 = [&](size_t at, uint16_t v) { p[at] = v >> 8; p[at + 1] = v & 255; };
+    put16(0, 0x0010);
+    memcpy(&p[4], "ASC-E1.17\0\0\0", 12);
+    put16(16, 0x7000 | (49 - 16));
+    put16(18, 0); put16(20, 8); // VECTOR_ROOT_E131_EXTENDED
+    memset(&p[22], 1, 16);
+    put16(38, 0x7000 | (49 - 38));
+    put16(40, 0); put16(42, 1); // VECTOR_E131_EXTENDED_SYNCHRONIZATION
+    p[44] = seq;
+    put16(45, syncAddress);
+    return p;
+}
+
+static std::string selftest_e131Data()
+{
+    auto pkt = e131DataPacket(7, 512, 150, 42, 0, 1, 9);
+    E131Packet p;
+    if (e131Parse(pkt.data(), pkt.size(), p) != E131_DATA) return "a valid packet was not data";
+    if (p.universe != 7 || p.slots != 512 || p.priority != 150 || p.sequence != 42 || p.syncAddress != 9)
+        return "wrong fields";
+    if (p.data[0] != 1 || p.data[511] != 0) return "data should start at slot 1"; // (512 & 255) = 0
+    if (strcmp(p.sourceName, "Test desk")) return "source name";
+    auto shortPkt = e131DataPacket(1, 10);
+    if (e131Parse(shortPkt.data(), shortPkt.size(), p) != E131_DATA || p.slots != 10) return "a short packet";
+    return "";
+}
+
+static std::string selftest_e131Rejects()
+{
+    E131Packet p;
+    auto pkt = e131DataPacket(1, 10);
+    for (size_t cut = 0; cut < pkt.size(); cut++)
+        if (e131Parse(pkt.data(), cut, p) != E131_NONE) return "accepted a truncated packet of " + std::to_string(cut);
+    auto bad = pkt; bad[9] = 'X';
+    if (e131Parse(bad.data(), bad.size(), p) != E131_NONE) return "accepted a wrong packet id";
+    bad = pkt; bad[125] = 0xdd;
+    if (e131Parse(bad.data(), bad.size(), p) != E131_NONE) return "accepted start code 0xdd";
+    bad = pkt; bad[113] = 0; bad[114] = 0;
+    if (e131Parse(bad.data(), bad.size(), p) != E131_NONE) return "accepted universe 0";
+    bad = pkt; bad[123] = 2; bad[124] = 2; // more values than the packet holds
+    if (e131Parse(bad.data(), bad.size(), p) != E131_NONE) return "accepted a value count past the end";
+    const uint8_t artnet[] = "Art-Net\0\0\x50\0\x0e\0\0\0\0\0\x02\x01\x02";
+    if (e131Parse(artnet, sizeof artnet, p) != E131_NONE) return "accepted Art-Net";
+    return "";
+}
+
+static std::string selftest_e131Sync()
+{
+    auto pkt = e131SyncPacket(9, 3);
+    E131Packet p;
+    if (e131Parse(pkt.data(), pkt.size(), p) != E131_SYNC) return "not a sync packet";
+    if (p.universe != 9 || p.sequence != 3) return "wrong fields";
+    if (e131MulticastGroup(1) != 0xefff0001 || e131MulticastGroup(63999) != 0xeffff9ff) return "multicast group";
+    return "";
+}
+
+static std::string selftest_e131Sources()
+{
+    E131Source src = {};
+    E131Packet p;
+    bool fresh;
+    auto parse = [&](const std::vector<uint8_t> &v) { e131Parse(v.data(), v.size(), p); return p; };
+    parse(e131DataPacket(1, 3, 100, 10, 0, 1));
+    if (e131Accept(src, p, 1000, fresh) != E131_USE || !fresh) return "first source not taken";
+    parse(e131DataPacket(1, 3, 100, 11, 0, 1));
+    if (e131Accept(src, p, 1020, fresh) != E131_USE || fresh) return "next packet of the same source";
+    parse(e131DataPacket(1, 3, 100, 11, 0, 1));
+    if (e131Accept(src, p, 1030, fresh) != E131_OUT_OF_ORDER) return "a repeated sequence number was used";
+    parse(e131DataPacket(1, 3, 100, 200, 0, 1));
+    if (e131Accept(src, p, 1040, fresh) != E131_USE) return "a big jump forward (lost packets) was refused";
+    parse(e131DataPacket(1, 3, 100, 5, 0, 2));
+    if (e131Accept(src, p, 1050, fresh) != E131_IGNORED_SOURCE) return "an equal priority source took over";
+    parse(e131DataPacket(1, 3, 120, 5, 0, 2));
+    if (e131Accept(src, p, 1060, fresh) != E131_USE || !fresh) return "a higher priority source did not take over";
+    parse(e131DataPacket(1, 3, 100, 201, 0, 1));
+    if (e131Accept(src, p, 1070, fresh) != E131_IGNORED_SOURCE) return "the lower priority source came back";
+    if (e131Accept(src, p, 1060 + E131_SOURCE_LOSS_MS + 1, fresh) != E131_USE || !fresh)
+        return "the lower source should take over once the higher one is lost";
+    parse(e131DataPacket(1, 3, 100, 202, E131_OPT_PREVIEW, 1));
+    if (e131Accept(src, p, 5000, fresh) != E131_IGNORED_PREVIEW) return "preview data used";
+    parse(e131DataPacket(1, 3, 100, 203, E131_OPT_TERMINATED, 1));
+    if (e131Accept(src, p, 5010, fresh) != E131_TERMINATED || src.active) return "termination";
+    parse(e131DataPacket(1, 3, 10, 0, 0, 3));
+    if (e131Accept(src, p, 5020, fresh) != E131_USE || !fresh) return "after termination anyone may take it";
+    return "";
+}
+
+static std::string selftest_showSettingsChecks()
+{
+    ShowSettings s = {SHOW_PROTOCOL_SACN, SHOW_MODE_PROFILE1, 1, 1};
+    if (showSettingsProblem(s)) return "sACN universe 1 refused";
+    s.universe = 0;
+    if (!showSettingsProblem(s)) return "sACN universe 0 accepted";
+    s.protocol = SHOW_PROTOCOL_ARTNET;
+    if (showSettingsProblem(s)) return "Art-Net universe 0 refused";
+    s.universe = 32767; s.mode = SHOW_MODE_PIXELS;
+    if (!showSettingsProblem(s)) return "Art-Net pixels at the last universe accepted (needs two)";
+    s.protocol = SHOW_PROTOCOL_SACN; s.universe = 63998;
+    if (showSettingsProblem(s)) return "sACN pixels at 63998 refused";
+    s.mode = SHOW_MODE_PROFILE1; s.startAddress = 504;
+    if (!showSettingsProblem(s)) return "profile 1 at 504 accepted";
+    return "";
+}
+
+static std::string selftest_netSettingsChecks()
+{
+    uint32_t ip;
+    if (!parseIp("192.168.1.50", ip) || ip != 0xc0a80132) return "parseIp";
+    for (const char *bad : {"", "1.2.3", "1.2.3.4.5", "256.1.1.1", "1.2.3.4 ", "a.b.c.d", "1..2.3", "0001.1.1.1"})
+        if (parseIp(bad, ip)) return std::string("parseIp accepted \"") + bad + "\"";
+    char text[16];
+    formatIp(0x0a000001, text);
+    if (strcmp(text, "10.0.0.1")) return "formatIp";
+    NetSettings n = netSettingsDefaults();
+    if (netSettingsProblem(n)) return std::string("defaults refused: ") + netSettingsProblem(n);
+    n.dhcp = false;
+    if (netSettingsProblem(n)) return "the default static address refused";
+    NetSettings b = n; b.subnet = 0xffff00ff;
+    if (!netSettingsProblem(b)) return "a broken subnet mask accepted";
+    b = n; b.ip = 0xc0a801ff;
+    if (!netSettingsProblem(b)) return "the broadcast address accepted";
+    b = n; b.gateway = 0xc0a80201;
+    if (!netSettingsProblem(b)) return "a gateway outside the subnet accepted";
+    b = n; b.gateway = 0;
+    if (netSettingsProblem(b)) return "no gateway refused";
+    b = n; strcpy(b.hostname, "Lamp_1");
+    if (!netSettingsProblem(b)) return "an invalid hostname accepted";
+    b = n; strcpy(b.hostname, "stage-left-2");
+    if (netSettingsProblem(b)) return "a valid hostname refused";
+    b = n; strcpy(b.apPassword, "short");
+    if (!netSettingsProblem(b)) return "a 5-character password accepted";
+    b = n; b.dhcp = true; b.subnet = 0;
+    if (netSettingsProblem(b)) return "static fields checked although DHCP is on";
+    return "";
+}
+
 #define SELFTEST(fn) {#fn, fn}
 static const struct
 {
@@ -339,6 +516,12 @@ static const struct
     SELFTEST(selftest_pixelAddressing),
     SELFTEST(selftest_pixelMerge),
     SELFTEST(selftest_changesEachField),
+    SELFTEST(selftest_e131Data),
+    SELFTEST(selftest_e131Rejects),
+    SELFTEST(selftest_e131Sync),
+    SELFTEST(selftest_e131Sources),
+    SELFTEST(selftest_showSettingsChecks),
+    SELFTEST(selftest_netSettingsChecks),
 };
 
 static int runSelftests()
@@ -669,6 +852,7 @@ static int printGdtf()
            "    <FTPresets/>\n"
            "    <Protocols>\n"
            "      <Art-Net/>\n"
+           "      <sACN/>\n"
            "    </Protocols>\n"
            "  </FixtureType>\n"
            "</GDTF>\n");
@@ -704,8 +888,9 @@ static int printDmxChart()
            "| 8 | Override amount | 0 = the gobo's own colours ... 255 = fully the override colour (the gobo keeps its shape) |\n"
            "| 9 | Desaturate | 0 = normal ... 255 = white |\n"
            "| 10 | Crossfade time | 0 = default (%d s); 1 = hard cut; 2-255 = up to 10 s |\n\n"
-           "When Art-Net stops, the lamp holds the last look. After power-on it runs its own playlist until "
-           "the first Art-Net packet arrives.\n\n"
+           "Over sACN (default, universe 1) or Art-Net (universe 0), chosen on the lamp's web page. "
+           "When DMX stops, the lamp holds the last look. After power-on it runs its own playlist until "
+           "the first DMX packet arrives.\n\n"
            "## Gobos (channel 2)\n\n",
            SECONDS_PER_PATTERN, SECONDS_PER_PALETTE, CROSSFADE_TIME / 1000);
     printRanges(gGoboNames, gGoboCount);

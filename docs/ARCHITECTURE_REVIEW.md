@@ -89,7 +89,39 @@ hardware). Design, status checklist and later steps (pixel mode, static IP via t
 home lamp over WiFi): `docs/superpowers/specs/2026-12-02-show-edition-design.md`. espressif32 is pinned to 8.x: 9.0
 (Arduino-ESP32 4.0) breaks the S3 build through FastLED 3.9.15.
 
+**Show edition, sACN and the settings page (9 December, branch `show-sacn-web`, untested on hardware):** DMX now
+arrives by sACN (E1.31, the default) or Art-Net, chosen on the web page. The DMX logic (profile 1, pixel mode, logging)
+moved to `show_dmx.cpp`; the receivers are `show_sacn.cpp` (lwIP socket on 5568, joins 239.255.hi.lo per universe, so
+IGMP snooping keeps other universes off the lamp's cable; unicast works too) and `show_artnet.cpp`. Packet reading
+and source choice (priority, sequence, 2.5 s source loss, stream termination, preview ignored, universe sync) are pure
+functions in `show_e131.cpp` with self-tests. The W5500 cannot filter multicast groups itself (the IDF driver opens
+it to all IPv4 multicast once a group is joined), so without a snooping switch the lamp still receives every
+multicast universe; lwIP drops the unjoined ones. Lamps with DMX settings saved before this keep Art-Net. Network
+settings (`g_netSettings`, NVS namespace `net`): hostname, DHCP or static address, and a Wi-Fi setup access point that
+starts after 10 s without Ethernet and stops when it returns (the idea from the friend's DLPxC; no code copied). The
+page is `web/` (index.html, style.css, app.js; tabs: status, DMX, network, log, system; `tools/web_dev.py` serves it
+locally against a mock or a real lamp), embedded with `board_build.embed_txtfiles`, with
+a JSON API (`/api/status`, `/api/settings`, `/api/settings/dmx|network`, `/api/restart`, `/api/factory-reset`); the
+old `/settings` endpoint is gone. `tools/artnet_send.py` and `artnet_demo.py` take `--sacn`. Checked: all firmware
+builds, the new self-tests under ASan/UBSan (in a standalone harness on macOS: the renderer links only on Linux), and
+the parser against packets from the Python sender. **Confirmed on the lamp (9 December):** the automatic hostname is
+unchanged (`uzumaru-show-67c9`), a set hostname works, sACN from QLC+ (multicast, "joined 1 of 1") and from
+`artnet_demo.py --sacn`, a static address (a wrong subnet made the lamp unreachable as expected), and recovery through
+the setup access point. The page warns before saving a static address only when it is off the lamp's current network
+(a warning on every save gets clicked away). The GDTF lists sACN as well as Art-Net (validates against gdtf.xsd);
+GDTF Share still has the first upload.
+
 **Open:**
+- **Releases (to do):** GitHub Actions + semantic-release as in the owner's lilygo-motion-controller
+  (`.releaserc.json`, release job attaching the firmware .bin files, CHANGELOG.md, VERSION.txt shown on the web page).
+  Needs conventional commit subjects on `main` (`feat:`, `fix:`...): the squash-merge messages and AGENTS.md's commit
+  rules change with it. Releases would attach `m5stack_atoms3_show` (for ElegantOTA) and the two home lamp builds.
+- **Flicker on slow patterns (to do):** at dark/light edges (e.g. Parastichy) LEDs flicker. FastLED's temporal
+  dithering at low brightness, with a frame rate that isn't steady. Lumifera fixed the same thing (its commits
+  95d4f68, 1e1d191, 7ba84c9): a 16-bit colour pipeline and its own dithering, updated once per transmitted frame by
+  I2SClocklessLedDriver. Uzumaru uses FastLED on RMT (256 LEDs = 7.7 ms per frame, so at most ~130 updates/s), so it
+  doesn't carry over as is. First step: A/B builds (dither off; dither on with a steady show() rate) for the owner to
+  compare at the lamp.
 - Show edition pixel mode (`show_pixels.cpp`; master dimmer + 256 pixels centre outward over two universes) and the
   settings form (`show_settings.cpp`, NVS; mode, universe, start address): the owner ran `artnet_demo.py --pixels` on
   the lamp (8 December, about 26 frames/s, limited by the Python sender). The demo's walk and arm effects were wrong

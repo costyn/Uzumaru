@@ -86,7 +86,7 @@ Profile1 decodeProfile1(const uint8_t ch[PROFILE1_CHANNELS])
     return p;
 }
 
-bool artnetMergeDmx(uint8_t dst[PROFILE1_CHANNELS], const uint8_t *data, uint16_t size, uint16_t startAddress)
+bool profileMergeDmx(uint8_t dst[PROFILE1_CHANNELS], const uint8_t *data, uint16_t size, uint16_t startAddress)
 {
     bool changed = false;
     for (uint16_t i = 0; i < PROFILE1_CHANNELS; i++)

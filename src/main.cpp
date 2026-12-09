@@ -27,9 +27,9 @@
 #if HAS_ENCODER
 #include "encoder.h"
 #endif
-#ifdef UZUMARU_ARTNET
+#ifdef UZUMARU_SHOW
 #include "show_network.h"
-#include "show_artnet.h"
+#include "show_dmx.h"
 #include "show_web.h"
 #include "show_settings.h"
 #endif
@@ -90,11 +90,11 @@ Task _taskReadEncoder(10 * TASK_MILLISECOND, TASK_FOREVER, &readEncoder);
 // Animates the encoder LED, when the encoder is idle (not being turned)
 Task _taskEncoderAnimation(25 * TASK_MILLISECOND, TASK_FOREVER, &updateEncoderIdleAnimation);
 #endif
-#ifdef UZUMARU_ARTNET
-// Reads Art-Net packets (a desk sends ~44 per second)
-Task _taskArtnet(2 * TASK_MILLISECOND, TASK_FOREVER, &artnetPoll);
-// Logs what the Ethernet chip reports until there is an IP, then starts mDNS
-Task _taskNetworkStatus(5 * TASK_SECOND, TASK_FOREVER, &networkTick);
+#ifdef UZUMARU_SHOW
+// Reads sACN or Art-Net packets (a desk sends ~44 per second per universe)
+Task _taskDmx(2 * TASK_MILLISECOND, TASK_FOREVER, &dmxPoll);
+// Link modes and logging until there is an address, mDNS, the setup access point
+Task _taskNetworkStatus(TASK_SECOND, TASK_FOREVER, &networkTick);
 // Firmware updates (restart when done) and closing old log pages
 Task _taskWeb(TASK_SECOND, TASK_FOREVER, &webTick);
 #endif
@@ -106,7 +106,7 @@ void setup()
   initializeLEDs();
   FastLED.show();
   initializeSerial();
-#ifdef UZUMARU_ARTNET
+#ifdef UZUMARU_SHOW
   webLogBegin();
 #endif
   delay(500); // power-up delay; let the encoder start up and other stuff settle
@@ -116,10 +116,10 @@ void setup()
   encoderSetup();
   logPrintf("%s: setup(): encoder ready\n", timeToString().c_str());
 #endif
-#ifdef UZUMARU_ARTNET
-  settingsLoad(); // mode, universe and start address from the web page
+#ifdef UZUMARU_SHOW
+  settingsLoad(); // DMX and network settings from the web page
   networkSetup(); // DHCP completes in the background; the lamp runs meanwhile
-  artnetSetup();
+  dmxSetup();
   webSetup();
 #endif
 
@@ -133,8 +133,8 @@ void setup()
   _runner.addTask(_taskReadEncoder);
   _runner.addTask(_taskEncoderAnimation);
 #endif
-#ifdef UZUMARU_ARTNET
-  _runner.addTask(_taskArtnet);
+#ifdef UZUMARU_SHOW
+  _runner.addTask(_taskDmx);
   _runner.addTask(_taskNetworkStatus);
   _runner.addTask(_taskWeb);
 #endif
@@ -151,9 +151,9 @@ void setup()
   _taskReadEncoder.enable();
   _taskEncoderAnimation.enable();
 #endif
-#ifdef UZUMARU_ARTNET
-  _taskArtnet.enable();
-  _taskNetworkStatus.enableDelayed(5 * TASK_SECOND);
+#ifdef UZUMARU_SHOW
+  _taskDmx.enable();
+  _taskNetworkStatus.enable();
   _taskWeb.enable();
 #endif
 
@@ -196,7 +196,7 @@ void runPattern()
     return; // the LEDs hold the last frame
   if (s_pixelMode)
   {
-    // Art-Net pixel data: show each new frame once; between frames the LEDs hold it
+    // DMX pixel data: show each new frame once; between frames the LEDs hold it
     if (s_pixelFrameNew)
     {
       s_pixelFrameNew = false;

@@ -50,7 +50,10 @@ palette set in `src/wled_palettes.h` from [WLED](https://github.com/Aircoookie/W
 [ElegantOTA](https://github.com/ayushsharma82/ElegantOTA) by Ayush Sharma (AGPL-3.0, Show edition only; compatible
 with this GPL-3.0 firmware under section 13 of both licences).
 
-**W5500 Ethernet setup** in `src/network.cpp` follows Sebastian Hirnschall's guide,
+**Show edition web page:** the tabbed settings page and the setup access point that starts when Ethernet is down
+follow the example of DLPxC by Dam Lasers (a friend's sACN pixel controller); written separately, no code copied.
+
+**W5500 Ethernet setup** in `src/show_network.cpp` follows Sebastian Hirnschall's guide,
 https://blog.hirnschall.net/esp32-w5500-ethernet/.
 
 **beatsense protocol header** (`lib/beatsense_protocol`), MIT, from https://github.com/costyn/beatsense.

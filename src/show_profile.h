@@ -44,9 +44,9 @@ Profile1 decodeProfile1(const uint8_t ch[PROFILE1_CHANNELS]);
 #define PROFILE1_CHANGED_ALL 0x3F
 uint8_t profile1Changes(const Profile1 &a, const Profile1 &b);
 
-// Copy the profile's channels present in an Art-Net packet (DMX data, `size`
+// Copy the profile's channels present in a DMX packet (DMX data, `size`
 // bytes, our channels starting at 1-based `startAddress`) into dst; channels
 // the packet doesn't reach keep their value. True if anything changed.
-bool artnetMergeDmx(uint8_t dst[PROFILE1_CHANNELS], const uint8_t *data, uint16_t size, uint16_t startAddress);
+bool profileMergeDmx(uint8_t dst[PROFILE1_CHANNELS], const uint8_t *data, uint16_t size, uint16_t startAddress);
 
 #endif

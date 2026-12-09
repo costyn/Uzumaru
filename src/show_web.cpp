@@ -1,12 +1,15 @@
-#ifdef UZUMARU_ARTNET
+#ifdef UZUMARU_SHOW
 #include <ESPAsyncWebServer.h>
 #include <ElegantOTA.h>
+#include <ArduinoJson.h>
 
 #include "show_web.h"
 #include "globals.h"
 #include "controls.h"
 #include "show_settings.h"
 #include "show_pixels.h"
+#include "show_network.h"
+#include "show_dmx.h"
 
 static AsyncWebServer s_server(80);
 static AsyncWebSocket s_logSocket("/debug");
@@ -33,48 +36,20 @@ static void requestRestart(const char *why)
     s_restartAt = millis() + 1500;
 }
 
-static const char LOG_PAGE[] PROGMEM = R"html(<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Uzumaru Show log</title>
-<style>
-body{margin:0;background:#111;color:#ddd;font:13px ui-monospace,Menlo,monospace}
-header{position:sticky;top:0;background:#222;padding:6px 10px;display:flex;gap:16px;align-items:center}
-a{color:#8cf}#s{color:#fa6}pre{margin:0;padding:8px 10px;white-space:pre-wrap}
-form{background:#1a1a1a;padding:6px 10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-input{width:5em}#m{color:#aaa}
-</style></head><body>
-<header><b>Uzumaru Show</b><span id="s">connecting...</span>
-<label><input type="checkbox" id="f" checked> follow</label>
-<button onclick="l.textContent=''">clear</button>
-<button onclick="confirm('Restart the lamp?')&&fetch('/restart',{method:'POST'})">restart</button>
-<a href="/update">firmware update</a></header>
-<form id="cfg" onsubmit="save(event)">
-<label>DMX mode <select name="mode"><option value="0">Profile 1 (10 channels)</option>
-<option value="1">Pixels (dimmer + 256 RGB)</option></select></label>
-<label>universe <input name="universe" type="number" min="0" max="32767"></label>
-<label>start address <input name="address" type="number" min="1" max="512"></label>
-<button>save and restart</button><span id="m"></span></form>
-<pre id="l"></pre>
-<script>
-const l=document.getElementById('l'),s=document.getElementById('s'),f=document.getElementById('f');
-function go(){const w=new WebSocket('ws://'+location.host+'/debug');
-w.onclose=()=>{s.textContent='disconnected, retrying...';setTimeout(go,2000)};
-let live=false;
-// Each live line gets this computer's clock, to line up with tools on the same computer
-function stamp(){const d=new Date();return d.toTimeString().slice(0,8)+'.'+String(d.getMilliseconds()).padStart(3,'0')}
-let t0=0;
-w.onopen=()=>{s.textContent='live';live=false;t0=Date.now()};
-w.onmessage=e=>{live=live||Date.now()-t0>1000;if(e.data==='--- live ---'){live=true;l.append('------------ live from here ------------\n');return}
-l.append((live?stamp():'(earlier)   ')+'  '+e.data+'\n');if(l.childNodes.length>3000)l.firstChild.remove();
-if(f.checked)window.scrollTo(0,document.body.scrollHeight)}}
-go();
-const c=document.getElementById('cfg'),m=document.getElementById('m');
-fetch('/settings').then(r=>r.json()).then(j=>{c.mode.value=j.mode;c.universe.value=j.universe;
-c.address.value=j.address;m.textContent='now: '+j.summary});
-function save(e){e.preventDefault();
-fetch('/settings',{method:'POST',body:new URLSearchParams(new FormData(c))})
-.then(r=>r.text().then(t=>m.textContent=t))}
-</script></body></html>)html";
+// The page (tabs: status, DMX, network, log, system): web/index.html, style.css and app.js,
+// embedded by board_build.embed_txtfiles in platformio.ini (each with a terminating zero).
+extern const char webIndexStart[] asm("_binary_web_index_html_start");
+extern const char webIndexEnd[] asm("_binary_web_index_html_end");
+extern const char webStyleStart[] asm("_binary_web_style_css_start");
+extern const char webStyleEnd[] asm("_binary_web_style_css_end");
+extern const char webAppStart[] asm("_binary_web_app_js_start");
+extern const char webAppEnd[] asm("_binary_web_app_js_end");
+
+static void serveEmbedded(const char *path, const char *type, const char *start, const char *end)
+{
+    s_server.on(path, HTTP_GET, [type, start, end](AsyncWebServerRequest *request)
+                { request->send(200, type, (const uint8_t *)start, end - start - 1); });
+}
 
 static void addToHistory(const char *message)
 {
@@ -115,6 +90,215 @@ static void onLogSocket(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEvent
     }
 }
 
+// --- JSON API for the page ---
+
+static void sendJson(AsyncWebServerRequest *request, const JsonDocument &doc)
+{
+    String body;
+    serializeJson(doc, body);
+    request->send(200, "application/json", body);
+}
+
+static String ipText(uint32_t ip)
+{
+    char text[16];
+    formatIp(ip, text);
+    return text;
+}
+
+static void sendStatus(AsyncWebServerRequest *request)
+{
+    JsonDocument doc;
+    JsonObject lamp = doc["lamp"].to<JsonObject>();
+    lamp["board"] = BOARD_NAME;
+    lamp["built"] = __DATE__ " " __TIME__;
+    lamp["uptimeS"] = millis() / 1000;
+    lamp["freeHeap"] = ESP.getFreeHeap();
+    lamp["brightness"] = g_currentBrightness;
+
+    const NetStatus n = networkStatus();
+    JsonObject net = doc["network"].to<JsonObject>();
+    net["hostname"] = networkHostname();
+    net["linkUp"] = n.linkUp;
+    net["speedMbps"] = n.speedMbps;
+    net["fullDuplex"] = n.fullDuplex;
+    net["fixedLink"] = n.fixedLink;
+    net["dhcp"] = g_netSettings.dhcp;
+    net["ip"] = n.ip ? ipText(n.ip) : "";
+    net["subnet"] = n.ip ? ipText(n.subnet) : "";
+    net["gateway"] = n.ip ? ipText(n.gateway) : "";
+    net["dns"] = n.ip ? ipText(n.dns1) : "";
+    char mac[18];
+    snprintf(mac, sizeof mac, "%02X:%02X:%02X:%02X:%02X:%02X", n.mac[0], n.mac[1], n.mac[2], n.mac[3], n.mac[4],
+             n.mac[5]);
+    net["mac"] = mac;
+    net["apActive"] = n.apActive;
+    net["apIp"] = n.apActive ? ipText(n.apIp) : "";
+    net["apClients"] = n.apClients;
+
+    const ShowSettings &s = g_showSettings;
+    const DmxStatus d = dmxStatus();
+    JsonObject dmx = doc["dmx"].to<JsonObject>();
+    dmx["protocol"] = showProtocolName(s.protocol);
+    dmx["mode"] = showModeName(s.mode);
+    dmx["universe"] = s.universe;
+    dmx["universes"] = s.mode == SHOW_MODE_PIXELS ? pixelUniverseCount(s.startAddress) : 1;
+    dmx["address"] = s.startAddress;
+    dmx["inControl"] = d.inControl;
+    dmx["source"] = d.sourceIp ? ipText(d.sourceIp) : "";
+    dmx["sourceName"] = d.sourceName;
+    if (d.lastPacketMs)
+        dmx["lastPacketAgoMs"] = millis() - d.lastPacketMs;
+    else
+        dmx["lastPacketAgoMs"] = nullptr;
+    dmx["packetsPerSecond"] = d.packetsPerSecond10 / 10.0f;
+    dmx["framesPerSecond"] = d.framesPerSecond;
+    dmx["ignored"] = d.ignored;
+    sendJson(request, doc);
+}
+
+static void sendSettings(AsyncWebServerRequest *request)
+{
+    JsonDocument doc;
+    const ShowSettings &s = g_showSettings;
+    JsonObject dmx = doc["dmx"].to<JsonObject>();
+    dmx["protocol"] = s.protocol;
+    dmx["mode"] = s.mode;
+    dmx["universe"] = s.universe;
+    dmx["address"] = s.startAddress;
+
+    const NetSettings &n = g_netSettings;
+    JsonObject net = doc["network"].to<JsonObject>();
+    net["hostname"] = n.hostname;
+    net["hostnameNow"] = networkHostname();
+    net["dhcp"] = n.dhcp;
+    net["ip"] = ipText(n.ip);
+    net["gateway"] = n.gateway ? ipText(n.gateway) : "";
+    net["subnet"] = ipText(n.subnet);
+    net["dns1"] = n.dns1 ? ipText(n.dns1) : "";
+    net["dns2"] = n.dns2 ? ipText(n.dns2) : "";
+    net["apSsid"] = n.apSsid;
+    net["apPasswordIsDefault"] = strcmp(n.apPassword, AP_DEFAULT_PASSWORD) == 0;
+    sendJson(request, doc);
+}
+
+// A form field's text; false if it is missing.
+static bool field(AsyncWebServerRequest *request, const char *name, String &value)
+{
+    if (!request->hasParam(name, true))
+        return false;
+    value = request->getParam(name, true)->value();
+    value.trim();
+    return true;
+}
+
+// A form field as a number in [lo, hi]; false if missing, not a number or out of range.
+static bool numberField(AsyncWebServerRequest *request, const char *name, long lo, long hi, long &out)
+{
+    String text;
+    if (!field(request, name, text) || text.isEmpty())
+        return false;
+    for (size_t i = 0; i < text.length(); i++)
+        if (!isdigit((unsigned char)text[i]))
+            return false;
+    out = text.toInt();
+    return out >= lo && out <= hi && text.length() <= 6;
+}
+
+static void saveDmxSettings(AsyncWebServerRequest *request)
+{
+    long protocol, mode, universe, address;
+    if (!numberField(request, "protocol", 0, 1, protocol) || !numberField(request, "mode", 0, 1, mode) ||
+        !numberField(request, "universe", 0, 65535, universe) || !numberField(request, "address", 0, 65535, address))
+    {
+        request->send(400, "text/plain", "protocol, mode, universe and start address must be numbers");
+        return;
+    }
+    ShowSettings s = {(uint8_t)protocol, (uint8_t)mode, (uint16_t)universe, (uint16_t)address};
+    const char *problem = settingsSave(s);
+    if (problem)
+    {
+        request->send(400, "text/plain", problem);
+        return;
+    }
+    logPrintf("%s: web: DMX settings saved: %s, %s, universe %u, start address %u\n", timeToString().c_str(),
+              showProtocolName(s.protocol), showModeName(s.mode), s.universe, s.startAddress);
+    requestRestart("DMX settings changed");
+    request->send(200, "text/plain", "saved, restarting...");
+}
+
+static void saveNetworkSettings(AsyncWebServerRequest *request)
+{
+    NetSettings n = g_netSettings;
+    String text;
+    if (field(request, "hostname", text))
+    {
+        text.toLowerCase();
+        if (text.length() > NET_NAME_MAX)
+        {
+            request->send(400, "text/plain", "hostname: at most 32 characters");
+            return;
+        }
+        strlcpy(n.hostname, text.c_str(), sizeof n.hostname);
+    }
+    if (field(request, "dhcp", text))
+        n.dhcp = text == "1" || text == "on" || text == "true";
+    // Addresses: empty = none (0.0.0.0)
+    struct
+    {
+        const char *name;
+        uint32_t *value;
+        const char *label;
+    } addresses[] = {{"ip", &n.ip, "IP address"},
+                     {"gateway", &n.gateway, "gateway"},
+                     {"subnet", &n.subnet, "subnet mask"},
+                     {"dns1", &n.dns1, "DNS 1"},
+                     {"dns2", &n.dns2, "DNS 2"}};
+    for (auto &a : addresses)
+    {
+        if (!field(request, a.name, text))
+            continue;
+        if (text.isEmpty())
+            *a.value = 0;
+        else if (!parseIp(text.c_str(), *a.value))
+        {
+            String message = String(a.label) + " must look like 192.168.1.50";
+            request->send(400, "text/plain", message);
+            return;
+        }
+    }
+    if (field(request, "apSsid", text))
+    {
+        if (text.length() > NET_NAME_MAX)
+        {
+            request->send(400, "text/plain", "access point name: at most 32 characters");
+            return;
+        }
+        strlcpy(n.apSsid, text.c_str(), sizeof n.apSsid);
+    }
+    if (field(request, "apPassword", text) && !text.isEmpty()) // empty: keep the current one
+    {
+        if (text.length() > NET_PASSWORD_MAX)
+        {
+            request->send(400, "text/plain", "access point password: 8-63 characters");
+            return;
+        }
+        strlcpy(n.apPassword, text.c_str(), sizeof n.apPassword);
+    }
+    const char *problem = netSettingsSave(n);
+    if (problem)
+    {
+        request->send(400, "text/plain", problem);
+        return;
+    }
+    char ip[16];
+    formatIp(n.ip, ip);
+    logPrintf("%s: web: network settings saved: hostname %s, %s%s\n", timeToString().c_str(),
+              n.hostname[0] ? n.hostname : "(automatic)", n.dhcp ? "DHCP" : "static ", n.dhcp ? "" : ip);
+    requestRestart("network settings changed");
+    request->send(200, "text/plain", "saved, restarting...");
+}
+
 void webLogBegin()
 {
     s_historyLock = xSemaphoreCreateMutex();
@@ -126,52 +310,24 @@ void webSetup()
 
     s_logSocket.onEvent(onLogSocket);
     s_server.addHandler(&s_logSocket);
-    s_server.on("/", HTTP_GET, [](AsyncWebServerRequest *request)
-                { request->send(200, "text/html", LOG_PAGE); });
-    s_server.on("/settings", HTTP_GET, [](AsyncWebServerRequest *request)
-                {
-                    const ShowSettings &s = g_showSettings;
-                    char summary[96], json[192];
-                    if (s.mode == SHOW_MODE_PIXELS)
-                        snprintf(summary, sizeof summary, "pixels, dimmer at universe %u address %u, universes %u-%u",
-                                 s.universe, s.startAddress, s.universe,
-                                 s.universe + pixelUniverseCount(s.startAddress) - 1);
-                    else
-                        snprintf(summary, sizeof summary, "profile 1, universe %u, channels %u-%u", s.universe,
-                                 s.startAddress, s.startAddress + 9);
-                    snprintf(json, sizeof json, "{\"mode\":%u,\"universe\":%u,\"address\":%u,\"summary\":\"%s\"}",
-                             s.mode, s.universe, s.startAddress, summary);
-                    request->send(200, "application/json", json);
-                });
-    s_server.on("/settings", HTTP_POST, [](AsyncWebServerRequest *request)
-                {
-                    if (!request->hasParam("mode", true) || !request->hasParam("universe", true) ||
-                        !request->hasParam("address", true))
-                    {
-                        request->send(400, "text/plain", "missing mode, universe or address");
-                        return;
-                    }
-                    ShowSettings s;
-                    s.mode = request->getParam("mode", true)->value().toInt();
-                    long universe = request->getParam("universe", true)->value().toInt();
-                    long address = request->getParam("address", true)->value().toInt();
-                    s.universe = universe < 0 || universe > 32767 ? 65535 : universe; // out of range: refused below
-                    s.startAddress = address < 0 || address > 512 ? 0 : address;
-                    const char *problem = settingsSave(s);
-                    if (problem)
-                    {
-                        request->send(400, "text/plain", problem);
-                        return;
-                    }
-                    logPrintf("%s: web: settings saved: %s, universe %u, start address %u\n", timeToString().c_str(),
-                              showModeName(s.mode), s.universe, s.startAddress);
-                    requestRestart("settings changed");
-                    request->send(200, "text/plain", "saved, restarting...");
-                });
-    s_server.on("/restart", HTTP_POST, [](AsyncWebServerRequest *request)
+    serveEmbedded("/", "text/html", webIndexStart, webIndexEnd);
+    serveEmbedded("/style.css", "text/css", webStyleStart, webStyleEnd);
+    serveEmbedded("/app.js", "text/javascript", webAppStart, webAppEnd);
+    s_server.on("/api/status", HTTP_GET, sendStatus);
+    s_server.on("/api/settings", HTTP_GET, sendSettings);
+    s_server.on("/api/settings/dmx", HTTP_POST, saveDmxSettings);
+    s_server.on("/api/settings/network", HTTP_POST, saveNetworkSettings);
+    s_server.on("/api/restart", HTTP_POST, [](AsyncWebServerRequest *request)
                 {
                     requestRestart("restart button");
-                    request->send(200, "text/plain", "restarting");
+                    request->send(200, "text/plain", "restarting...");
+                });
+    s_server.on("/api/factory-reset", HTTP_POST, [](AsyncWebServerRequest *request)
+                {
+                    settingsErase();
+                    logPrintf("%s: web: factory reset: DMX and network settings erased\n", timeToString().c_str());
+                    requestRestart("factory reset");
+                    request->send(200, "text/plain", "settings erased, restarting...");
                 });
 
     ElegantOTA.begin(&s_server); // no password: the owner's choice
@@ -195,7 +351,8 @@ void webSetup()
                          s_lastUpdateProgress = 0;
                      });
     s_server.begin();
-    logPrintf("%s: web: log at http://<lamp>/, firmware update at /update\n", timeToString().c_str());
+    logPrintf("%s: web: settings and log at http://%s.local/, firmware update at /update\n",
+              timeToString().c_str(), networkHostname());
 }
 
 void webTick()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Demo reel of the Show edition's DMX channels, sent over Art-Net.
+"""Demo reel of the Show edition's DMX channels, sent over Art-Net (or sACN with --sacn).
 
 Plays through every channel of profile 1 (dimmer, gobo, speed, macro, colour
 override, desaturate, crossfade) and prints what it is doing. Sends a full
@@ -8,6 +8,7 @@ universe about 30 times a second, like a lighting desk.
     python3 tools/artnet_demo.py uzumaru-show-67c9.local
     python3 tools/artnet_demo.py 192.168.178.162 --universe 0 --start 1
     python3 tools/artnet_demo.py broadcast
+    python3 tools/artnet_demo.py --sacn uzumaru-show-67c9.local     (unicast; or 'multicast')
 
 With --pixels it plays pixel-mode effects instead (set the lamp to pixel mode,
 start address 1, on its web page first): the dimmer in universe U channel 1,
@@ -23,13 +24,12 @@ import colorsys
 import math
 import os
 import re
-import socket
 import sys
 import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from artnet_send import art_dmx  # noqa: E402
+from artnet_send import Sender, resolve  # noqa: E402
 
 CHART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "show", "DMX_CHART.md")
 GEOMETRY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "geometry.h")
@@ -70,14 +70,12 @@ def slot(n):
 class Desk:
     """Keeps sending the current channel values, like a desk does."""
 
-    def __init__(self, ip, universe, start):
-        self.addr = (ip, 6454)
+    def __init__(self, sender, universe, start):
+        self.sender = sender
         self.universe = universe
         self.start = start
         self.ch = [0] * 10
         self.lock = threading.Lock()
-        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         threading.Thread(target=self._run, daemon=True).start()
 
     def _run(self):
@@ -86,8 +84,8 @@ class Desk:
             with self.lock:
                 data = [0] * 512
                 data[self.start - 1:self.start - 1 + 10] = self.ch
-            self.sock.sendto(art_dmx(self.universe, data, seq), self.addr)
-            seq = seq % 255 + 1  # 0 means "no sequencing"
+            self.sender.send(self.universe, data, seq)
+            seq = seq % 255 + 1  # Art-Net: 0 means "no sequencing"
             time.sleep(1 / FPS)
 
     def set(self, **channels):
@@ -208,11 +206,9 @@ def pixel_geometry():
 class PixelDesk:
     """Sends the dimmer and 256 pixels (start address 1): universe U and U+1."""
 
-    def __init__(self, ip, universe):
-        self.addr = (ip, 6454)
+    def __init__(self, sender, universe):
+        self.sender = sender
         self.universe = universe
-        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         self.seq = 1
         self.dimmer = 0
 
@@ -220,7 +216,7 @@ class PixelDesk:
         flat = [c for rgb in frame for c in rgb]
         parts = ([self.dimmer] + flat[:510], flat[510:])
         for i, data in enumerate(parts):
-            self.sock.sendto(art_dmx(self.universe + i, data, self.seq), self.addr)
+            self.sender.send(self.universe + i, data, self.seq)
         self.seq = self.seq % 255 + 1
 
     def play(self, effect, seconds, dimmer_to=None):
@@ -269,27 +265,35 @@ def pixel_demo(d):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("target", help="lamp IP, hostname (e.g. uzumaru-show-67c9.local) or 'broadcast'")
-    p.add_argument("--universe", type=int, default=0)
+    p.add_argument("target", help="lamp IP, hostname (e.g. uzumaru-show-67c9.local), "
+                                  "'broadcast' (Art-Net) or 'multicast' (sACN)")
+    p.add_argument("--sacn", action="store_true", help="send sACN (E1.31) instead of Art-Net")
+    p.add_argument("--universe", type=int, default=None, help="default 0 for Art-Net, 1 for sACN")
     p.add_argument("--start", type=int, default=1, help="DMX start address (1-503)")
     p.add_argument("--pixels", action="store_true", help="pixel-mode demo (lamp in pixel mode, start address 1)")
     a = p.parse_args()
     if not 1 <= a.start <= 503:
         p.error("--start must be 1-503")
 
-    ip = "255.255.255.255" if a.target == "broadcast" else socket.gethostbyname(a.target)
+    if a.universe is None:
+        a.universe = 1 if a.sacn else 0
+    if (a.target == "multicast" and not a.sacn) or (a.target == "broadcast" and a.sacn):
+        p.error("use 'broadcast' with Art-Net, 'multicast' with --sacn")
+    ip = resolve(a.target)
+    sender = Sender(ip, a.sacn)
+    protocol = "sACN" if a.sacn else "Art-Net"
     if a.pixels:
-        print(f"Sending Art-Net pixels to {ip}, universes {a.universe}-{a.universe + 1}")
+        print(f"Sending {protocol} pixels to {ip}, universes {a.universe}-{a.universe + 1}")
         try:
-            pixel_demo(PixelDesk(ip, a.universe))
+            pixel_demo(PixelDesk(sender, a.universe))
         except KeyboardInterrupt:
             print("\nStopped. The lamp holds its last frame.")
         return
-    print(f"Sending Art-Net to {ip}, universe {a.universe}, channels {a.start}-{a.start + 9}")
+    print(f"Sending {protocol} to {ip}, universe {a.universe}, channels {a.start}-{a.start + 9}")
     if not GOBOS:
         print("(could not read docs/show/DMX_CHART.md: printing numbers only)")
     try:
-        demo(Desk(ip, a.universe, a.start))
+        demo(Desk(sender, a.universe, a.start))
     except KeyboardInterrupt:
         print("\nStopped. The lamp holds its last look.")
 

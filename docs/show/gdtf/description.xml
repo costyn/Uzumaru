@@ -4331,6 +4331,7 @@
     <FTPresets/>
     <Protocols>
       <Art-Net/>
+      <sACN/>
     </Protocols>
   </FixtureType>
 </GDTF>

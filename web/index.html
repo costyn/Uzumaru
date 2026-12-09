@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uzumaru Show</title>
+<!-- Served by the Show edition's firmware (src/show_web.cpp): this, style.css and app.js are embedded at
+     build time. Nothing from the internet: show networks often have none. Preview: tools/web_dev.py -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g fill="var(--accent)" id="seeds"></g></svg>
+  <h1>Uzumaru Show</h1>
+  <div class="who"><span id="host">…</span><span class="dot" id="alive" title="lamp reachable"></span></div>
+</header>
+<div class="wrap">
+<nav>
+  <a href="#status">Status</a>
+  <a href="#dmx">DMX</a>
+  <a href="#network">Network</a>
+  <a href="#log">Log</a>
+  <a href="#system">System</a>
+</nav>
+<main>
+
+<section id="status">
+  <div class="card"><h2>DMX</h2><dl id="stDmx"></dl></div>
+  <div class="card"><h2>Network</h2><dl id="stNet"></dl></div>
+  <div class="card"><h2>Lamp</h2><dl id="stLamp"></dl></div>
+</section>
+
+<section id="dmx">
+  <form class="card" id="dmxForm">
+    <h2>DMX input</h2>
+    <div class="grid">
+      <label>Protocol<select name="protocol"><option value="0">sACN (E1.31)</option><option value="1">Art-Net</option></select></label>
+      <label>Mode<select name="mode"><option value="0">Profile 1 (10 channels)</option><option value="1">Pixels (dimmer + 256 RGB)</option></select></label>
+      <label>Universe<input name="universe" type="number" required></label>
+      <label>Start address<input name="address" type="number" min="1" max="512" required></label>
+    </div>
+    <p class="note" id="dmxHint"></p>
+    <div class="row"><button class="primary">Save &amp; restart</button><span class="msg" id="dmxMsg"></span></div>
+  </form>
+  <div class="card"><h2>Receiving</h2><dl id="dmxLive"></dl></div>
+</section>
+
+<section id="network">
+  <form class="card" id="netForm">
+    <h2>Ethernet</h2>
+    <div class="grid"><label>Hostname<input name="hostname" maxlength="32" pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" autocapitalize="off" spellcheck="false"></label></div>
+    <p class="note">Empty: the automatic name, <span id="autoName"></span>. The lamp also answers to <i>hostname</i>.local.</p>
+    <label class="check" style="margin-top:16px"><input type="checkbox" name="dhcp" id="dhcp"> Use DHCP</label>
+    <div class="grid" id="staticFields">
+      <label>Static IP<input name="ip" placeholder="192.168.1.50" inputmode="decimal"></label>
+      <label>Subnet mask<input name="subnet" placeholder="255.255.255.0" inputmode="decimal"></label>
+      <label>Gateway<input name="gateway" placeholder="none" inputmode="decimal"></label>
+      <label>DNS 1<input name="dns1" placeholder="none" inputmode="decimal"></label>
+      <label>DNS 2<input name="dns2" placeholder="none" inputmode="decimal"></label>
+    </div>
+    <h2 style="margin-top:24px">Setup access point</h2>
+    <div class="grid">
+      <label>Wi-Fi name<input name="apSsid" maxlength="32" id="apSsid" autocomplete="off"></label>
+      <label>Password (8-63)<input name="apPassword" type="password" minlength="8" maxlength="63" placeholder="unchanged" autocomplete="new-password"></label>
+    </div>
+    <p class="note">When Ethernet has been down for 10 seconds the lamp opens this Wi-Fi network; this page is then at
+      <b>http://192.168.4.1/</b>. It closes as soon as Ethernet is back. To reach a lamp with a wrong static address:
+      keep it powered but disconnect the network data (a PoE injector with its LAN side unplugged, or USB power) and
+      wait 10 seconds. <span id="apDefault"></span></p>
+    <div class="row"><button class="primary">Save &amp; restart</button><span class="msg" id="netMsg"></span></div>
+  </form>
+</section>
+
+<section id="log">
+  <div class="row" style="margin:0 0 10px"><span class="msg" id="logState">not connected</span>
+    <label class="check" style="margin:0"><input type="checkbox" id="follow" checked> follow</label>
+    <button type="button" id="logClear">clear</button></div>
+  <pre id="logLines"></pre>
+  <p class="note">Starts with the last 60 lines, so the boot messages are there. Live lines get this computer's clock.</p>
+</section>
+
+<section id="system">
+  <div class="card"><h2>Firmware</h2><dl id="sysInfo"></dl>
+    <div class="row"><a class="button" href="/update">Firmware update…</a></div>
+    <p class="note">Upload <code>firmware.bin</code> from <code>.pio/build/m5stack_atoms3_show/</code> or <a
+        href="https://github.com/costyn/Uzumaru/releases">Uzumaru Releases</a> page.</p>
+  </div>
+  <div class="card"><h2>Maintenance</h2>
+    <div class="row" style="margin-top:0"><button type="button" id="restart">Restart</button>
+      <button type="button" class="danger" id="factory">Factory reset</button><span class="msg" id="sysMsg"></span></div>
+    <p class="note">Factory reset erases the DMX and network settings (back to sACN universe 1, DHCP, automatic name). The LEDs go dark before any restart.</p>
+  </div>
+</section>
+
+</main>
+</div>
+<footer>Uzumaru Show · <a href="https://costyn.github.io/uzumaru/" style="color:inherit">costyn.github.io/uzumaru</a></footer>
+<script src="app.js"></script>
+</body>
+</html>

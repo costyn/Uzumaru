@@ -118,8 +118,8 @@ The firmware also runs in [Wokwi](https://wokwi.com) (Atom Lite build, without t
 src/main.cpp            tasks, render loop, crossfade between two pattern buffers, brightness, palettes
 src/config.h            tuning constants; src/boards/*.h: pins per controller board
 src/encoder.cpp         the knob
-src/controls.h          the control layer the knob and Art-Net share (implemented in main.cpp)
-src/show_network.cpp, show_artnet.cpp   Show edition: W5500 Ethernet and Art-Net (only with UZUMARU_ARTNET)
+src/controls.h          the control layer the knob and DMX share (implemented in main.cpp)
+src/show_*.cpp, web/    Show edition: W5500 Ethernet, sACN / Art-Net, settings page (only with UZUMARU_SHOW)
 src/show_profile.cpp    Show edition: DMX profile 1 decoding, gobo and colour macro lists
 src/color_override.cpp  colour override / desaturate pass on the final frame
 src/audio.cpp           music hook: beatsense frame, or a synthetic beat

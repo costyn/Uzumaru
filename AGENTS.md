@@ -38,6 +38,7 @@ python3 tools/preview/make_preview.py html out.html [Pattern ...]     # animated
 python3 tools/gen_geometry.py > src/geometry.h                   # only if tables.h changes; CI checks it is current
 tools/preview/publish.sh ../costyn.github.io                     # refresh the public preview (then commit there)
 tools/wokwi/smoke.sh                                             # Wokwi boot test (needs WOKWI_CLI_TOKEN)
+python3 tools/web_dev.py [--lamp <host>]                          # Show web page at localhost:8000: mock lamp, or a real one's API
 ```
 
 - The renderer compiles the real pattern sources against the real FastLED (stub platform) with a simulated clock. Use it
@@ -63,10 +64,13 @@ tools/wokwi/smoke.sh                                             # Wokwi boot te
   sets `UZUMARU_BOARD_ATOM_S3` or `UZUMARU_BOARD_ATOM` and `config.h` includes the matching header. It must be included
   after `FastLED.h` (FastLED uses `DATA_PIN` as a template parameter name), so never force-include it with `-include`.
   Code must run on both the ESP32 and the ESP32-S3: no hard-coded GPIOs outside `boards/`.
-- **Show edition** (`m5stack_atoms3_show`, `boards/atom_s3_show.h`, `docs/show/`): PoE, W5500 Ethernet through the
-  core's `ETH.h` (never `Ethernet.h`: it uses the W5500's own TCP/IP stack and fails silently on the ESP32), Art-Net
-  with hideakitai/ArtNet's `ArtnetETH.h`, no encoder (`HAS_ENCODER 0`). Inputs change the lamp only through
-  `controls.h`. DMX mode, universe and start address are settings on the web page (`show_settings.cpp`); pixel mode
+- **Show edition** (`m5stack_atoms3_show`, flag `UZUMARU_SHOW`, `boards/atom_s3_show.h`, `docs/show/`): PoE, W5500
+  Ethernet through the core's `ETH.h` (never `Ethernet.h`: it uses the W5500's own TCP/IP stack and fails silently on
+  the ESP32), no encoder (`HAS_ENCODER 0`). DMX by sACN (`show_sacn.cpp`, parser `show_e131.cpp`) or Art-Net
+  (hideakitai/ArtNet's `ArtnetETH.h`, `show_artnet.cpp`); both hand data to `show_dmx.cpp`. Inputs change the lamp
+  only through `controls.h`. The web page is `web/` (index.html, style.css, app.js: plain JS with `// @ts-check`, no build step; embedded
+  with `board_build.embed_txtfiles`, JSON API in `show_web.cpp`); DMX and network
+  settings live in `show_settings.cpp` (checks are pure and self-tested); pixel mode
   (`show_pixels.cpp`) numbers the pixels from the centre outward. The gobo and colour-macro lists in `show_profile.cpp` are **append-only** (saved desk scenes use their
   numbers); a new playlist pattern or palette must be appended there too, or `--selftest` fails.
 - Log with `logPrintf()` (`lamp_log.h`, via `globals.h`), not `Serial.printf()`: the Show edition also sends every
@@ -151,6 +155,10 @@ in this repo.
 
 ## Working style
 
+- **Stay inside `~/Developer/platformio`.** Never search, list or read anything on the owner's computer outside it: no
+  `find /`, no `find ~`, nothing in `/Volumes` (network drives: macOS asks the owner for permission), home folders or
+  system folders. Tools doing their own job are fine (`pio` uses `~/.platformio`, your session's scratch folder). If you
+  need something outside, such as a framework header in `~/.platformio/packages`, ask first and give the exact path.
 - Use subagents for self-contained work (broad searches, dependency upgrades, research, tool setup), with a cheaper model
   where the task allows, to save tokens. Give them exact paths and tell them which files they may touch.
 - Work on a feature branch; don't push to `main` and don't open PRs unless the owner asks (the owner usually says

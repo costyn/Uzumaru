@@ -1,4 +1,4 @@
-// The control layer: the one way inputs (the encoder, Art-Net) change what the
+// The control layer: the one way inputs (the encoder, sACN or Art-Net) change what the
 // lamp shows. Implemented in main.cpp, which owns the tasks and buffers.
 #ifndef CONTROLS_H
 #define CONTROLS_H

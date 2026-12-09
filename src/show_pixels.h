@@ -25,7 +25,7 @@ uint8_t pixelUniverseCount(uint16_t startAddress);
 // Physical LED for pixel n (centre outward).
 uint8_t pixelLed(uint16_t pixel);
 
-// Copy what an Art-Net packet for universe `part` carries into the frame (physical LED
+// Copy what a DMX packet (sACN or Art-Net) for universe `part` carries into the frame (physical LED
 // order) and, for part 0, the dimmer. Channels the packet doesn't reach keep their value.
 void pixelsMergeDmx(uint8_t part, const uint8_t *data, uint16_t size, uint16_t startAddress, uint8_t &dimmer,
                     CRGB *frame);

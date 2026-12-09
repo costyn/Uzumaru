@@ -1,4 +1,4 @@
-// M5Stack Atom S3 Lite in the Show edition: PoE power, W5500 Ethernet, Art-Net
+// M5Stack Atom S3 Lite in the Show edition: PoE power, W5500 Ethernet, sACN or Art-Net
 // control, no encoder. Selected with -D UZUMARU_BOARD_ATOM_S3_SHOW
 // (env m5stack_atoms3_show), included from config.h.
 #ifndef BOARD_ATOM_S3_SHOW_H
@@ -18,10 +18,6 @@
 #define W5500_CS 38
 #define W5500_INT 39
 #define W5500_RST -1 // not connected
-
-// Art-Net: until the addressing dashboard sets these
-#define ARTNET_UNIVERSE 0 // net 0, subnet 0, universe 0
-#define DMX_START_ADDRESS 1
 
 #endif
 
