@@ -76,16 +76,14 @@ automatic; v3.1.0 was the first (9 December).
 
 ## Tooling, CI, releases
 
-- **P2 🔦 Check the release build at the lamp:** flash `uzumaru-show-3.1.0.bin` (GitHub release) through the web
-  page and check the System tab shows 3.1.0.
 - **P3 Wokwi CI** needs a `WOKWI_CLI_TOKEN` secret (the owner couldn't set it from the iOS app).
 - **P3 Old branches** the cloud sessions couldn't delete: `claude/uzumaru-restructure-review-eumy7o` here (identical to
   `main`), `claude/uzumaru-preview`, `-39`, `-update`, `-tuning` in costyn/costyn.github.io (all merged or superseded).
 
-- **P1 Web installer for home lamps** (owner's request): https://costyn.github.io/esp-web-tools/ (folder
-  `esp-web-tools/` in costyn.github.io) still flashes an old Splendida firmware, and it is the only way home users
-  can update. Copy each release's `-full.bin` files there by hand (no automation from Uzumaru CI; rarely needed).
-  Later it can also bring network features to the standalone lamps.
+- **P2 🔦 Try the web installer** (https://costyn.github.io/esp-web-tools/, branch `uzumaru-installer` of
+  costyn.github.io until merged) on a home lamp of each kind (Atom Lite, Atom S3) and on a Show lamp: is the S3
+  found over USB, does it restart by itself afterwards, are the Show's settings kept. A new release goes there by
+  hand: `tools/update_web_installer.sh <version> ../costyn.github.io`, then commit there.
 
 ## Technical debt
 

@@ -51,7 +51,7 @@ python3 tools/web_dev.py [--lamp <host>]                          # Show web pag
   uptime (e.g. 60) for anything time-based.
 - For memory/overflow bugs, build the renderer with `-fsanitize=address,undefined` (see the g++ line in `build.sh`) and
   run all patterns.
-- CI (`.github/workflows/build.yml`) builds every env and the beatsense variant, checks the generated files, runs the
+- CI (`.github/workflows/build.yml`) builds the three lamp envs, checks the generated files, runs the
   self-tests and renders every pattern. It runs on `main`, pull requests, weekly and by hand, not on branch pushes (to
   spare GitHub): check a branch with `gh workflow run Build --ref <branch>` when it matters, and don't push just to
   trigger CI. Markdown-only changes don't run it. `.github/workflows/wokwi.yml` (run by hand) boots the Atom Lite build in Wokwi when the `WOKWI_CLI_TOKEN` secret is set (it

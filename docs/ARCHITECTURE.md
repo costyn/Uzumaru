@@ -46,7 +46,7 @@ WATCHDOG...) and each setup stage; with USB serial it waits up to 2 s for a comp
 | `m5stack_atomlite_s3` | Atom S3 Lite (ESP32-S3) | current home lamps; FastLED pinned to 3.9.15 (see AGENTS.md, Dependencies) |
 | `m5stack_atomlite` | Atom Lite (ESP32-PICO-D4) | older home lamps; latest FastLED |
 | `m5stack_atoms3_show` | Atom S3 Lite + W5500 | Show edition; `_ota` variant uploads over the network |
-| `m5stack_atoms3_w5500probe` | Atom S3 Lite + W5500 | test firmware: W5500 over plain SPI, prints the PHY status |
+| `m5stack_atoms3_w5500probe` | Atom S3 Lite + W5500 | test firmware: W5500 over plain SPI, prints the PHY status (not built by CI) |
 
 Pins and the LED power budget are in `src/boards/*.h`. espressif32 is pinned to 8.x (9.0's IDF 6 breaks FastLED
 3.9.15 on the S3).
@@ -104,7 +104,7 @@ live. The beat phase is state, so a pattern can draw "where in the beat we are" 
   stills, animated pages, `--selftest` (colour override, DMX decoding, sACN, settings checks), fixture file
   generation. `tools/preview/brightness.py` measures average LED output. The renderer links only on Linux (see
   TODO.md, technical debt).
-- CI (`.github/workflows/build.yml`) builds every env and the beatsense variant, checks the generated files, fails on
-  GPS data in photos, renders every pattern, and on `main` runs the release job.
+- CI (`.github/workflows/build.yml`) builds the three lamp envs, checks the generated files, fails on
+  GPS data in photos, renders every pattern, and on `main` releases from the same job.
 - Wokwi (`wokwi.toml`, `diagram.json`, `tools/wokwi/`) simulates the Atom Lite build; no encoder part.
 - None of these can see LED signal timing: the S3 FastLED problem only showed on the lamp.

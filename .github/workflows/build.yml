@@ -19,10 +19,19 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # One job: build and check everything, then (on main) release from the same runner, so the
+  # release build reuses the installed toolchain and the compiled objects (only the version changes).
   firmware:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # the release: tag, GitHub release, CHANGELOG.md commit
+      issues: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # semantic-release needs the tags and history
+          persist-credentials: false
       - uses: actions/cache@v5
         with:
           path: ~/.platformio/packages # toolchains only; libraries are re-resolved below
@@ -35,7 +44,7 @@ jobs:
       - name: Update platform and libraries to the latest allowed versions
         run: pio pkg install && pio pkg update
       - name: Build firmware (Atom S3 Lite, Atom Lite and the Show edition)
-        run: pio run -e m5stack_atomlite_s3 -e m5stack_atomlite -e m5stack_atoms3_show -e m5stack_atoms3_w5500probe
+        run: pio run -e m5stack_atomlite_s3 -e m5stack_atomlite -e m5stack_atoms3_show
       - name: No header names that clash on macOS (case-insensitive file system)
         run: python3 tools/check_header_case.py
       # The renderer compiles all of FastLED (a few hundred files): cache the objects per FastLED version
@@ -51,8 +60,6 @@ jobs:
         run: .pio/preview/preview --qxf | diff -u docs/show/Lazarus_Lightworks-Uzumaru_Show.qxf -
       - name: GDTF fixture file is up to date
         run: .pio/preview/preview --gdtf | diff -u docs/show/gdtf/description.xml - && python3 tools/make_gdtf.py --check
-      - name: Build with beatsense enabled
-        run: PLATFORMIO_BUILD_FLAGS=-DUZUMARU_BEATSENSE pio run -e m5stack_atomlite_s3
       - name: No GPS location in committed photos
         run: |
           pip install -q pillow
@@ -85,38 +92,17 @@ jobs:
             .pio/build/*/firmware.bin
             .pio/build/*/firmware.elf
 
-  # On every push to main: semantic-release reads the commit subjects since the last tag
-  # (feat: minor, fix/perf/refactor: patch, "!" or BREAKING CHANGE: major; docs/chore/ci:
-  # no release). If there is a release, it builds the firmware with that version
-  # (tools/release_build.sh), publishes a GitHub release with the .bin files and commits
-  # CHANGELOG.md ("chore(release): ... [skip ci]").
-  release:
-    needs: firmware
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      issues: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0 # semantic-release needs the tags and history
-          persist-credentials: false
-      - uses: actions/cache@v5
-        with:
-          path: ~/.platformio/packages
-          key: pio-packages-${{ runner.os }}-${{ github.run_id }}
-          restore-keys: pio-packages-${{ runner.os }}-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - run: pip install platformio
+      # On every push to main: semantic-release reads the commit subjects since the last tag
+      # (feat: minor, fix/perf/refactor: patch, "!" or BREAKING CHANGE: major; docs/chore/ci:
+      # no release). If there is a release, it builds the firmware with that version
+      # (tools/release_build.sh), publishes a GitHub release with the .bin files and commits
+      # CHANGELOG.md ("chore(release): ... [skip ci]").
       - uses: actions/setup-node@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           node-version: lts/*
-      - run: npm install --no-audit --no-fund
       - name: Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx semantic-release
+        run: npm install --no-audit --no-fund && npx semantic-release

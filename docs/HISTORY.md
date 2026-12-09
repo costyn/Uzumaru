@@ -19,6 +19,8 @@ and on GitHub. Open work: [TODO.md](TODO.md).
   dithering, not an uneven frame rate (a steady ~131 frames/s). Dithering off: no flicker, slightly steppy fades,
   which the owner preferred. Confirmed: the colour override (Show), Bloom's last tuning round, the default
   brightness of 100.
+- **9 December (v3.1.1):** dithering off; the release build flashed to the Show lamp over its update page shows
+  3.1.1. Web installer updated from Splendida 1.0.0 to Uzumaru.
 
 ## The 2026 rework (October-November)
 

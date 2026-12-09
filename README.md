@@ -79,6 +79,13 @@ patterns and Mark Kriegsman's pride and colorwaves, adapted for crossfading and 
 lookup maps are in [`src/patterns/mapped.cpp`](src/patterns/mapped.cpp). The playlist order is in
 [`src/patterns/playlist.cpp`](src/patterns/playlist.cpp).
 
+## Updating a lamp
+
+No tools needed: the [web installer](https://costyn.github.io/esp-web-tools/) flashes the latest release over USB from
+Chrome or Edge. Show lamps update over the network from their own web page. Every release's files are on the
+[Releases](https://github.com/costyn/Uzumaru/releases) page; `tools/update_web_installer.sh` copies a release to the
+web installer (in costyn.github.io).
+
 ## Building
 
 ```
