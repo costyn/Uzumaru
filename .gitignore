@@ -4,3 +4,6 @@
 extras/fixsvg/venv
 __pycache__
 *.log
+src/version_info.cpp
+node_modules
+release-assets

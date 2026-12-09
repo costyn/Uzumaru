@@ -4,8 +4,10 @@ Uzumaru is a round LED lamp: 256 WS2812B LEDs on a Fibonacci (Vogel/sunflower) s
 Atom S3 Lite (ESP32-S3; older lamps: Atom Lite, ESP32-PICO-D4), and one DuPPa I2C RGB rotary encoder as the only control.
 PlatformIO, Arduino framework, FastLED, TaskScheduler. Photos, the manual and the live pattern preview are on the owner's
 GitHub Pages site, https://costyn.github.io/uzumaru/ (repo costyn/costyn.github.io, folder `uzumaru/`). Read `README.md`
-for the user-facing picture and `docs/ARCHITECTURE_REVIEW.md` for how the runtime works, **where things stand and what is
-still open** (its "Status and open items" section is the handover note: keep it current when you change something).
+for the user-facing picture, `docs/ARCHITECTURE.md` for how the firmware works, and **`docs/TODO.md` for where things
+stand and what is open** (the handover note, by area and priority: keep it current when you change something).
+Finished work goes in `docs/HISTORY.md` (one line) or, from v3.1.0 on, the release notes. Don't repeat the same facts
+in several documents: link to the one place instead.
 
 ## Hardware testing
 
@@ -16,7 +18,7 @@ connected, but ask first). So:
   the desktop, ran under sanitizers, simulated in Wokwi.
 - Don't tell the owner that you haven't flashed it or that it hasn't run on the lamp: they know only they can do that.
   Say what you checked, and point out what to watch for at the lamp when a change is risky. The "untested on hardware"
-  note belongs in commit messages and `docs/ARCHITECTURE_REVIEW.md`, not in every reply.
+  note belongs in commit messages and `docs/TODO.md`, not in every reply.
 - Prefer changes you can verify with the tools below. Keep risky runtime changes small, separate, and listed in the
   commit message so the owner knows what to try first at the lamp.
 - When something only fails on the lamp, give the owner small A/B builds (extra PlatformIO environments) rather than
@@ -167,8 +169,20 @@ in this repo.
   changed, why, and what was verified. The owner doesn't want the branch's small steps on `main`. After the merge,
   don't reuse the merged branch: start the next piece of work on a new branch from `main` (no force-push), so the next
   squash doesn't carry the old commits again.
+- **Squash-merge subjects on `main` are Conventional Commits: they decide the release.** Every push to `main` runs
+  semantic-release (`.releaserc.json`, the `release` job in `build.yml`): `feat:` makes a minor release, `fix:`,
+  `perf:` and `refactor:` a patch, `feat!:` or a `BREAKING CHANGE:` footer a major one; `docs:`, `chore:`, `ci:`,
+  `build:`, `test:` and `style:` make none. A scope is optional (`feat(show): ...`). The release job builds the
+  firmware with that version (`tools/release_build.sh`), publishes a GitHub release with the .bin files and commits
+  CHANGELOG.md. Pick the type for what the owner gets: a new pattern or setting is `feat`, a bug they could see is
+  `fix`, docs and tooling only is `docs`/`chore`/`ci`. Branch commits don't need the prefix (they are squashed away).
+  The version shows in the boot log and on the Show web page (`g_firmwareVersion`, from `tools/version.py`).
 - **Ask before large or hard-to-reverse changes, and confirm what the owner means before merging.** Before squash
   merging a branch with many commits (20+), rewriting history, force-pushing, or any change touching many files, check
   `git log main..<branch>` and `git status`, say what you are about to do ("squash N commits into one on main, then
   push"), and wait for a yes. Ambiguous requests such as "merge the branch" get a question, not a guess.
-- Commit messages: a short imperative subject, then what changed and why, and what was verified (and how).
+- **Note technical debt when you create it.** A shortcut you take knowingly (a workaround, a test you couldn't run, a
+  name kept to avoid churn, duplicated code) goes in `docs/TODO.md` under "Technical debt", with why, in the same
+  commit. Remove the entry when it's paid off.
+- Commit messages: a short imperative subject (on `main`: with the Conventional Commits type, see above), then what
+  changed and why, and what was verified (and how).

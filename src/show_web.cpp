@@ -10,6 +10,7 @@
 #include "show_pixels.h"
 #include "show_network.h"
 #include "show_dmx.h"
+#include "version.h"
 
 static AsyncWebServer s_server(80);
 static AsyncWebSocket s_logSocket("/debug");
@@ -111,6 +112,7 @@ static void sendStatus(AsyncWebServerRequest *request)
     JsonDocument doc;
     JsonObject lamp = doc["lamp"].to<JsonObject>();
     lamp["board"] = BOARD_NAME;
+    lamp["version"] = g_firmwareVersion;
     lamp["built"] = __DATE__ " " __TIME__;
     lamp["uptimeS"] = millis() / 1000;
     lamp["freeHeap"] = ESP.getFreeHeap();

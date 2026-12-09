@@ -1,0 +1,53 @@
+# History
+
+Finished work, kept for the record. From v3.1.0 on, releases and their notes are in [CHANGELOG.md](../CHANGELOG.md)
+and on GitHub. Open work: [TODO.md](TODO.md).
+
+## Show edition (December 2026)
+
+- **2 December:** design approved; profile 1 (10 channels), control layer, colour override, generated DMX chart.
+- **8 December, at the lamp:** Ethernet link, DHCP, mDNS, link recovery after unplugging, the link-mode fallback,
+  Art-Net control from `artnet_send.py`, the web log, the restart button (LEDs dark, reset reason SW), ElegantOTA from
+  PlatformIO, the dimmer curve. Pixel mode run with `artnet_demo.py --pixels` (about 26 frames/s, limited by the
+  Python sender). QLC+ fixture loads in QLC+; the GDTF accepted by GDTF Share under Lazarus Lightworks (first version).
+  The owner chose the W5500 pins.
+- **9 December (v3.1.0):** sACN input (default for new lamps), static network settings, the setup access point, the
+  tabbed web page, `tools/web_dev.py`. At the lamp: unchanged automatic hostname, a set hostname, sACN from QLC+
+  (multicast) and `artnet_demo.py --sacn`, a static address, recovery through the access point.
+- **9 December:** releases with semantic-release; the version in the boot log and on the web page.
+
+## The 2026 rework (October-November)
+
+Starting from commit `5795e36` (April 2025).
+
+| # | Problem | Effect | Fix |
+|---|---------|--------|-----|
+| 1 | Dependencies unpinned and 18 months stale | The code **no longer compiled** against today's releases: espressif32 8.0 (Arduino-ESP32 3.x) makes `round(int)` ambiguous, and `merge-bin.py` broke on esptool 5 | Fixed both; builds on the latest espressif32 8.x, TaskScheduler and DuPPa `main`; FastLED latest on the Atom Lite, 3.9.15 on the Atom S3. CI builds weekly |
+| 2 | Animation clock was a `float` | Patterns run ~4% fast after ~12 h and **freeze after ~58 h** of uptime | `double` clock; `animTime16()` makes the 16-bit wrap explicit |
+| 3 | Encoder counter limited to 0..254 with wrap off | After a net ~104 clicks one way, turning that way **stops doing anything** | Re-centre the counter on every step |
+| 4 | Turning the knob back in playlist mode | Also went to the *next* pattern | Counter-clockwise goes to the previous pattern |
+| 5 | Pattern change during a crossfade | Fast turns re-picked the same pattern; the new pattern got no state reset | Step from the incoming pattern and set its init flag in `changePattern()` |
+| 6 | `rain[]` defined in `patterns.h`, shared by DigitalRain and FireComets | Link failure with a second includer; the two patterns corrupt each other | Separate static buffers in `ldirko.cpp` |
+| 7 | `Serial.printf("%s", String)` | Prints garbage | Pass a `const char *` |
+| 8 | Encoder INT pin floating without the encoder | Random events without an encoder (or in Wokwi) | `INPUT_PULLUP` (INT is open-drain) |
+| 9 | Wokwi diagram wired LEDs to GPIO 26 | The simulator showed nothing | GPIO 22, unused parts removed |
+| 10 | `patternNames[]` and `gPatterns[]` kept in sync by hand | Wrong names, or reads past the array | One `Pattern {name, render}` table built with a macro |
+| 11 | Patterns compared `ledBuffer == buffer1` to know when to reset | Double-buffer internals everywhere | `patternNeedsInit(ledBuffer)` |
+| 12 | `<TaskScheduler.h>` included from `patterns.h` | A second include breaks the link | Included once, in `main.cpp` |
+| 13 | Dead code | OneButton handlers, a power helper with a divide by zero, the sprite renderer, abandoned Swirl variants, unused libraries | Removed |
+
+The restructure was behaviour-preserving: all 23 patterns rendered byte-identical frames before and after the file
+split. The clock change (#2) altered frames only by rounding (mean difference under 0.07/255). All patterns ran clean
+under AddressSanitizer and UndefinedBehaviorSanitizer at normal, reversed and maximum speed and after 60 h of
+simulated uptime.
+
+After the rework the owner reviewed every pattern on an Atom Lite at the power-on defaults; the pattern guidelines in
+`AGENTS.md` come from that review.
+
+**FastLED 3.10 on the Atom S3 (November):** the S3 sent the LEDs a garbage signal (all full red, the current draw
+dropped USB). Bisected on the lamp with A/B builds: FastLED 3.10 fails with its RMT and SPI drivers on Arduino-ESP32
+2.0.17 and 3.3 alike; 3.9.15 works. The Atom Lite is fine with 3.10, which changed the look of FireButterfly and
+fire2021 (3D `inoise8`) and the `nblend`-based patterns (slightly less saturated) there.
+
+The owner's local PlatformIO had stale global platforms (pioarduino 55.3.34, official 6.9.0); `platformio.ini` names
+`platformio/espressif32` so local builds match CI.

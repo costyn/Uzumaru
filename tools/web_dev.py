@@ -53,7 +53,7 @@ def mock_status():
     pixels = d["mode"] == 1
     sacn = d["protocol"] == 0
     return {
-        "lamp": {"board": "M5Stack Atom S3 Lite (Show) [mock]", "built": "mock", "uptimeS": int(time.time() - STARTED),
+        "lamp": {"version": "v1.0.0-mock", "board": "M5Stack Atom S3 Lite (Show) [mock]", "built": "mock", "uptimeS": int(time.time() - STARTED),
                  "freeHeap": 201000 + random.randint(-2000, 2000), "brightness": 100},
         "network": {"hostname": n["hostname"] or n["hostnameNow"], "linkUp": True, "speedMbps": 100,
                     "fullDuplex": True, "fixedLink": False, "dhcp": n["dhcp"],

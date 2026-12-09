@@ -67,3 +67,39 @@ jobs:
           path: |
             .pio/build/*/firmware.bin
             .pio/build/*/firmware.elf
+
+  # On every push to main: semantic-release reads the commit subjects since the last tag
+  # (feat: minor, fix/perf/refactor: patch, "!" or BREAKING CHANGE: major; docs/chore/ci:
+  # no release). If there is a release, it builds the firmware with that version
+  # (tools/release_build.sh), publishes a GitHub release with the .bin files and commits
+  # CHANGELOG.md ("chore(release): ... [skip ci]").
+  release:
+    needs: firmware
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # semantic-release needs the tags and history
+          persist-credentials: false
+      - uses: actions/cache@v5
+        with:
+          path: ~/.platformio/packages
+          key: pio-packages-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: pio-packages-${{ runner.os }}-
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install platformio
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+      - run: npm install --no-audit --no-fund
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx semantic-release

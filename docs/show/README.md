@@ -1,8 +1,8 @@
 # Uzumaru Show edition
 
 The stage version of Uzumaru for DJs and VJs: one network cable brings power (PoE) and control (sACN or Art-Net), and there is
-no knob. Same LED board and patterns as the home lamp. Design and status:
-[`docs/superpowers/specs/2026-12-02-show-edition-design.md`](../superpowers/specs/2026-12-02-show-edition-design.md).
+no knob. Same LED board and patterns as the home lamp. How it works: [ARCHITECTURE.md](../ARCHITECTURE.md#show-edition);
+open items: [TODO.md](../TODO.md).
 
 - **Controller:** M5Stack Atom S3 Lite on the usual breakout board, LED data on G8.
 - **Power:** PoE splitter, 5 V 2.4 A. The firmware limits the LEDs to 2000 mA.

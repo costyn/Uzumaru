@@ -1,0 +1,110 @@
+# Architecture
+
+How the Uzumaru firmware works. What is open: [TODO.md](TODO.md). What was done and when: [HISTORY.md](HISTORY.md) and
+[CHANGELOG.md](../CHANGELOG.md). User guides: [README.md](../README.md) (home lamp), [show/README.md](show/README.md)
+(Show edition).
+
+## Runtime
+
+```
+TaskScheduler loop
+ ├─ runPattern (every 1 ms, i.e. as fast as it can)
+ │    audioUpdate()                      beat clock (synthetic or beatsense)
+ │    gPatterns[n1].render(buffer1)       both buffers render every frame
+ │    gPatterns[n2].render(buffer2)
+ │    blend(buffer1, buffer2 -> leds)     _bufferBlendAmount: 0 = buffer1, 255 = buffer2
+ │    colour override pass                Show edition (color_override.cpp)
+ │    FastLED.show()                      ~7.7 ms for 256 WS2812B
+ ├─ bufferCrossfade (255 steps x 15 ms)   ramps the blend, then swaps roles
+ ├─ changePattern (every 123 s, or input) puts the next pattern in the hidden buffer
+ ├─ changePalette / blendPalette          random palette every 19 s, blended smoothly
+ ├─ changeToBrightness                    eases brightness to the target
+ ├─ home lamp: readEncoder / encoder idle animation
+ └─ Show edition: dmxPoll (2 ms), networkTick (1 s), webTick (1 s)
+```
+
+- **Two persistent buffers with a crossfade** make every transition smooth, and they let "feedback" patterns (those that
+  `nblend` or fade the previous frame) keep their own history.
+- **A scaled animation clock** (`g_timeAccumulator`, a `double`) gives one speed knob for every pattern, including
+  running backwards. `animTime16()` makes the 16-bit wrap explicit.
+- **Cooperative tasks** keep the inputs, the palette blend and the brightness ramp independent of the render loop.
+  Everything runs on one thread, so inputs never race the renderer.
+- **The control layer** (`controls.h`, implemented in `main.cpp`) is the only way inputs change the lamp: brightness,
+  speed, pattern, autoplay, palette, crossfade time, colour override, pixel frames, freeze/stop. The encoder and DMX
+  both go through it.
+- **Logging**: `logPrintf()` (`lamp_log.h`) to Serial, plus an optional sink (the Show edition's web log).
+- **Version**: `g_firmwareVersion` (`version.h`), written by `tools/version.py` before each build: the release number
+  for release builds, `git describe` otherwise. In the boot log and on the Show web page.
+
+Boot: `setup()` blanks the LEDs first, then logs the version, board, LED pin, reset reason (BROWNOUT, PANIC,
+WATCHDOG...) and each setup stage; with USB serial it waits up to 2 s for a computer.
+
+## Boards and builds
+
+| Env | Board | Notes |
+|-----|-------|-------|
+| `m5stack_atomlite_s3` | Atom S3 Lite (ESP32-S3) | current home lamps; FastLED pinned to 3.9.15 (see AGENTS.md, Dependencies) |
+| `m5stack_atomlite` | Atom Lite (ESP32-PICO-D4) | older home lamps; latest FastLED |
+| `m5stack_atoms3_show` | Atom S3 Lite + W5500 | Show edition; `_ota` variant uploads over the network |
+| `m5stack_atoms3_w5500probe` | Atom S3 Lite + W5500 | test firmware: W5500 over plain SPI, prints the PHY status |
+
+Pins and the LED power budget are in `src/boards/*.h`. espressif32 is pinned to 8.x (9.0's IDF 6 breaks FastLED
+3.9.15 on the S3).
+
+## Show edition
+
+PoE, Ethernet, DMX over the network, no knob. Files: `src/show_*.cpp`, `web/`.
+
+```
+W5500 (SPI) ── ETH.h / lwIP ──┬─ show_sacn.cpp   UDP 5568, joins 239.255.hi.lo per universe ─┐
+                              ├─ show_artnet.cpp hideakitai/ArtNet (ArtnetETH.h)             ├─ show_dmx.cpp ─ controls.h
+                              │                                                               │   profile 1 or pixels
+                              ├─ show_web.cpp    web page, JSON API, log websocket, ElegantOTA
+                              └─ (Wi-Fi AP)      setup access point after 10 s without Ethernet
+```
+
+- **Network** (`show_network.cpp`): the core's `ETH.h` with `ETH_PHY_W5500`, so lwIP does the TCP/IP (never
+  `Ethernet.h`: it uses the W5500's own stack and fails silently on the ESP32). The INT pin is needed (DHCP replies
+  get lost without it). DHCP or a static address; hostname `uzumaru-show-XXXX` (last MAC bytes) unless set. The link
+  auto-negotiates and falls back to fixed 100 Mbit half duplex after 5 s without a link (a FRITZ!Box 7590 port never
+  finished auto-negotiation with the module). The Wi-Fi radio is off except for the setup access point, which starts
+  after 10 s without Ethernet and stops when it returns.
+- **DMX** (`show_dmx.cpp`): protocol-independent. Profile 1 (10 channels, `show_profile.cpp`, chart in
+  `docs/show/DMX_CHART.md`) applies only the channels that changed, so an unchanged crossfade time doesn't restart a
+  fade. Pixel mode (`show_pixels.cpp`): a master dimmer and 256 pixels numbered from the centre outward, over two
+  universes; a frame shows when both arrive, on a sync packet, or after 30 ms. Before the first packet the lamp runs
+  its playlist; after it, DMX owns the controls; when DMX stops the lamp holds its last look (desk convention).
+- **sACN** (`show_sacn.cpp`, parser and source choice in `show_e131.cpp`): highest priority wins, at equal priority
+  the current source keeps the universe; sources time out after 2.5 s or on stream termination; preview data is
+  ignored. The W5500 can't filter multicast groups itself (the IDF driver opens it to all IPv4 multicast once a
+  group is joined): without an IGMP-snooping switch the lamp receives every multicast universe and lwIP drops the
+  ones it didn't join.
+- **Settings** (`show_settings.cpp`, NVS namespaces `show` and `net`): DMX protocol, mode, universe, start address;
+  hostname, DHCP/static, access point. The checks are pure functions with self-tests. Lamps whose DMX settings were
+  saved before sACN existed keep Art-Net.
+- **Web** (`show_web.cpp`, `web/`): index.html, style.css and app.js, embedded with `board_build.embed_txtfiles`.
+  JSON API: `GET /api/status`, `GET /api/settings`, `POST /api/settings/dmx`, `POST /api/settings/network`,
+  `POST /api/restart`, `POST /api/factory-reset`; websocket `/debug` (the log, last 60 lines kept); ElegantOTA at
+  `/update`. No password anywhere (the owner's choice). `tools/web_dev.py` serves the page locally with a mock lamp
+  or a real lamp's API.
+- **Fixture files**, generated from the firmware's lists by `preview` and checked by CI: `DMX_CHART.md`, the QLC+
+  `.qxf` and the GDTF (validates against gdtf.xsd).
+
+## Music reactivity (beatsense)
+
+`src/audio.h` is shaped like a beatsense frame (tempo, beat phase, beat-in-bar, levels, onsets, energy, groove).
+Without a board it is a synthetic beat set by the speed knob. `-D UZUMARU_BEATSENSE` makes `audioUpdate()` read and
+CRC-check a frame each render frame from I2C 0x42 on the encoder's bus (pull-ups on the beatsense board), falling back
+to the synthetic beat. Heartbeat follows `beatPhase`/`beatInBar` and the bass level; Ripples drops on each beat when
+live. The beat phase is state, so a pattern can draw "where in the beat we are" without missing beats.
+
+## Testing without the lamp
+
+- `tools/preview` compiles the real pattern sources against the real FastLED (stub platform) with a simulated clock:
+  stills, animated pages, `--selftest` (colour override, DMX decoding, sACN, settings checks), fixture file
+  generation. `tools/preview/brightness.py` measures average LED output. The renderer links only on Linux (see
+  TODO.md, technical debt).
+- CI (`.github/workflows/build.yml`) builds every env and the beatsense variant, checks the generated files, fails on
+  GPS data in photos, renders every pattern, and on `main` runs the release job.
+- Wokwi (`wokwi.toml`, `diagram.json`, `tools/wokwi/`) simulates the Atom Lite build; no encoder part.
+- None of these can see LED signal timing: the S3 FastLED problem only showed on the lamp.

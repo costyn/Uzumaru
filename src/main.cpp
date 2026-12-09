@@ -34,6 +34,7 @@
 #include "show_settings.h"
 #endif
 #include "audio.h"
+#include "version.h"
 
 void changeToBrightness();
 void runPattern();
@@ -110,8 +111,8 @@ void setup()
   webLogBegin();
 #endif
   delay(500); // power-up delay; let the encoder start up and other stuff settle
-  logPrintf("%s: setup(): %s, LEDs on GPIO %d, reset reason: %s\n", timeToString().c_str(),
-            BOARD_NAME, DATA_PIN, resetReasonName());
+  logPrintf("%s: setup(): Uzumaru %s, %s, LEDs on GPIO %d, reset reason: %s\n", timeToString().c_str(),
+            g_firmwareVersion, BOARD_NAME, DATA_PIN, resetReasonName());
 #if HAS_ENCODER
   encoderSetup();
   logPrintf("%s: setup(): encoder ready\n", timeToString().c_str());

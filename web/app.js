@@ -146,6 +146,7 @@ async function refresh() {
 
   /** @type {Array<[string, unknown]>} */
   const lampRows = [
+    ['Version', esc(l.version)],
     ['Board', esc(l.board)],
     ['Built', l.built],
     ['Uptime', uptime(l.uptimeS)],
@@ -153,7 +154,7 @@ async function refresh() {
     ['Brightness', l.brightness],
   ];
   dl($('stLamp'), lampRows);
-  dl($('sysInfo'), lampRows.slice(0, 3));
+  dl($('sysInfo'), lampRows.slice(0, 4));
 }
 setInterval(() => {
   if (!document.hidden) refresh();
