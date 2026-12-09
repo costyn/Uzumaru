@@ -1,0 +1,11 @@
+## [3.1.0](https://github.com/costyn/Uzumaru/compare/v3.0.0...v3.1.0) (2026-12-09)
+
+### Features
+
+* automatic releases, firmware version, reorganised docs ([84c0f4f](https://github.com/costyn/Uzumaru/commit/84c0f4f47d937361aa27db3ae73012163aedf740))
+* Show edition sACN input, network settings and tabbed web page ([bdcfd0e](https://github.com/costyn/Uzumaru/commit/bdcfd0ea4668b703c159c8ba9b3df373c68c77ae))
+## Installing
+
+- **Show edition:** upload `uzumaru-show-3.1.0.bin` on the lamp's web page (System tab, Firmware update, or `http://<lamp>/update`).
+- **Home lamps** (no network updates): flash `uzumaru-atoms3-3.1.0-full.bin` (Atom S3 Lite) or `uzumaru-atomlite-3.1.0-full.bin` (Atom Lite) over USB at address 0, e.g. `esptool.py write_flash 0x0 uzumaru-atoms3-3.1.0-full.bin`, or build from source with PlatformIO.
+- `checksums.txt`: SHA-256 of every file.
