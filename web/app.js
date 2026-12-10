@@ -161,6 +161,7 @@ async function refresh() {
   ];
   dl($('stLamp'), lampRows);
   dl($('sysInfo'), lampRows.slice(0, 4));
+  if (l.edition) $('fwName').textContent = 'uzumaru-' + l.edition;
 }
 setInterval(() => {
   if (!document.hidden) refresh();
@@ -180,7 +181,6 @@ function setEdition(wifi) {
   $('wifiSection').hidden = !wifi;
   $('ethHeading').hidden = wifi;
   $('factoryWifi').hidden = !wifi;
-  $('fwName').textContent = wifi ? 'uzumaru-atoms3' : 'uzumaru-show';
   if (wifi)
     $('apNote').innerHTML = 'When the lamp can\'t join its Wi-Fi network for 15 seconds (or none is saved), it opens ' +
       'this one; this page is then at <b>http://192.168.4.1/</b>. It keeps trying its own network and closes this ' +
@@ -380,6 +380,114 @@ function logConnect() {
   };
 }
 $('logClear').onclick = () => ($('logLines').textContent = '');
+
+// ---------------------------------------------------------------- firmware update
+// The latest release's firmware list on GitHub Pages (tools/update_web_installer.sh writes it), read by this
+// page: the lamp itself needs no internet or HTTPS. GitHub Pages allows the request from any site.
+const FIRMWARE_INDEX = 'https://costyn.github.io/esp-web-tools/firmware.json';
+/** @type {{version: string, url: string} | null} */
+let fwOffer = null;
+
+/** "v3.4.0-2-gabc" or "3.4.0" -> [3, 4, 0], or null. @param {string} v */
+function versionParts(v) {
+  const m = String(v || '').match(/(\d+)\.(\d+)\.(\d+)/);
+  return m ? m.slice(1).map(Number) : null;
+}
+/** Is version a older than b? @param {number[]} a @param {number[]} b */
+function olderThan(a, b) {
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i];
+  return false;
+}
+
+$('fwCheck').onclick = async () => {
+  const msg = $('fwMsg');
+  $('fwInstall').hidden = true;
+  fwOffer = null;
+  const lamp = lastStatus && lastStatus.lamp;
+  if (!lamp || !lamp.edition) return say(msg, 'this lamp\'s firmware is too old to check: upload a file below', 'bad');
+  say(msg, 'checking…');
+  let index;
+  try {
+    index = await (await fetch(FIRMWARE_INDEX, { cache: 'no-store' })).json();
+  } catch (e) {
+    return say(msg, 'can\'t reach costyn.github.io: is this computer or phone on the internet?', 'bad');
+  }
+  const file = index.files && index.files[lamp.edition];
+  const latest = versionParts(index.version), mine = versionParts(lamp.version);
+  if (!file || !latest) return say(msg, `no release for this lamp (${lamp.edition}) in the list`, 'bad');
+  const dev = /-g[0-9a-f]+/.test(lamp.version); // a build between releases
+  if (mine && !olderThan(mine, latest) && !dev) return say(msg, `up to date: ${lamp.version} is the latest release`, 'ok');
+  fwOffer = { version: index.version, url: new URL(file, new URL(FIRMWARE_INDEX, location.href)).href };
+  say(msg, dev && mine && !olderThan(mine, latest) ? `release ${index.version} available (this is a development build)`
+    : `${index.version} available (this lamp has ${lamp.version})`, 'ok');
+  $('fwInstall').textContent = `Update to ${index.version}`;
+  $('fwInstall').hidden = false;
+};
+
+$('fwInstall').onclick = async () => {
+  if (!fwOffer || !confirm(`Update this lamp to ${fwOffer.version}? It restarts when done.`)) return;
+  const msg = $('fwMsg'), bar = /** @type {HTMLProgressElement} */ ($('fwProgress'));
+  $('fwInstall').hidden = true;
+  bar.hidden = false;
+  bar.value = 0;
+  try {
+    const r = await fetch(fwOffer.url, { cache: 'no-store' });
+    if (!r.ok || !r.body) throw new Error(`download failed (${r.status})`);
+    const total = Number(r.headers.get('content-length')) || 0, reader = r.body.getReader(), parts = [];
+    for (let got = 0; ; ) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      got += value.length;
+      if (total) bar.value = (got / total) * 0.4; // the first 40 %: the download, the rest: the upload
+      say(msg, `downloading ${fwOffer.version}… ${Math.round(got / 1024)} KB`);
+    }
+    uploadFirmware(new Blob(parts), fwOffer.url.split('/').pop() || 'firmware.bin', 0.4);
+  } catch (e) {
+    bar.hidden = true;
+    say(msg, String(/** @type {Error} */ (e).message || e), 'bad');
+  }
+};
+
+$('fwUpload').onclick = () => {
+  const input = /** @type {HTMLInputElement} */ ($('fwFile'));
+  const file = input.files && input.files[0];
+  if (!file) return say($('fwMsg'), 'choose a .bin file first', 'bad');
+  if (/-full\.bin$/.test(file.name)) return say($('fwMsg'), 'that is a -full image, for USB: pick the one without -full', 'bad');
+  if (!confirm(`Upload ${file.name} to this lamp? It restarts when done.`)) return;
+  $('fwProgress').hidden = false;
+  uploadFirmware(file, file.name, 0);
+};
+
+/** Send an image to the lamp (POST /api/firmware), with progress; the lamp checks it and restarts.
+ *  @param {Blob} blob @param {string} name @param {number} start the progress bar's start (0-1) */
+function uploadFirmware(blob, name, start) {
+  const msg = $('fwMsg'), bar = /** @type {HTMLProgressElement} */ ($('fwProgress'));
+  const form = new FormData();
+  form.append('file', blob, name);
+  const xhr = new XMLHttpRequest(); // fetch() has no upload progress
+  xhr.open('POST', 'api/firmware');
+  xhr.upload.onprogress = (e) => {
+    if (!e.lengthComputable) return;
+    bar.value = start + (e.loaded / e.total) * (1 - start);
+    say(msg, `sending to the lamp… ${Math.round((e.loaded / e.total) * 100)} %`);
+  };
+  xhr.onload = () => {
+    if (xhr.status === 200) {
+      bar.value = 1;
+      say(msg, xhr.responseText, 'ok');
+      waitForLamp(msg);
+    } else {
+      bar.hidden = true;
+      say(msg, xhr.responseText || `refused (${xhr.status})`, 'bad');
+    }
+  };
+  xhr.onerror = () => {
+    bar.hidden = true;
+    say(msg, 'the lamp stopped answering during the upload', 'bad');
+  };
+  xhr.send(form);
+}
 
 // ---------------------------------------------------------------- system
 $('restart').onclick = async () => {

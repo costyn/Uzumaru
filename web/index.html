@@ -93,10 +93,17 @@
 
 <section id="system">
   <div class="card"><h2>Firmware</h2><dl id="sysInfo"></dl>
-    <div class="row"><a class="button" href="/update">Firmware update…</a></div>
-    <p class="note">Upload the firmware for this lamp (<span id="fwName">uzumaru-show</span>-<i>version</i>.bin, not the
-      -full one) from the <a href="https://github.com/costyn/Uzumaru/releases">Uzumaru Releases</a> page, or
-      <code>firmware.bin</code> from a PlatformIO build.</p>
+    <div class="row"><button type="button" id="fwCheck">Check for updates</button>
+      <button type="button" class="primary" id="fwInstall" hidden>Update</button><span class="msg" id="fwMsg"></span></div>
+    <progress id="fwProgress" max="1" value="0" hidden></progress>
+    <p class="note">The check needs internet on this computer or phone, not on the lamp: the update comes from
+      costyn.github.io through this page. The LEDs pause while it is written, then the lamp restarts.</p>
+    <details><summary>Upload a file instead</summary>
+      <div class="row"><input type="file" id="fwFile" accept=".bin"><button type="button" id="fwUpload">Upload</button></div>
+      <p class="note">The firmware for this lamp, <code><span id="fwName">uzumaru-…</span>-<i>version</i>.bin</code> (not
+        the -full one), from the <a href="https://github.com/costyn/Uzumaru/releases">Uzumaru Releases</a> page, or
+        <code>firmware.bin</code> from a PlatformIO build. The lamp refuses the firmware of another edition.</p>
+    </details>
   </div>
   <div class="card"><h2>Maintenance</h2>
     <div class="row" style="margin-top:0"><button type="button" id="restart">Restart</button>

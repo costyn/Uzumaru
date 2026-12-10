@@ -35,6 +35,8 @@ and on GitHub. Open work: [TODO.md](TODO.md).
   FastLED 3.10+ the simulated clock is injected behind `fl::millis()`; it builds with the Atom Lite env's FastLED.
 - **10 December:** Wi-Fi on the Atom Lite too, with its own RMT output (all 8 memory blocks, ESP-IDF driver):
   build B of an A/B pair, confirmed at the lamp; FastLED's classic-ESP32 I2S engine tops out at ~130 LEDs.
+- **10 December:** one-click firmware update on the System tab (from costyn.github.io through the browser), with an
+  edition check on the lamp; ElegantOTA removed (it showed no edition, and the owner mixed up S3 home and Show).
 
 ## The 2026 rework (October-November)
 

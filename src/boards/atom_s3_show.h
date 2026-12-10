@@ -5,6 +5,7 @@
 #define BOARD_ATOM_S3_SHOW_H
 
 #define BOARD_NAME "M5Stack Atom S3 Lite (Show)"
+#define FIRMWARE_EDITION "show" // release file names (uzumaru-show-<version>.bin); the update check
 #define HAS_ENCODER 0
 #define DATA_PIN 8 // LED data out: same pin as the home lamp, so the breakout board fits
 // PoE splitter: 5 V 2.4 A. The Atom and the W5500 take about 0.3 A.

@@ -95,8 +95,8 @@ lookup maps are in [`src/patterns/mapped.cpp`](src/patterns/mapped.cpp). The pla
 ## Updating a lamp
 
 No tools needed: the [web installer](https://costyn.github.io/esp-web-tools/) flashes the latest release over USB from
-Chrome or Edge. Lamps on the network (Show edition, home lamps on Wi-Fi) also update from their own web page
-(System tab). Every release's files are on the
+Chrome or Edge. Lamps on the network (Show edition, home lamps on Wi-Fi) update from their own web page: System,
+"Check for updates" (the phone or computer needs internet, the lamp doesn't). Every release's files are on the
 [Releases](https://github.com/costyn/Uzumaru/releases) page; `tools/update_web_installer.sh` copies a release to the
 web installer (in costyn.github.io).
 

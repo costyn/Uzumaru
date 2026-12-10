@@ -42,6 +42,7 @@ tools/preview/publish.sh ../costyn.github.io                     # refresh the p
 tools/wokwi/smoke.sh                                             # Wokwi boot test (needs WOKWI_CLI_TOKEN)
 python3 tools/web_dev.py [--lamp <host>]                          # Show web page at localhost:8000: mock lamp, or a real one's API
 python3 tools/fleet.py [host ...]                                # all lamps on the network at localhost:8001 (read-only)
+UZUMARU_OTA_HOST=uzumaru-87cc.local pio run -e m5stack_atomlite_s3_ota -t upload   # over the network (also _atomlite_ota, _atoms3_show_ota)
 ```
 
 - The renderer compiles the real pattern sources against the real FastLED (stub platform) with a simulated clock. Use it
@@ -83,7 +84,7 @@ python3 tools/fleet.py [host ...]                                # all lamps on 
   setup access point, Improv Wi-Fi setup in `improv.cpp`). Both network layers implement `show_network.h`; the page
   adapts to `network.wifi` in `/api/status`. The `show_` file names stayed to avoid churn (TODO.md, technical debt).
 - Log with `logPrintf()` (`lamp_log.h`, via `globals.h`), not `Serial.printf()`: the Show edition also sends every
-  line to its web log page (`show_web.cpp`, ElegantOTA at `/update`). On home lamps the serial port also carries Improv
+  line to its web log page (`show_web.cpp`; firmware updates from the System tab, `POST /api/firmware`). On home lamps the serial port also carries Improv
   packets; they don't mind log text in between.
 - `src/config.h`: tuning constants. `src/globals.h`: shared state and the `Pattern {name, render}` type.
 - Patterns are `void Name(CRGB *ledBuffer)` and must draw into the buffer they are given, never into `leds[]` or a

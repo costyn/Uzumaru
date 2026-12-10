@@ -1,5 +1,6 @@
-// The Show edition's web server: a live log page at / (websocket /debug) and
-// ElegantOTA at /update, so the lamp needs no USB once it is on the network.
+// The web server of networked lamps (Show edition and home lamps on Wi-Fi): the page at /
+// (status, settings, live log over the websocket /debug) and firmware updates (POST
+// /api/firmware), so the lamp needs no USB once it is on the network.
 #ifndef SHOW_WEB_H
 #define SHOW_WEB_H
 

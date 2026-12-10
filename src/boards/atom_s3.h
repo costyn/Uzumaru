@@ -4,6 +4,7 @@
 #define BOARD_ATOM_S3_H
 
 #define BOARD_NAME "M5Stack Atom S3 Lite"
+#define FIRMWARE_EDITION "atoms3" // release file names (uzumaru-atoms3-<version>.bin); the update check
 #define HAS_ENCODER 1
 #define DATA_PIN 8 // LED data out
 #define I2C_SDA_PIN 5

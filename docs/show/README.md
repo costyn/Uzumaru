@@ -55,7 +55,8 @@ UZUMARU_OTA_HOST=uzumaru-show-XXXX.local pio run -e m5stack_atoms3_show_ota -t u
 (Without `UZUMARU_OTA_HOST` it goes to `custom_ota_host` in `platformio.ini`.) The log page's "restart" button restarts
 the lamp; before any restart the lamp stops rendering and blanks the LEDs.
 
-or by uploading `.pio/build/m5stack_atoms3_show/firmware.bin` on the lamp's `/update` page. Neither needs a password, so
+or by uploading `.pio/build/m5stack_atoms3_show/firmware.bin` on the lamp's page (System, Upload a file). The System
+tab also updates to the latest release in one click. Neither needs a password, so
 anyone on the same network can do it. USB and PoE together feed two 5 V supplies into one circuit: use the network log,
 or a USB "power blocker" adapter (passes data, not power), rather than plugging both in.
 

@@ -1,6 +1,6 @@
 #ifdef UZUMARU_NETWORK
 #include <ESPAsyncWebServer.h>
-#include <ElegantOTA.h>
+#include <Update.h>
 #include <ArduinoJson.h>
 
 #include "show_web.h"
@@ -11,6 +11,7 @@
 #include "show_network.h"
 #include "show_dmx.h"
 #include "version.h"
+#include "firmware_edition.h"
 
 static AsyncWebServer s_server(80);
 static AsyncWebSocket s_logSocket("/debug");
@@ -30,6 +31,11 @@ static const char *s_restartWhy = "";
 
 // While an update runs (0 = none): when data last arrived, to resume the LEDs if it stalls.
 static volatile uint32_t s_lastUpdateProgress = 0;
+
+// The mark the update check looks for in an uploaded image (firmware_edition.h). Not const and
+// read by sendStatus(), so neither the compiler nor the linker drops it from the image.
+char g_editionMark[] = "UZUMARU-EDITION:" FIRMWARE_EDITION ";";
+static const size_t EDITION_AT = sizeof "UZUMARU-EDITION:" - 1;
 
 static void requestRestart(const char *why)
 {
@@ -113,6 +119,7 @@ static void sendStatus(AsyncWebServerRequest *request)
     JsonObject lamp = doc["lamp"].to<JsonObject>();
     lamp["board"] = BOARD_NAME;
     lamp["version"] = g_firmwareVersion;
+    lamp["edition"] = String(g_editionMark + EDITION_AT, strlen(g_editionMark) - EDITION_AT - 1); // = FIRMWARE_EDITION
     lamp["built"] = __DATE__ " " __TIME__;
     lamp["uptimeS"] = millis() / 1000;
     lamp["freeHeap"] = ESP.getFreeHeap();
@@ -340,6 +347,88 @@ void webLogBegin()
     logSetSink(logToWeb);
 }
 
+// --- firmware update ---------------------------------------------------------------------
+// One upload at a time, on the web server's task. The image streams into the other app
+// partition; the edition mark (firmware_edition.h) must match this lamp's, or it is refused.
+static EditionScanner s_scanner;
+static String s_updateError; // empty = fine so far
+static bool s_updateWritten = false;
+
+static void updateFailed(const String &why)
+{
+    if (s_updateError.isEmpty())
+        s_updateError = why;
+    if (Update.isRunning())
+        Update.abort();
+}
+
+static void receiveFirmware(AsyncWebServerRequest *request, const String &filename, size_t index, uint8_t *data,
+                            size_t len, bool final)
+{
+    if (index == 0)
+    {
+        s_scanner = EditionScanner();
+        s_updateError = "";
+        s_updateWritten = false;
+        if (Update.isRunning())
+            Update.abort(); // a stalled earlier upload
+        s_lastUpdateProgress = millis();
+        controlFreezeLeds(true); // hold the frame: flash writes make the animation stutter
+        logPrintf("%s: web: firmware update started (%s), LEDs paused\n", timeToString().c_str(), filename.c_str());
+        if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH))
+        {
+            updateFailed(String("can't start the update: ") + Update.errorString());
+            return;
+        }
+        if (request->hasParam("md5") && !Update.setMD5(request->getParam("md5")->value().c_str()))
+        {
+            updateFailed("that MD5 digest is not valid");
+            return;
+        }
+    }
+    if (!s_updateError.isEmpty())
+        return; // refused: let the rest of the upload go by
+    s_lastUpdateProgress = millis();
+    s_scanner.feed(data, len);
+    if (s_scanner.found() && strcmp(s_scanner.edition(), FIRMWARE_EDITION) != 0)
+    {
+        updateFailed(String("that is the firmware for ") + s_scanner.edition() + " lamps; this lamp needs " +
+                     FIRMWARE_EDITION + " (uzumaru-" FIRMWARE_EDITION "-<version>.bin)");
+        return;
+    }
+    if (len && Update.write(data, len) != len)
+    {
+        updateFailed(String("writing failed: ") + Update.errorString());
+        return;
+    }
+    if (final)
+    {
+        if (Update.end(true))
+            s_updateWritten = true;
+        else
+            updateFailed(String("not a valid firmware image for this lamp: ") + Update.errorString());
+    }
+}
+
+static void firmwareDone(AsyncWebServerRequest *request)
+{
+    s_lastUpdateProgress = 0;
+    if (!s_updateWritten)
+    {
+        const String why = s_updateError.isEmpty() ? String("no firmware file received") : s_updateError;
+        controlFreezeLeds(false);
+        logPrintf("%s: web: firmware update FAILED: %s\n", timeToString().c_str(), why.c_str());
+        request->send(400, "text/plain", why);
+        return;
+    }
+    s_updateWritten = false;
+    const bool marked = s_scanner.found();
+    logPrintf("%s: web: firmware update done%s\n", timeToString().c_str(),
+              marked ? "" : " (an image without an edition mark, 3.4.0 or older: edition not checked)");
+    requestRestart("firmware update");
+    request->send(200, "text/plain", "updated, restarting...");
+}
+
 void webSetup()
 {
 
@@ -391,39 +480,24 @@ void webSetup()
                     request->send(200, "text/plain", "settings erased, restarting...");
                 });
 
-    ElegantOTA.begin(&s_server); // no password: the owner's choice
-    ElegantOTA.setAutoReboot(false); // webTick() restarts, after blanking the LEDs
-    ElegantOTA.onStart([]()
-                       {
-                           s_lastUpdateProgress = millis();
-                           controlFreezeLeds(true); // hold the frame: flash writes make the animation stutter
-                           logPrintf("%s: web: firmware update started, LEDs paused\n", timeToString().c_str());
-                       });
-    ElegantOTA.onProgress([](size_t, size_t)
-                          { s_lastUpdateProgress = millis(); });
-    ElegantOTA.onEnd([](bool success)
-                     {
-                         logPrintf("%s: web: firmware update %s\n", timeToString().c_str(),
-                                   success ? "done" : "FAILED");
-                         if (success)
-                             requestRestart("firmware update");
-                         else
-                             controlFreezeLeds(false);
-                         s_lastUpdateProgress = 0;
-                     });
+    // Firmware update: the System tab uploads the image here (from the latest release, or a file)
+    s_server.on("/api/firmware", HTTP_POST, firmwareDone, receiveFirmware);
+    s_server.on("/update", HTTP_GET, [](AsyncWebServerRequest *request)
+                { request->redirect("/#system"); }); // the old ElegantOTA page, for old links and bookmarks
     s_server.begin();
-    logPrintf("%s: web: settings and log at http://%s.local/, firmware update at /update\n",
+    logPrintf("%s: web: settings, log and firmware update at http://%s.local/\n",
               timeToString().c_str(), networkHostname());
 }
 
 void webTick()
 {
-    ElegantOTA.loop();
     s_logSocket.cleanupClients();
     // An upload that stops halfway (the computer went away) never calls onEnd
     if (s_lastUpdateProgress && !s_restartAt && millis() - s_lastUpdateProgress > 15000)
     {
         s_lastUpdateProgress = 0;
+        if (Update.isRunning())
+            Update.abort();
         controlFreezeLeds(false);
         logPrintf("%s: web: firmware update stalled, LEDs running again\n", timeToString().c_str());
     }

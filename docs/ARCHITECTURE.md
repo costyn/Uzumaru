@@ -60,7 +60,7 @@ PoE, Ethernet, DMX over the network, no knob. Files: `src/show_*.cpp`, `web/`.
 W5500 (SPI) ── ETH.h / lwIP ──┬─ show_sacn.cpp   UDP 5568, joins 239.255.hi.lo per universe ─┐
                               ├─ show_artnet.cpp hideakitai/ArtNet (ArtnetETH.h)             ├─ show_dmx.cpp ─ controls.h
                               │                                                               │   profile 1 or pixels
-                              ├─ show_web.cpp    web page, JSON API, log websocket, ElegantOTA
+                              ├─ show_web.cpp    web page, JSON API, log websocket, firmware update
                               └─ (Wi-Fi AP)      setup access point after 10 s without Ethernet
 ```
 
@@ -86,9 +86,16 @@ W5500 (SPI) ── ETH.h / lwIP ──┬─ show_sacn.cpp   UDP 5568, joins 239
   saved before sACN existed keep Art-Net.
 - **Web** (`show_web.cpp`, `web/`): index.html, style.css and app.js, embedded with `board_build.embed_txtfiles`.
   JSON API: `GET /api/status`, `GET /api/settings`, `POST /api/settings/dmx`, `POST /api/settings/network`,
-  `POST /api/restart`, `POST /api/factory-reset`; websocket `/debug` (the log, last 60 lines kept); ElegantOTA at
-  `/update`. No password anywhere (the owner's choice). `tools/web_dev.py` serves the page locally with a mock lamp
-  or a real lamp's API.
+  `POST /api/restart`, `POST /api/factory-reset`, `POST /api/firmware`; websocket `/debug` (the log, last 60 lines
+  kept). No password anywhere (the owner's choice). `tools/web_dev.py` serves the page locally with a mock lamp or a
+  real lamp's API (`--site <costyn.github.io checkout>`: the update check reads a local `firmware.json`).
+- **Firmware update** (System tab): the page reads `firmware.json` from costyn.github.io (written by
+  `update_web_installer.sh`; GitHub Pages allows the cross-site request), downloads this lamp's app image into the
+  browser and uploads it to `POST /api/firmware`, so the lamp needs no internet or HTTPS. A file can be uploaded there
+  too. The lamp streams the image into the other app partition and refuses one built for another edition: every
+  image carries `UZUMARU-EDITION:<edition>;` (`firmware_edition.h`, `FIRMWARE_EDITION` in the board header), which
+  matters because home and Show images are both ESP32-S3 and pass the bootloader's chip check. Images from 3.4.0
+  and before carry no mark and are not checked. Replaced ElegantOTA (December 2026), which showed no edition.
 - **Fixture files**, generated from the firmware's lists by `preview` and checked by CI: `DMX_CHART.md`, the QLC+
   `.qxf` and the GDTF (validates against gdtf.xsd).
 

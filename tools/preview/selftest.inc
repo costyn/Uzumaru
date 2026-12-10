@@ -10,6 +10,7 @@
 #include "show_e131.h"
 #include "show_settings.h"
 #include "improv_protocol.h"
+#include "firmware_edition.h"
 #include "geometry.h"
 #include "palettes.h"
 
@@ -534,6 +535,32 @@ static std::string selftest_improv()
     return "";
 }
 
+// The edition mark in a firmware image: found across chunk borders, the checker's own
+// pattern (followed by a zero byte) and other look-alikes skipped
+static std::string selftest_firmwareEdition()
+{
+    auto scan = [](const std::string &image, size_t chunk) {
+        EditionScanner s;
+        for (size_t i = 0; i < image.size(); i += chunk)
+            s.feed((const uint8_t *)image.data() + i, std::min(chunk, image.size() - i));
+        return s.found() ? std::string(s.edition()) : std::string("(none)");
+    };
+    const std::string pattern("UZUMARU-EDITION:\0", 17); // the scanner's own string, as in an image
+    const std::string image = "\x01\xe9junk" + pattern + "UZUMARU-EDITIOX:show;" + "UZUMARU-EDITION:Show;" +
+                              "UUZUMARU-EDITION:atoms3;more" + "UZUMARU-EDITION:show;";
+    for (size_t chunk : {1, 3, 7, 4096})
+        if (scan(image, chunk) != "atoms3")
+            return "chunks of " + std::to_string(chunk) + ": found " + scan(image, chunk);
+    if (scan(pattern + "no mark here", 5) != "(none)")
+        return "found a mark in an image without one";
+    if (scan("UZUMARU-EDITION:waytoolongeditionname;", 4) != "(none)")
+        return "accepted an edition longer than 15 characters";
+    if (scan("UZUMARU-EDITION:;UZUMARU-EDITION:atomlite;", 2) != "atomlite")
+        return "an empty edition stopped the scan";
+    return "";
+}
+
+
 #define SELFTEST(fn) {#fn, fn}
 static const struct
 {
@@ -570,6 +597,7 @@ static const struct
     SELFTEST(selftest_showSettingsChecks),
     SELFTEST(selftest_netSettingsChecks),
     SELFTEST(selftest_improv),
+    SELFTEST(selftest_firmwareEdition),
 };
 
 static int runSelftests()

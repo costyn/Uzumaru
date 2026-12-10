@@ -4,6 +4,7 @@
 #define BOARD_ATOM_H
 
 #define BOARD_NAME "M5Stack Atom Lite"
+#define FIRMWARE_EDITION "atomlite" // release file names (uzumaru-atomlite-<version>.bin); the update check
 #define HAS_ENCODER 1
 #define DATA_PIN 22 // LED data out
 #define I2C_SDA_PIN 33

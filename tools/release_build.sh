@@ -2,7 +2,7 @@
 # Build the release firmware: tools/release_build.sh <version>
 # Called by semantic-release (.releaserc.json) once it knows the next version, so the
 # binaries report that version. Writes release-assets/ with, per board:
-#   uzumaru-<board>-<version>.bin          the app, for a firmware update (the Show edition's /update page)
+#   uzumaru-<board>-<version>.bin          the app, for a firmware update over the network (System tab)
 #   uzumaru-<board>-<version>-full.bin     bootloader + partitions + app, flashed over USB at address 0
 set -euo pipefail
 VERSION="${1:?usage: release_build.sh <version>}"

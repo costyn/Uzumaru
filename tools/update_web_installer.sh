@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Put a release on the web installer: tools/update_web_installer.sh <version> <costyn.github.io checkout>
 #   tools/update_web_installer.sh 3.1.1 ../costyn.github.io
-# Downloads the release's -full.bin images (bootloader + partitions + app, flashed at 0) into
-# esp-web-tools/firmwares/, replaces the previous Uzumaru images and writes the ESP Web Tools
-# manifests. Then review, commit and push there (on a branch: it is the live site).
+# Downloads the release's images into esp-web-tools/firmwares/ (replacing the previous Uzumaru
+# ones): -full.bin (bootloader + partitions + app, flashed at 0 over USB) and the app .bin (the
+# lamps' own update check), and writes the manifests. Then review, commit and push there.
 #   manifest.json       home lamps: Atom Lite (ESP32) and Atom S3 Lite (ESP32-S3), picked by chip
 #   manifest-show.json  the Show edition (ESP32-S3), for a first install or a recovery over USB
+#   firmware.json       the latest version and app image per edition, for the System tab's update
 set -euo pipefail
 VERSION="${1:?usage: update_web_installer.sh <version> <costyn.github.io checkout>}"
 VERSION="${VERSION#v}"
@@ -18,7 +19,10 @@ rm -f "$DIR"/firmwares/uzumaru-*.bin
 gh release download "v$VERSION" --dir "$DIR/firmwares" --clobber \
   --pattern "uzumaru-atomlite-$VERSION-full.bin" \
   --pattern "uzumaru-atoms3-$VERSION-full.bin" \
-  --pattern "uzumaru-show-$VERSION-full.bin"
+  --pattern "uzumaru-show-$VERSION-full.bin" \
+  --pattern "uzumaru-atomlite-$VERSION.bin" \
+  --pattern "uzumaru-atoms3-$VERSION.bin" \
+  --pattern "uzumaru-show-$VERSION.bin"
 
 manifest() { # name, then chipFamily:board pairs
   local name="$1" sep="" pair
@@ -33,6 +37,18 @@ manifest() { # name, then chipFamily:board pairs
 }
 manifest "Uzumaru" "ESP32:atomlite" "ESP32-S3:atoms3" > "$DIR/manifest.json"
 manifest "Uzumaru Show" "ESP32-S3:show" > "$DIR/manifest-show.json"
+# The lamps' own update check (web/app.js, System tab): the latest version and the app image
+# per edition (src/boards/*.h FIRMWARE_EDITION), relative to this file
+cat > "$DIR/firmware.json" <<JSON
+{
+  "version": "$VERSION",
+  "files": {
+    "atoms3": "firmwares/uzumaru-atoms3-$VERSION.bin",
+    "atomlite": "firmwares/uzumaru-atomlite-$VERSION.bin",
+    "show": "firmwares/uzumaru-show-$VERSION.bin"
+  }
+}
+JSON
 # The version the page shows
 sed -i.bak -E "s/(<span class=\"version\">)[^<]*(<\/span>)/\1v$VERSION\2/g" "$DIR/index.html" && rm "$DIR/index.html.bak"
 ls -l "$DIR/firmwares"

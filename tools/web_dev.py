@@ -14,6 +14,7 @@ import argparse
 import json
 import os
 import random
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -50,6 +51,7 @@ window.WebSocket = class {
 
 
 WIFI = False  # --wifi: a home lamp
+SITE = None   # --site: a local costyn.github.io checkout, for the System tab's update check
 NETWORKS = [{"ssid": "Living room", "rssi": -48, "open": False}, {"ssid": "Neighbours 5G", "rssi": -77, "open": False},
             {"ssid": "Cafe guest", "rssi": -83, "open": True}]
 
@@ -68,7 +70,7 @@ def mock_status():
     if WIFI:
         joined = bool(n.get("wifiSsid"))
         return {
-            "lamp": {"version": "v1.0.0-mock", "board": "M5Stack Atom S3 Lite [mock]", "built": "mock",
+            "lamp": {"version": "v1.0.0-mock", "board": "M5Stack Atom S3 Lite [mock]", "edition": "atoms3", "built": "mock",
                      "uptimeS": int(time.time() - STARTED), "freeHeap": 180000, "brightness": 100},
             "network": {"hostname": n["hostname"] or n["hostnameNow"], "wifi": True, "ssid": n["wifiSsid"],
                         "rssi": -52, "wifiSaved": n["wifiSsid"], "linkUp": joined, "dhcp": n["dhcp"],
@@ -82,7 +84,7 @@ def mock_status():
                     "packetsPerSecond": 0, "framesPerSecond": 0, "ignored": 0},
         }
     return {
-        "lamp": {"version": "v1.0.0-mock", "board": "M5Stack Atom S3 Lite (Show) [mock]", "built": "mock", "uptimeS": int(time.time() - STARTED),
+        "lamp": {"version": "v1.0.0-mock", "board": "M5Stack Atom S3 Lite (Show) [mock]", "edition": "show", "built": "mock", "uptimeS": int(time.time() - STARTED),
                  "freeHeap": 201000 + random.randint(-2000, 2000), "brightness": 100},
         "network": {"hostname": n["hostname"] or n["hostnameNow"], "linkUp": True, "speedMbps": 100,
                     "fullDuplex": True, "fixedLink": False, "linkLocal": False, "dhcp": n["dhcp"],
@@ -133,6 +135,12 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/settings":
                 return self.send(200, json.dumps(MOCK), "application/json")
             return self.send(404, "not found")
+        if SITE and path.startswith("/site/"):
+            file = os.path.realpath(os.path.join(SITE, path[len("/site/"):]))
+            if not file.startswith(os.path.realpath(SITE)) or not os.path.isfile(file):
+                return self.send(404, "not found")
+            with open(file, "rb") as f:
+                return self.send(200, f.read(), "application/json" if file.endswith(".json") else "application/octet-stream")
         name = "index.html" if path == "/" else path.lstrip("/")
         file = os.path.join(WEB, name)
         if "/" in name or not os.path.isfile(file):
@@ -144,12 +152,21 @@ class Handler(BaseHTTPRequestHandler):
             ws = f'<script>window.LAMP_WS = "{self.lamp.replace("http", "ws", 1)}/debug";</script>' if self.lamp \
                 else FAKE_LOG
             data = data.replace(b'<script src="app.js">', ws.encode() + b'\n<script src="app.js">')
+        if name == "app.js" and SITE:  # the update check reads the local site instead of GitHub Pages
+            data = data.replace(b"https://costyn.github.io/esp-web-tools/firmware.json", b"/site/esp-web-tools/firmware.json")
         self.send(200, data, TYPES.get(os.path.splitext(name)[1], "application/octet-stream"))
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         if self.lamp:
             return self.proxy(body)
+        if self.path.startswith("/api/firmware"):  # checks the edition mark as the lamp does
+            mine = "atoms3" if WIFI else "show"
+            mark = re.search(rb"UZUMARU-EDITION:([a-z0-9]{1,15});", body)
+            if mark and mark.group(1).decode() != mine:
+                return self.send(400, f"that is the firmware for {mark.group(1).decode()} lamps; this lamp needs {mine}"
+                                      f" (uzumaru-{mine}-<version>.bin)")
+            return self.send(200, "updated, restarting... (mock)")
         form = {k: v[0] for k, v in urllib.parse.parse_qs(body.decode(), keep_blank_values=True).items()}
         if self.path == "/api/settings/dmx":
             try:
@@ -184,11 +201,13 @@ def main():
     ap.add_argument("--lamp", help="the lamp's address or hostname; without it, a mock lamp")
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--wifi", action="store_true", help="mock a home lamp (Wi-Fi) instead of the Show edition")
+    ap.add_argument("--site", help="a costyn.github.io checkout: the update check reads its esp-web-tools/firmware.json")
     a = ap.parse_args()
+    global WIFI, SITE
     if a.wifi:
-        global WIFI
         WIFI = True
         wifi_mock()
+    SITE = a.site
     if a.lamp:
         Handler.lamp = "http://" + a.lamp.removeprefix("http://").rstrip("/")
     server = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)

@@ -45,10 +45,10 @@ palette set in `src/wled_palettes.h` from [WLED](https://github.com/Aircoookie/W
 **Libraries**: [FastLED](https://github.com/FastLED/FastLED) (MIT),
 [TaskScheduler](https://github.com/arkhipenko/TaskScheduler) (BSD-3-Clause),
 [DuPPa Arduino library](https://github.com/Fattoresaimon/ArduinoDuPPaLib) (GPL-3.0),
-[ArtNet](https://github.com/hideakitai/ArtNet) by Hideaki Tai (MIT, Show edition only),
-[ESPAsyncWebServer](https://github.com/ESP32Async/ESPAsyncWebServer) (LGPL-3.0, Show edition only),
-[ElegantOTA](https://github.com/ayushsharma82/ElegantOTA) by Ayush Sharma (AGPL-3.0, Show edition only; compatible
-with this GPL-3.0 firmware under section 13 of both licences).
+[ArtNet](https://github.com/hideakitai/ArtNet) by Hideaki Tai (MIT),
+[ESPAsyncWebServer](https://github.com/ESP32Async/ESPAsyncWebServer) (LGPL-3.0),
+[ArduinoJson](https://github.com/bblanchon/ArduinoJson) by Benoît Blanchon (MIT). Up to 3.4.0 the firmware update
+page was [ElegantOTA](https://github.com/ayushsharma82/ElegantOTA) by Ayush Sharma (AGPL-3.0).
 
 **Show edition web page:** the tabbed settings page and the setup access point that starts when Ethernet is down
 follow the example of DLPxC by Dam Lasers (a friend's sACN pixel controller); written separately, no code copied.
