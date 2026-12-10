@@ -33,6 +33,8 @@ and on GitHub. Open work: [TODO.md](TODO.md).
   at the lamp, with no LED glitches from Wi-Fi.
 - **10 December:** the desktop renderer links on macOS too (no more GNU ld `--allow-multiple-definition`): with
   FastLED 3.10+ the simulated clock is injected behind `fl::millis()`; it builds with the Atom Lite env's FastLED.
+- **10 December:** Wi-Fi on the Atom Lite too, with its own RMT output (all 8 memory blocks, ESP-IDF driver):
+  build B of an A/B pair, confirmed at the lamp; FastLED's classic-ESP32 I2S engine tops out at ~130 LEDs.
 
 ## The 2026 rework (October-November)
 

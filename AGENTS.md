@@ -78,7 +78,7 @@ python3 tools/web_dev.py [--lamp <host>]                          # Show web pag
   (`show_pixels.cpp`) numbers the pixels from the centre outward. The gobo and colour-macro lists in `show_profile.cpp` are **append-only** (saved desk scenes use their
   numbers); a new playlist pattern or palette must be appended there too, or `--selftest` fails.
 - **Networked builds:** `UZUMARU_NETWORK` (both editions: DMX, settings, the web page, firmware updates) with either
-  `UZUMARU_SHOW` (Ethernet, `show_network.cpp`) or `UZUMARU_WIFI` (home Atom S3 lamps: `wifi_network.cpp` with the
+  `UZUMARU_SHOW` (Ethernet, `show_network.cpp`) or `UZUMARU_WIFI` (home lamps, Atom S3 and Atom Lite: `wifi_network.cpp` with the
   setup access point, Improv Wi-Fi setup in `improv.cpp`). Both network layers implement `show_network.h`; the page
   adapts to `network.wifi` in `/api/status`. The `show_` file names stayed to avoid churn (TODO.md, technical debt).
 - Log with `logPrintf()` (`lamp_log.h`, via `globals.h`), not `Serial.printf()`: the Show edition also sends every
@@ -153,7 +153,8 @@ renderer and CI cannot see LED signal timing.
 DMA through the `led_strip` component bundled in FastLED (FastLED's own RMT driver has DMA off and glitched when the
 knob was turned quickly; its SPI driver corrupted the heap; its S3 I2S driver needs PSRAM, which the Atom S3 Lite
 lacks). FastLED still does brightness, colour correction and the power limit. It includes FastLED-internal paths, so
-check it on any FastLED upgrade. The Atom Lite uses FastLED's driver.
+check it on any FastLED upgrade. The Atom Lite (no RMT DMA) uses `src/led_output_rmt.h`: ESP-IDF's RMT driver
+with all 8 memory blocks, so Wi-Fi interrupts can't starve it (FastLED's driver there has 2-3).
 
 ## Attribution and licenses
 

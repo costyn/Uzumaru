@@ -50,7 +50,7 @@ One knob. Its LED shows the mode; when you leave it alone it mirrors the lamp's 
 
 Patterns crossfade over about 4 seconds and change automatically every ~2 minutes; the palette changes every 19 seconds.
 
-## Wi-Fi (Atom S3 lamps)
+## Wi-Fi
 
 The lamp joins your Wi-Fi for firmware updates, its web page (status, log, settings) and, if you want, DMX control by
 sACN or Art-Net (off by default; a knob turn still works, and DMX takes over again with its next change).
@@ -95,7 +95,7 @@ lookup maps are in [`src/patterns/mapped.cpp`](src/patterns/mapped.cpp). The pla
 ## Updating a lamp
 
 No tools needed: the [web installer](https://costyn.github.io/esp-web-tools/) flashes the latest release over USB from
-Chrome or Edge. Lamps on the network (Show edition, Atom S3 lamps on Wi-Fi) also update from their own web page
+Chrome or Edge. Lamps on the network (Show edition, home lamps on Wi-Fi) also update from their own web page
 (System tab). Every release's files are on the
 [Releases](https://github.com/costyn/Uzumaru/releases) page; `tools/update_web_installer.sh` copies a release to the
 web installer (in costyn.github.io).

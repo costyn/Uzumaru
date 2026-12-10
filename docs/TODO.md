@@ -50,8 +50,8 @@ automatic; v3.1.0 was the first (9 December).
   - waterbug; like the ripples water effect, it would be cool if a single point ran across the disc, causing a slowly fading V wake, then bouncing off the side and going in another random direction 
   - wavepool: instead of random ripples, have slow waves eminating from one point on the disc. change wave generator spot every 20 seconds or so.
 - **P2 🔦 Home lamps on Wi-Fi, still to try:** sACN/Art-Net over Wi-Fi together with the knob (pickup).
-- **P2 Wi-Fi on the Atom Lite:** needs a DMA LED output first (FastLED's I2S driver, or a bigger RMT buffer), as WLED
-  does; A/B builds on an Atom Lite. Check the firmware still fits its 1.25 MB slot.
+- **P2 Atom Lite flash is ~92% full** with Wi-Fi (1.25 MB app slot). The control page may need a bigger slot
+  (`min_spiffs` partitions), which takes one full USB install from the web installer.
 - **P3 Web page: control the lamp** (brightness, speed, pattern, palette; turn patterns off; playlists), designed by
   the owner first. Then a page for all lamps at once.
 - **P3 Multi-lamp light show** over sACN on the home lamps.

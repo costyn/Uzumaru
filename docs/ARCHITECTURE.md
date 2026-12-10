@@ -106,8 +106,9 @@ The Atom S3 home build (`UZUMARU_WIFI`) shares the Show edition's DMX input, set
   password).
 - **DMX** is off by default. With it on, the knob still works: profile 1 applies only channels that changed, so DMX
   takes over again with its next change.
-- The Atom Lite (classic ESP32) has no Wi-Fi build yet: FastLED's RMT driver there has no DMA, and Wi-Fi interrupts
-  would likely bring back the green glitches (see TODO.md).
+- The Atom Lite (classic ESP32) has no RMT DMA: `led_output_rmt.h` gives its RMT channel all 8 memory blocks, so a
+  refill may wait ~320 µs behind Wi-Fi interrupts instead of ~80 µs with FastLED's driver. Its firmware fills about
+  92% of the 1.25 MB app slot: a bigger slot (`min_spiffs`) would need a full USB install from the web installer.
 
 ## Music reactivity (beatsense)
 

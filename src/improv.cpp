@@ -188,7 +188,7 @@ static void handleRpc(const ImprovPacket &p)
         break;
     }
     case IMPROV_CMD_GET_CURRENT_STATE:
-        sendState(networkIp() && g_netSettings.wifiSsid[0] ? IMPROV_STATE_PROVISIONED : s_state);
+        sendState(networkIp() && g_netSettings.wifiSsid[0] ? (uint8_t)IMPROV_STATE_PROVISIONED : s_state);
         if (s_state == IMPROV_STATE_PROVISIONED)
             sendUrl(IMPROV_CMD_GET_CURRENT_STATE);
         break;
