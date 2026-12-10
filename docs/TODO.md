@@ -20,7 +20,8 @@ automatic; v3.1.0 was the first (9 December).
   current (white and a few busy patterns at full brightness, per board), then raise `MAX_POWER_MILLIAMPS` in
   `boards/*.h` to what the supply allows, or scale FastLED's estimate by a measured factor.
 - **P3 🔦 FastLED 3.10+ on the Atom S3.** Pinned to 3.9.15 (AGENTS.md, Dependencies). Try each new FastLED release on an
-  S3 lamp before unpinning. Plan B: hpwit's I2SClocklessLedDriver for the output only (S3 via the LCD peripheral).
+  S3 lamp before unpinning. Worth a try now: the S3 sends through our own output (`led_output_rmt_dma.h`), so
+  3.10's broken S3 drivers may no longer matter, if its bundled `led_strip` still works.
 - **P3 🔦 beatsense board:** `-D UZUMARU_BEATSENSE` compiles but has never talked to a real board.
 
 ## Firmware: runtime and patterns
@@ -50,13 +51,23 @@ automatic; v3.1.0 was the first (9 December).
   - wavepool: instead of random ripples, have slow waves eminating from one point on the disc. change wave generator spot every 20 seconds or so.
 - home edition / wifi only:
   - Research: how to neatly configure wifi on the device? other projects use  tzapu/WiFiManager, but it's a bit clunky. What other options are there for esp32's these days? Some smart home devices have bluetooth that first discovers the device and then sets it. Nice, but requires an app. And I dont want a full-fledged iOS app - not sure webapps are allowed to do bluetooth and wifi stuff like that. 
+  - one option to investigate is wifi config through esp-web-tools maybe?
   - once we have reliable way to configure wifi, we can use elegantOta for the home lamps too.
   - Then, because we already have it, artnet/sacn control (I'd love to have a multi-Uzumaru lightshow some day) on the home units.
 - A webapp to control animation parameters on all lamps.
+  - set up playlists or be able to disable certain patterns
+
+## Firmware: bugs and fixes
+- existing pattern fixes:
+  - ripples has too many ripples. less ripples would be better; they need to be slightly brighter. Also reversing the animation has no effect... might be cool if they go backwards? 
+  - or we could try, a static gradient palette as background, and the ripples only brightnen the leds; instead of different color ripples 
+- scrolling through patterns quickly feels janky. sometimes it jumps quickly between patterns, and sometimes its stuck on crossfading. the "do not crossfade" threshold needs to be longer.
+
 
 ## Show edition: DMX and network
 
-- **P2 🔦 Untested at the lamp:** a real lighting desk, crossfades under fader moves, the fixed
+- **P2 🔦 Untested at the lamp:** the DMA LED output (3.1.2: check the boot log says `LED output: RMT with DMA`), a
+  real lighting desk, crossfades under fader moves, the fixed
   walk/arm effects in `artnet_demo.py --pixels`, the LED pause during a firmware update.
 - **P2 Upload the current GDTF to GDTF Share** (owner): Share has the first version; the repo's lists sACN too.
 - **P2 Combined mode:** profile 1 + pixels (+ a pixel-mix channel); decide how modes switch.
@@ -80,15 +91,9 @@ automatic; v3.1.0 was the first (9 December).
 - **P3 Old branches** the cloud sessions couldn't delete: `claude/uzumaru-restructure-review-eumy7o` here (identical to
   `main`), `claude/uzumaru-preview`, `-39`, `-update`, `-tuning` in costyn/costyn.github.io (all merged or superseded).
 
-- **P2 🔦 Try the web installer** (https://costyn.github.io/esp-web-tools/, branch `uzumaru-installer` of
-  costyn.github.io until merged) on a home lamp of each kind (Atom Lite, Atom S3) and on a Show lamp: is the S3
-  found over USB, does it restart by itself afterwards, are the Show's settings kept. A new release goes there by
-  hand: `tools/update_web_installer.sh <version> ../costyn.github.io`, then commit there.
-
-## Technical debt
-
-Shortcuts taken knowingly, to fix later. Add one when you create it (AGENTS.md asks for this); say why it was taken.
-
+- **P3 🔦 Web installer on the other lamps:** https://costyn.github.io/esp-web-tools/ installed 3.1.1 on an Atom
+  Lite (owner, 9 December). Still to try: an Atom S3 home lamp, and a Show lamp (are its settings kept). A new
+  release goes there by hand: `tools/update_web_installer.sh <version> ../costyn.github.io`, then commit there.
 - **The desktop renderer only links on Linux:** `build.sh` links with GNU ld's `--allow-multiple-definition` (our clock
   and FastLED's stub both define the time functions). On the owner's Mac the self-tests can only run in a hand-made
   harness. Fix: leave FastLED's stub clock out of the link instead of overriding it.

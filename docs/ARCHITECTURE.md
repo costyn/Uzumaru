@@ -14,7 +14,8 @@ TaskScheduler loop
  │    gPatterns[n2].render(buffer2)
  │    blend(buffer1, buffer2 -> leds)     _bufferBlendAmount: 0 = buffer1, 255 = buffer2
  │    colour override pass                Show edition (color_override.cpp)
- │    FastLED.show()                      ~7.7 ms for 256 WS2812B
+ │    FastLED.show()                      ~7.7 ms for 256 WS2812B; on the S3 sent by
+ │                                        RMT with DMA in the background (led_output_rmt_dma.h)
  ├─ bufferCrossfade (255 steps x 15 ms)   ramps the blend, then swaps roles
  ├─ changePattern (every 123 s, or input) puts the next pattern in the hidden buffer
  ├─ changePalette / blendPalette          random palette every 19 s, blended smoothly

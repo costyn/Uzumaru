@@ -27,12 +27,15 @@ def merge_bin_action(source, target, env):
             "merge-bin",
             "-o",
             merged_bin,
+            # keep: the bootloader's own flash settings, as PlatformIO's upload writes them. The board's
+            # build.flash_mode can say qio (m5stack-atoms3) while the bootloader is built for dio, and
+            # an S3 stamped qio doesn't boot (ROM: "ets_loader.c 78", watchdog reset loop).
             "--flash-mode",
-            board_config.get("build.flash_mode", "dio"),
+            "keep",
             "--flash-freq",
-            "${__get_board_f_flash(__env__)}",
+            "keep",
             "--flash-size",
-            board_config.get("upload.flash_size", "4MB"),
+            "keep",
             *flash_images,
         ]
     )

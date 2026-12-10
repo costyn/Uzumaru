@@ -142,8 +142,13 @@ upstream breakage.
 sends the LEDs a garbage signal (all full red; the current draw drops USB), with FastLED's RMT and SPI drivers alike
 and on Arduino-ESP32 2.0.17 and 3.3 alike; 3.9.15 works on the latest core. Bisected on the owner's hardware. The
 Atom Lite is fine with 3.10. Before unpinning, have the owner flash a newer FastLED on an S3 lamp: the desktop
-renderer and CI cannot see LED signal timing. Plan B if FastLED stays broken: hpwit's I2SClocklessLedDriver (S3 via
-the LCD peripheral; the owner uses it in Lumifera) for the output only.
+renderer and CI cannot see LED signal timing.
+
+**The S3 doesn't use FastLED's LED driver** (December 2026): `src/led_output_rmt_dma.h` sends the frames by RMT with
+DMA through the `led_strip` component bundled in FastLED (FastLED's own RMT driver has DMA off and glitched when the
+knob was turned quickly; its SPI driver corrupted the heap; its S3 I2S driver needs PSRAM, which the Atom S3 Lite
+lacks). FastLED still does brightness, colour correction and the power limit. It includes FastLED-internal paths, so
+check it on any FastLED upgrade. The Atom Lite uses FastLED's driver.
 
 ## Attribution and licenses
 

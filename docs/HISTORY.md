@@ -21,6 +21,10 @@ and on GitHub. Open work: [TODO.md](TODO.md).
   brightness of 100.
 - **9 December (v3.1.1):** dithering off; the release build flashed to the Show lamp over its update page shows
   3.1.1. Web installer updated from Splendida 1.0.0 to Uzumaru.
+- **10 December (v3.1.2):** the 3.1.1 full images didn't boot on the S3 (bootloader stamped QIO; `merge-bin.py` now
+  keeps the bootloader's settings). Random green LEDs when turning the knob quickly on an S3 home lamp: FastLED's RMT
+  driver (no DMA) underran. Its SPI driver crashed (heap corruption) and its I2S driver needs PSRAM; our own RMT
+  output with DMA fixed it at the lamp ("buttery smooth"). The Show lamp hadn't shown the glitches.
 
 ## The 2026 rework (October-November)
 

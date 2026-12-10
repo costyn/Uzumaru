@@ -24,6 +24,10 @@
 #include "palettes.h"
 #include "controls.h"
 #include "color_override.h"
+#if CONFIG_IDF_TARGET_ESP32S3 // FastLED's own S3 driver glitches; see led_output_rmt_dma.h
+#include "led_output_rmt_dma.h"
+static RmtDmaController s_ledOutput(DATA_PIN);
+#endif
 #if HAS_ENCODER
 #include "encoder.h"
 #endif
@@ -116,6 +120,9 @@ void setup()
   delay(500); // power-up delay; let the encoder start up and other stuff settle
   logPrintf("%s: setup(): Uzumaru %s, %s, LEDs on GPIO %d, reset reason: %s\n", timeToString().c_str(),
             g_firmwareVersion, BOARD_NAME, DATA_PIN, resetReasonName());
+#if CONFIG_IDF_TARGET_ESP32S3
+  logPrintf("%s: setup(): LED output: %s\n", timeToString().c_str(), s_ledOutput.status());
+#endif
 #if HAS_ENCODER
   encoderSetup();
   logPrintf("%s: setup(): encoder ready\n", timeToString().c_str());
@@ -483,7 +490,11 @@ void initializeSerial()
 
 void initializeLEDs()
 {
+#if CONFIG_IDF_TARGET_ESP32S3
+  FastLED.addLeds(&s_ledOutput, leds, NUM_LEDS); // GRB order is set in the controller
+#else
   FastLED.addLeds<LED_TYPE, DATA_PIN, COLOR_ORDER>(leds, NUM_LEDS);
+#endif
   FastLED.setMaxPowerInVoltsAndMilliamps(5, MAX_POWER_MILLIAMPS);
   FastLED.setCorrection(TypicalLEDStrip);
   // No temporal dithering: at low brightness it flickers at dark/light edges of slow patterns
