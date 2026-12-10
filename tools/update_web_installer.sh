@@ -10,8 +10,8 @@ set -euo pipefail
 VERSION="${1:?usage: update_web_installer.sh <version> <costyn.github.io checkout>}"
 VERSION="${VERSION#v}"
 SITE="${2:?usage: update_web_installer.sh <version> <costyn.github.io checkout>}"
-DIR="$SITE/esp-web-tools"
-[ -f "$DIR/index.html" ] || { echo "no esp-web-tools/index.html in $SITE"; exit 1; }
+[ -f "$SITE/esp-web-tools/index.html" ] || { echo "no esp-web-tools/index.html in $SITE"; exit 1; }
+DIR="$(cd "$SITE/esp-web-tools" && pwd)" # absolute: the script changes directory below
 cd "$(dirname "$0")/.."
 
 rm -f "$DIR"/firmwares/uzumaru-*.bin
