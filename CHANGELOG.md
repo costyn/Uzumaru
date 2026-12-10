@@ -1,3 +1,14 @@
+## [3.3.0](https://github.com/costyn/Uzumaru/compare/v3.2.0...v3.3.0) (2026-12-10)
+
+### Features
+
+* Wi-Fi on home lamps (Atom S3) ([24b7d15](https://github.com/costyn/Uzumaru/commit/24b7d15f54286b1b87608c1f5afa831fe0d087aa))
+## Installing
+
+- **Show edition:** upload `uzumaru-show-3.3.0.bin` on the lamp's web page (System tab, Firmware update, or `http://<lamp>/update`).
+- **Home lamps** (no network updates): flash `uzumaru-atoms3-3.3.0-full.bin` (Atom S3 Lite) or `uzumaru-atomlite-3.3.0-full.bin` (Atom Lite) over USB at address 0, e.g. `esptool.py write_flash 0x0 uzumaru-atoms3-3.3.0-full.bin`, or build from source with PlatformIO.
+- `checksums.txt`: SHA-256 of every file.
+
 ## [3.2.0](https://github.com/costyn/Uzumaru/compare/v3.1.2...v3.2.0) (2026-12-10)
 
 ### Features
