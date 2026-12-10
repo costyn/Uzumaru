@@ -1,4 +1,4 @@
-#ifdef UZUMARU_SHOW
+#ifdef UZUMARU_NETWORK
 #include "globals.h"
 #include <lwip/sockets.h>
 
@@ -109,7 +109,7 @@ void sacnSetup(uint16_t universe, uint8_t count)
 
 void sacnPoll()
 {
-    const uint32_t ip = networkEthernetIp();
+    const uint32_t ip = networkIp();
     if (ip != s_socketIp || !ip)
         closeSocket(); // address gone or changed: join again on the new one
     if (s_socket < 0)

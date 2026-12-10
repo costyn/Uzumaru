@@ -1,6 +1,7 @@
-// Show edition settings, chosen on the web page and kept in flash (NVS):
-// how DMX reaches the lamp (protocol, mode, universe, start address) and the
-// network (hostname, DHCP or a static address, the setup access point).
+// Settings of the networked lamps (the Show edition on Ethernet, home lamps on Wi-Fi), chosen
+// on the web page and kept in flash (NVS): how DMX reaches the lamp (protocol, mode, universe,
+// start address) and the network (Wi-Fi network, hostname, DHCP or a static address, the
+// setup access point).
 // The checks are pure functions, so the desktop renderer tests them too.
 #ifndef SHOW_SETTINGS_H
 #define SHOW_SETTINGS_H
@@ -12,6 +13,7 @@ enum ShowProtocol : uint8_t
 {
     SHOW_PROTOCOL_SACN = 0,   // E1.31, multicast per universe (default)
     SHOW_PROTOCOL_ARTNET = 1, // lamps set up before sACN keep Art-Net
+    SHOW_PROTOCOL_OFF = 2,    // no DMX input (the default on home lamps)
 };
 
 enum ShowMode : uint8_t
@@ -33,18 +35,25 @@ struct ShowSettings
 
 struct NetSettings
 {
-    char hostname[NET_NAME_MAX + 1]; // "" = automatic, uzumaru-show-XXXX
+    char hostname[NET_NAME_MAX + 1]; // "" = automatic, uzumaru-show-XXXX or uzumaru-XXXX
     bool dhcp;
     // Static address, used when dhcp is false. Host order: 192.168.1.50 = 0xc0a80132.
     uint32_t ip, gateway, subnet, dns1, dns2;
     char apSsid[NET_NAME_MAX + 1];         // "" = the hostname
     char apPassword[NET_PASSWORD_MAX + 1]; // 8-63 characters (WPA2)
+    // Home lamps: the Wi-Fi network to join ("" = none yet: the setup access point opens)
+    char wifiSsid[NET_NAME_MAX + 1];
+    char wifiPassword[NET_PASSWORD_MAX + 1]; // "" = an open network, else 8-63 characters
 };
 
 #define DMX_DEFAULT_UNIVERSE_SACN 1
 #define DMX_DEFAULT_UNIVERSE_ARTNET 0
 #define DMX_DEFAULT_START_ADDRESS 1
+#ifdef UZUMARU_SHOW
 #define AP_DEFAULT_PASSWORD "uzumaru-show"
+#else
+#define AP_DEFAULT_PASSWORD "uzumaru-lamp"
+#endif
 
 extern ShowSettings g_showSettings;
 extern NetSettings g_netSettings;

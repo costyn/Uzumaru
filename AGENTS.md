@@ -77,8 +77,13 @@ python3 tools/web_dev.py [--lamp <host>]                          # Show web pag
   settings live in `show_settings.cpp` (checks are pure and self-tested); pixel mode
   (`show_pixels.cpp`) numbers the pixels from the centre outward. The gobo and colour-macro lists in `show_profile.cpp` are **append-only** (saved desk scenes use their
   numbers); a new playlist pattern or palette must be appended there too, or `--selftest` fails.
+- **Networked builds:** `UZUMARU_NETWORK` (both editions: DMX, settings, the web page, firmware updates) with either
+  `UZUMARU_SHOW` (Ethernet, `show_network.cpp`) or `UZUMARU_WIFI` (home Atom S3 lamps: `wifi_network.cpp` with the
+  setup access point, Improv Wi-Fi setup in `improv.cpp`). Both network layers implement `show_network.h`; the page
+  adapts to `network.wifi` in `/api/status`. The `show_` file names stayed to avoid churn (TODO.md, technical debt).
 - Log with `logPrintf()` (`lamp_log.h`, via `globals.h`), not `Serial.printf()`: the Show edition also sends every
-  line to its web log page (`show_web.cpp`, ElegantOTA at `/update`).
+  line to its web log page (`show_web.cpp`, ElegantOTA at `/update`). On home lamps the serial port also carries Improv
+  packets; they don't mind log text in between.
 - `src/config.h`: tuning constants. `src/globals.h`: shared state and the `Pattern {name, render}` type.
 - Patterns are `void Name(CRGB *ledBuffer)` and must draw into the buffer they are given, never into `leds[]` or a
   specific buffer: two patterns render at once while crossfading. Register them in `src/patterns/playlist.cpp` with

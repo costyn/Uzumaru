@@ -31,7 +31,10 @@ static RmtDmaController s_ledOutput(DATA_PIN);
 #if HAS_ENCODER
 #include "encoder.h"
 #endif
-#ifdef UZUMARU_SHOW
+#ifdef UZUMARU_WIFI
+#include "improv.h"
+#endif
+#ifdef UZUMARU_NETWORK
 #include "show_network.h"
 #include "show_dmx.h"
 #include "show_web.h"
@@ -98,13 +101,17 @@ Task _taskReadEncoder(10 * TASK_MILLISECOND, TASK_FOREVER, &readEncoder);
 // Animates the encoder LED, when the encoder is idle (not being turned)
 Task _taskEncoderAnimation(25 * TASK_MILLISECOND, TASK_FOREVER, &updateEncoderIdleAnimation);
 #endif
-#ifdef UZUMARU_SHOW
+#ifdef UZUMARU_NETWORK
 // Reads sACN or Art-Net packets (a desk sends ~44 per second per universe)
 Task _taskDmx(2 * TASK_MILLISECOND, TASK_FOREVER, &dmxPoll);
 // Link modes and logging until there is an address, mDNS, the setup access point
 Task _taskNetworkStatus(TASK_SECOND, TASK_FOREVER, &networkTick);
 // Firmware updates (restart when done) and closing old log pages
 Task _taskWeb(TASK_SECOND, TASK_FOREVER, &webTick);
+#endif
+#ifdef UZUMARU_WIFI
+// Wi-Fi setup from the web installer over USB (Improv)
+Task _taskImprov(20 * TASK_MILLISECOND, TASK_FOREVER, &improvPoll);
 #endif
 
 void setup()
@@ -114,7 +121,7 @@ void setup()
   initializeLEDs();
   FastLED.show();
   initializeSerial();
-#ifdef UZUMARU_SHOW
+#ifdef UZUMARU_NETWORK
   webLogBegin();
 #endif
   delay(500); // power-up delay; let the encoder start up and other stuff settle
@@ -127,7 +134,7 @@ void setup()
   encoderSetup();
   logPrintf("%s: setup(): encoder ready\n", timeToString().c_str());
 #endif
-#ifdef UZUMARU_SHOW
+#ifdef UZUMARU_NETWORK
   settingsLoad(); // DMX and network settings from the web page
   networkSetup(); // DHCP completes in the background; the lamp runs meanwhile
   dmxSetup();
@@ -144,10 +151,13 @@ void setup()
   _runner.addTask(_taskReadEncoder);
   _runner.addTask(_taskEncoderAnimation);
 #endif
-#ifdef UZUMARU_SHOW
+#ifdef UZUMARU_NETWORK
   _runner.addTask(_taskDmx);
   _runner.addTask(_taskNetworkStatus);
   _runner.addTask(_taskWeb);
+#endif
+#ifdef UZUMARU_WIFI
+  _runner.addTask(_taskImprov);
 #endif
 
   _runner.addTask(_taskBufferCrossfade);
@@ -162,10 +172,13 @@ void setup()
   _taskReadEncoder.enable();
   _taskEncoderAnimation.enable();
 #endif
-#ifdef UZUMARU_SHOW
+#ifdef UZUMARU_NETWORK
   _taskDmx.enable();
   _taskNetworkStatus.enable();
   _taskWeb.enable();
+#endif
+#ifdef UZUMARU_WIFI
+  _taskImprov.enable();
 #endif
 
   // Seed both random generators from the ESP32's hardware RNG

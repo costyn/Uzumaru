@@ -9,6 +9,7 @@
 #include "show_pixels.h"
 #include "show_e131.h"
 #include "show_settings.h"
+#include "improv_protocol.h"
 #include "geometry.h"
 #include "palettes.h"
 
@@ -484,6 +485,52 @@ static std::string selftest_netSettingsChecks()
     if (!netSettingsProblem(b)) return "a 5-character password accepted";
     b = n; b.dhcp = true; b.subnet = 0;
     if (netSettingsProblem(b)) return "static fields checked although DHCP is on";
+    b = n; strcpy(b.wifiSsid, "Living room"); strcpy(b.wifiPassword, "");
+    if (netSettingsProblem(b)) return "an open Wi-Fi network refused";
+    strcpy(b.wifiPassword, "1234567");
+    if (!netSettingsProblem(b)) return "a 7-character Wi-Fi password accepted";
+    strcpy(b.wifiPassword, "correct horse");
+    if (netSettingsProblem(b)) return "a good Wi-Fi password refused";
+    return "";
+}
+
+// Improv Wi-Fi over serial: the installer's packets, between log lines
+static std::string selftest_improv()
+{
+    // The Wi-Fi settings command for "Home" / "secret12", as ESP Web Tools sends it
+    const uint8_t rpc[] = {IMPROV_CMD_WIFI_SETTINGS, 14, 4, 'H', 'o', 'm', 'e', 8,
+                           's', 'e', 'c', 'r', 'e', 't', '1', '2'};
+    uint8_t packet[300];
+    size_t n = improvBuild(IMPROV_TYPE_RPC_COMMAND, rpc, sizeof rpc, packet);
+    if (n != 10 + sizeof rpc || memcmp(packet, "IMPROV\x01\x03", 8)) return "improvBuild header";
+    std::string stream = "0:00:01.000: log line with an I in it\nIMPRO";
+    stream.append((const char *)packet, n);
+    stream += "more log\n";
+    ImprovParser parser;
+    ImprovPacket p;
+    int got = 0;
+    for (unsigned char c : stream)
+    {
+        int r = improvFeed(parser, c, p);
+        if (r < 0) return "a good packet failed its checksum";
+        got += r;
+    }
+    if (got != 1 || p.type != IMPROV_TYPE_RPC_COMMAND || p.length != sizeof rpc) return "packet not found in the log";
+    char ssid[33], password[64];
+    if (!improvParseWifi(p.data, p.length, ssid, password) || strcmp(ssid, "Home") || strcmp(password, "secret12"))
+        return "Wi-Fi settings not parsed";
+    if (improvParseWifi(p.data, p.length - 1, ssid, password)) return "a short Wi-Fi command accepted";
+    packet[n - 1] ^= 1; // a broken checksum
+    ImprovParser parser2;
+    int bad = 0;
+    for (size_t i = 0; i < n; i++)
+        bad += improvFeed(parser2, packet[i], p) < 0;
+    if (bad != 1) return "a broken checksum not reported";
+    const char *strings[] = {"Uzumaru", "3.3.0"};
+    uint8_t data[255];
+    uint8_t len = improvRpcResult(IMPROV_CMD_GET_DEVICE_INFO, strings, 2, data);
+    const uint8_t expect[] = {3, 14, 7, 'U', 'z', 'u', 'm', 'a', 'r', 'u', 5, '3', '.', '3', '.', '0'};
+    if (len != sizeof expect || memcmp(data, expect, len)) return "improvRpcResult";
     return "";
 }
 
@@ -522,6 +569,7 @@ static const struct
     SELFTEST(selftest_e131Sources),
     SELFTEST(selftest_showSettingsChecks),
     SELFTEST(selftest_netSettingsChecks),
+    SELFTEST(selftest_improv),
 };
 
 static int runSelftests()

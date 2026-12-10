@@ -1,11 +1,17 @@
-#ifdef UZUMARU_SHOW
+#ifdef UZUMARU_NETWORK
 #include "globals.h" // FastLED before ArtNet, as the library asks
+#ifdef UZUMARU_SHOW
 #include <ArtnetETH.h>
+typedef ArtnetETHReceiver ArtnetReceiver;
+#else
+#include <ArtnetWiFi.h>
+typedef ArtnetWiFiReceiver ArtnetReceiver;
+#endif
 
 #include "show_artnet.h"
 #include "show_dmx.h"
 
-static ArtnetETHReceiver s_artnet;
+static ArtnetReceiver s_artnet;
 
 static uint32_t hostOrder(const IPAddress &ip)
 {
@@ -15,9 +21,15 @@ static uint32_t hostOrder(const IPAddress &ip)
 void artnetSetup(uint16_t universe, uint8_t count, bool pixels)
 {
     s_artnet.begin();
+#ifdef UZUMARU_SHOW
     s_artnet.setArtPollReplyConfigShortName("Uzumaru Show");
     s_artnet.setArtPollReplyConfigLongName(pixels ? "Uzumaru Show: Fibonacci spiral LED lamp, pixel mode"
                                                   : "Uzumaru Show: Fibonacci spiral LED lamp, profile 1");
+#else
+    s_artnet.setArtPollReplyConfigShortName("Uzumaru");
+    s_artnet.setArtPollReplyConfigLongName(pixels ? "Uzumaru: Fibonacci spiral LED lamp, pixel mode"
+                                                  : "Uzumaru: Fibonacci spiral LED lamp, profile 1");
+#endif
     for (uint8_t part = 0; part < count; part++)
         s_artnet.subscribeArtDmxUniverse((uint16_t)(universe + part),
                                          [part](const uint8_t *data, uint16_t size, const ArtDmxMetadata &,

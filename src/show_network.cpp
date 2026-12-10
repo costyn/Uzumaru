@@ -113,7 +113,7 @@ void networkSetup()
     s_downSinceMs = millis();
 }
 
-uint32_t networkEthernetIp()
+uint32_t networkIp()
 {
     if (!s_linkUp)
         return 0;
@@ -214,7 +214,7 @@ void networkTick()
         else if (++s_linkLocalSeconds >= DHCP_RETRY_S)
             backToDhcp("link-local for a while");
     }
-    const bool up = networkEthernetIp() != 0;
+    const bool up = networkIp() != 0;
     if (up && !s_linkLocal)
     {
         s_downSinceMs = 0;
@@ -264,6 +264,10 @@ void networkTick()
     setLinkMode(!s_fixedLink);
 }
 
+// The Show edition's Wi-Fi is only the setup access point: nothing to join, so no scan
+void networkScanStart() {}
+int networkScanResults(NetScanResult *, int) { return -2; }
+
 NetStatus networkStatus()
 {
     NetStatus s = {};
@@ -275,7 +279,7 @@ NetStatus networkStatus()
     }
     s.fixedLink = s_fixedLink;
     s.linkLocal = s_linkLocal;
-    s.ip = networkEthernetIp();
+    s.ip = networkIp();
     if (s.ip)
     {
         s.subnet = hostOrder(ETH.subnetMask());

@@ -49,6 +49,19 @@ One knob. Its LED shows the mode; when you leave it alone it mirrors the lamp's 
 | Double click, playlist mode  | Automatic pattern changes on (white) / off (blue)             |
 
 Patterns crossfade over about 4 seconds and change automatically every ~2 minutes; the palette changes every 19 seconds.
+
+## Wi-Fi (Atom S3 lamps)
+
+The lamp joins your Wi-Fi for firmware updates, its web page (status, log, settings) and, if you want, DMX control by
+sACN or Art-Net (off by default; a knob turn still works, and DMX takes over again with its next change).
+
+- **Setting it up:** after the [web installer](https://costyn.github.io/esp-web-tools/) flashes the lamp, it offers to
+  connect it to Wi-Fi: pick your network and type the password.
+- **Skipped that, or somewhere new?** When the lamp can't join its network for 15 seconds (or none is saved), it opens
+  its own Wi-Fi network, `uzumaru-XXXX` (password `uzumaru-lamp`). Join it and open `http://192.168.4.1/`: the
+  Network tab scans for networks. The lamp keeps trying its own network meanwhile and closes the access point once it
+  is back on it.
+- **On your network** the page is at `http://uzumaru-XXXX.local/` (the name is on the status page and in the log).
 ![Control states](extras/control-state.png)
 
 ## Patterns
@@ -82,7 +95,8 @@ lookup maps are in [`src/patterns/mapped.cpp`](src/patterns/mapped.cpp). The pla
 ## Updating a lamp
 
 No tools needed: the [web installer](https://costyn.github.io/esp-web-tools/) flashes the latest release over USB from
-Chrome or Edge. Show lamps update over the network from their own web page. Every release's files are on the
+Chrome or Edge. Lamps on the network (Show edition, Atom S3 lamps on Wi-Fi) also update from their own web page
+(System tab). Every release's files are on the
 [Releases](https://github.com/costyn/Uzumaru/releases) page; `tools/update_web_installer.sh` copies a release to the
 web installer (in costyn.github.io).
 
@@ -126,7 +140,10 @@ src/main.cpp            tasks, render loop, crossfade between two pattern buffer
 src/config.h            tuning constants; src/boards/*.h: pins per controller board
 src/encoder.cpp         the knob
 src/controls.h          the control layer the knob and DMX share (implemented in main.cpp)
-src/show_*.cpp, web/    Show edition: W5500 Ethernet, sACN / Art-Net, settings page (only with UZUMARU_SHOW)
+src/show_*.cpp, web/    networked lamps: sACN / Art-Net, settings, web page (UZUMARU_NETWORK); show_network.cpp:
+                        the Show edition's W5500 Ethernet (UZUMARU_SHOW)
+src/wifi_network.cpp    home lamps on Wi-Fi with the setup access point (UZUMARU_WIFI); improv.cpp: Wi-Fi setup
+                        from the web installer
 src/show_profile.cpp    Show edition: DMX profile 1 decoding, gobo and colour macro lists
 src/color_override.cpp  colour override / desaturate pass on the final frame
 src/audio.cpp           music hook: beatsense frame, or a synthetic beat

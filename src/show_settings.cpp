@@ -5,7 +5,12 @@
 #include "show_e131.h"
 #include "show_profile.h"
 
-ShowSettings g_showSettings = {SHOW_PROTOCOL_SACN, SHOW_MODE_PROFILE1, DMX_DEFAULT_UNIVERSE_SACN,
+#ifdef UZUMARU_WIFI
+#define DMX_DEFAULT_PROTOCOL SHOW_PROTOCOL_OFF // home lamps: DMX only when asked for
+#else
+#define DMX_DEFAULT_PROTOCOL SHOW_PROTOCOL_SACN
+#endif
+ShowSettings g_showSettings = {DMX_DEFAULT_PROTOCOL, SHOW_MODE_PROFILE1, DMX_DEFAULT_UNIVERSE_SACN,
                                DMX_DEFAULT_START_ADDRESS};
 NetSettings g_netSettings = netSettingsDefaults();
 
@@ -16,12 +21,12 @@ const char *showModeName(uint8_t mode)
 
 const char *showProtocolName(uint8_t protocol)
 {
-    return protocol == SHOW_PROTOCOL_ARTNET ? "Art-Net" : "sACN";
+    return protocol == SHOW_PROTOCOL_ARTNET ? "Art-Net" : protocol == SHOW_PROTOCOL_OFF ? "off" : "sACN";
 }
 
 const char *showSettingsProblem(const ShowSettings &s)
 {
-    if (s.protocol > SHOW_PROTOCOL_ARTNET)
+    if (s.protocol > SHOW_PROTOCOL_OFF)
         return "unknown protocol";
     if (s.mode > SHOW_MODE_PIXELS)
         return "unknown mode";
@@ -83,6 +88,11 @@ const char *netSettingsProblem(const NetSettings &n)
     len = strnlen(n.apPassword, sizeof n.apPassword);
     if (len < 8 || len > NET_PASSWORD_MAX || !printable(n.apPassword))
         return "access point password: 8-63 plain characters";
+    if (strnlen(n.wifiSsid, sizeof n.wifiSsid) == sizeof n.wifiSsid || !printable(n.wifiSsid))
+        return "Wi-Fi name: at most 32 plain characters";
+    len = strnlen(n.wifiPassword, sizeof n.wifiPassword);
+    if ((len && len < 8) || len > NET_PASSWORD_MAX || !printable(n.wifiPassword))
+        return "Wi-Fi password: 8-63 plain characters (or none for an open network)";
     if (n.dhcp)
         return nullptr;
     if (!validMask(n.subnet) || n.subnet == 0xffffffff)
@@ -126,7 +136,7 @@ void formatIp(uint32_t ip, char out[16])
              (unsigned)(ip & 255));
 }
 
-#ifdef UZUMARU_SHOW
+#ifdef UZUMARU_NETWORK
 #include <Preferences.h>
 
 static const char *DMX_NAMESPACE = "show";
@@ -159,6 +169,8 @@ void settingsLoad()
         n.dns2 = prefs.getULong("dns2", n.dns2);
         prefs.getString("apSsid", n.apSsid, sizeof n.apSsid);
         prefs.getString("apPassword", n.apPassword, sizeof n.apPassword);
+        prefs.getString("wifiSsid", n.wifiSsid, sizeof n.wifiSsid);
+        prefs.getString("wifiPass", n.wifiPassword, sizeof n.wifiPassword);
         if (netSettingsProblem(n) == nullptr)
             g_netSettings = n;
     }
@@ -199,6 +211,8 @@ const char *netSettingsSave(const NetSettings &n)
     prefs.putULong("dns2", n.dns2);
     prefs.putString("apSsid", n.apSsid);
     prefs.putString("apPassword", n.apPassword);
+    prefs.putString("wifiSsid", n.wifiSsid);
+    prefs.putString("wifiPass", n.wifiPassword);
     prefs.end();
     g_netSettings = n;
     return nullptr;

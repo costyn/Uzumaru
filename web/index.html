@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Uzumaru Show</title>
-<!-- Served by the Show edition's firmware (src/show_web.cpp): this, style.css and app.js are embedded at
+<title>Uzumaru</title>
+<!-- Served by the lamp's firmware (src/show_web.cpp; Show edition and home lamps): this, style.css and app.js are embedded at
      build time. Nothing from the internet: show networks often have none. Preview: tools/web_dev.py -->
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g fill="var(--accent)" id="seeds"></g></svg>
-  <h1>Uzumaru Show</h1>
+  <h1 id="title">Uzumaru</h1>
   <div class="who"><span id="host">…</span><span class="dot" id="alive" title="lamp reachable"></span></div>
 </header>
 <div class="wrap">
@@ -32,22 +32,35 @@
 
 <section id="dmx">
   <form class="card" id="dmxForm">
+    <div class="save"><span class="msg" id="dmxMsg"></span><button class="primary">Save &amp; restart</button></div>
     <h2>DMX input</h2>
     <div class="grid">
-      <label>Protocol<select name="protocol"><option value="0">sACN (E1.31)</option><option value="1">Art-Net</option></select></label>
+      <label>Protocol<select name="protocol"><option value="0">sACN (E1.31)</option><option value="1">Art-Net</option><option value="2">Off</option></select></label>
       <label>Mode<select name="mode"><option value="0">Profile 1 (10 channels)</option><option value="1">Pixels (dimmer + 256 RGB)</option></select></label>
       <label>Universe<input name="universe" type="number" required></label>
       <label>Start address<input name="address" type="number" min="1" max="512" required></label>
     </div>
     <p class="note" id="dmxHint"></p>
-    <div class="row"><button class="primary">Save &amp; restart</button><span class="msg" id="dmxMsg"></span></div>
   </form>
   <div class="card"><h2>Receiving</h2><dl id="dmxLive"></dl></div>
 </section>
 
 <section id="network">
   <form class="card" id="netForm">
-    <h2>Ethernet</h2>
+    <div class="save"><span class="msg" id="netMsg"></span><button class="primary">Save &amp; restart</button></div>
+    <div id="wifiSection" hidden>
+      <h2>Wi-Fi</h2>
+      <div class="grid">
+        <label>Network<input name="wifiSsid" id="wifiSsid" maxlength="32" autocomplete="off" spellcheck="false"></label>
+        <label>Password<input name="wifiPassword" type="password" maxlength="63" placeholder="unchanged" autocomplete="new-password"></label>
+      </div>
+      <div class="row"><button type="button" id="wifiScan">Scan for networks</button><span class="msg" id="wifiScanMsg"></span></div>
+      <div id="wifiNetworks" class="networks"></div>
+      <p class="note">Pick a network or type its name. The password stays as it is when left empty; for another
+        network, leave it empty for an open one.</p>
+      <h2 style="margin-top:24px">Address</h2>
+    </div>
+    <h2 id="ethHeading">Ethernet</h2>
     <div class="grid"><label>Hostname<input name="hostname" maxlength="32" pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" autocapitalize="off" spellcheck="false"></label></div>
     <p class="note">Empty: the automatic name, <span id="autoName"></span>. The lamp also answers to <i>hostname</i>.local.</p>
     <label class="check" style="margin-top:16px"><input type="checkbox" name="dhcp" id="dhcp"> Use DHCP</label>
@@ -63,11 +76,10 @@
       <label>Wi-Fi name<input name="apSsid" maxlength="32" id="apSsid" autocomplete="off"></label>
       <label>Password (8-63)<input name="apPassword" type="password" minlength="8" maxlength="63" placeholder="unchanged" autocomplete="new-password"></label>
     </div>
-    <p class="note">When Ethernet has been down for 10 seconds the lamp opens this Wi-Fi network; this page is then at
+    <p class="note"><span id="apNote">When Ethernet has been down for 10 seconds the lamp opens this Wi-Fi network; this page is then at
       <b>http://192.168.4.1/</b>. It closes as soon as Ethernet is back. To reach a lamp with a wrong static address:
       keep it powered but disconnect the network data (a PoE injector with its LAN side unplugged, or USB power) and
-      wait 10 seconds. <span id="apDefault"></span></p>
-    <div class="row"><button class="primary">Save &amp; restart</button><span class="msg" id="netMsg"></span></div>
+      wait 10 seconds.</span> <span id="apDefault"></span></p>
   </form>
 </section>
 
@@ -82,19 +94,22 @@
 <section id="system">
   <div class="card"><h2>Firmware</h2><dl id="sysInfo"></dl>
     <div class="row"><a class="button" href="/update">Firmware update…</a></div>
-    <p class="note">Upload <code>firmware.bin</code> from <code>.pio/build/m5stack_atoms3_show/</code> or <a
-        href="https://github.com/costyn/Uzumaru/releases">Uzumaru Releases</a> page.</p>
+    <p class="note">Upload the firmware for this lamp (<span id="fwName">uzumaru-show</span>-<i>version</i>.bin, not the
+      -full one) from the <a href="https://github.com/costyn/Uzumaru/releases">Uzumaru Releases</a> page, or
+      <code>firmware.bin</code> from a PlatformIO build.</p>
   </div>
   <div class="card"><h2>Maintenance</h2>
     <div class="row" style="margin-top:0"><button type="button" id="restart">Restart</button>
       <button type="button" class="danger" id="factory">Factory reset</button><span class="msg" id="sysMsg"></span></div>
-    <p class="note">Factory reset erases the DMX and network settings (back to sACN universe 1, DHCP, automatic name). The LEDs go dark before any restart.</p>
+    <p class="note">Factory reset erases the DMX and network settings (DMX back to its default, DHCP, the automatic
+      name<span id="factoryWifi">, no Wi-Fi network: the setup access point opens</span>). The LEDs go dark before any
+      restart.</p>
   </div>
 </section>
 
 </main>
 </div>
-<footer>Uzumaru Show · <a href="https://costyn.github.io/uzumaru/" style="color:inherit">costyn.github.io/uzumaru</a></footer>
+<footer>Uzumaru · <a href="https://costyn.github.io/uzumaru/" style="color:inherit">costyn.github.io/uzumaru</a></footer>
 <script src="app.js"></script>
 </body>
 </html>

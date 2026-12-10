@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Serve the Show edition's web page (web/) from this computer, to work on it without flashing.
+"""Serve the lamps' web page (web/) from this computer, to work on it without flashing.
 
     python3 tools/web_dev.py                                  mock lamp: made-up status, settings kept in memory
+    python3 tools/web_dev.py --wifi                           a mock home lamp (Wi-Fi) instead of the Show edition
     python3 tools/web_dev.py --lamp uzumaru-show-67c9.local   a real lamp: the API goes to it
 
 Then open http://localhost:8000/. The page files are read from web/ on every request, so an
@@ -28,7 +29,7 @@ MOCK = {
     "dmx": {"protocol": 0, "mode": 0, "universe": 1, "address": 1},
     "network": {"hostname": "", "hostnameNow": "uzumaru-show-67c9", "dhcp": True, "ip": "192.168.1.50",
                 "gateway": "192.168.1.1", "subnet": "255.255.255.0", "dns1": "192.168.1.1", "dns2": "",
-                "apSsid": "", "apPasswordIsDefault": True},
+                "apSsid": "", "apPasswordIsDefault": True, "apPasswordDefault": "uzumaru-show"},
 }
 
 # A fake log for the log tab: replaces the browser's WebSocket in mock mode
@@ -48,10 +49,38 @@ window.WebSocket = class {
 </script>"""
 
 
+WIFI = False  # --wifi: a home lamp
+NETWORKS = [{"ssid": "Living room", "rssi": -48, "open": False}, {"ssid": "Neighbours 5G", "rssi": -77, "open": False},
+            {"ssid": "Cafe guest", "rssi": -83, "open": True}]
+
+
+def wifi_mock():
+    """Turn the mock into a home lamp: Wi-Fi settings, DMX off."""
+    MOCK["dmx"]["protocol"] = 2
+    MOCK["network"].update({"hostnameNow": "uzumaru-1a2b", "wifiSsid": "", "wifiPasswordSet": False,
+                            "apPasswordDefault": "uzumaru-lamp"})
+
+
 def mock_status():
     d, n = MOCK["dmx"], MOCK["network"]
     pixels = d["mode"] == 1
     sacn = d["protocol"] == 0
+    if WIFI:
+        joined = bool(n.get("wifiSsid"))
+        return {
+            "lamp": {"version": "v1.0.0-mock", "board": "M5Stack Atom S3 Lite [mock]", "built": "mock",
+                     "uptimeS": int(time.time() - STARTED), "freeHeap": 180000, "brightness": 100},
+            "network": {"hostname": n["hostname"] or n["hostnameNow"], "wifi": True, "ssid": n["wifiSsid"],
+                        "rssi": -52, "wifiSaved": n["wifiSsid"], "linkUp": joined, "dhcp": n["dhcp"],
+                        "linkLocal": False, "ip": ("192.168.1.74" if n["dhcp"] else n["ip"]) if joined else "",
+                        "subnet": "255.255.255.0" if joined else "", "gateway": "192.168.1.1" if joined else "",
+                        "dns": "", "mac": "A8:03:2A:6E:1A:2B", "apActive": not joined,
+                        "apIp": "" if joined else "192.168.4.1", "apClients": 0 if joined else 1},
+            "dmx": {"protocol": ["sACN", "Art-Net", "off"][d["protocol"]], "mode": "pixels" if pixels else "profile 1",
+                    "universe": d["universe"], "universes": 2 if pixels else 1, "address": d["address"],
+                    "inControl": False, "source": "", "sourceName": "", "lastPacketAgoMs": None,
+                    "packetsPerSecond": 0, "framesPerSecond": 0, "ignored": 0},
+        }
     return {
         "lamp": {"version": "v1.0.0-mock", "board": "M5Stack Atom S3 Lite (Show) [mock]", "built": "mock", "uptimeS": int(time.time() - STARTED),
                  "freeHeap": 201000 + random.randint(-2000, 2000), "brightness": 100},
@@ -99,6 +128,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.proxy()
             if path == "/api/status":
                 return self.send(200, json.dumps(mock_status()), "application/json")
+            if path == "/api/wifi/scan":
+                return self.send(200, json.dumps({"networks": NETWORKS}), "application/json")
             if path == "/api/settings":
                 return self.send(200, json.dumps(MOCK), "application/json")
             return self.send(404, "not found")
@@ -128,7 +159,10 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/settings/network":
             n = MOCK["network"]
             n["dhcp"] = form.get("dhcp") == "1"
-            for k in ("hostname", "ip", "gateway", "subnet", "dns1", "dns2", "apSsid"):
+            if WIFI and "wifiSsid" in form:
+                n["wifiPasswordSet"] = bool(form.get("wifiPassword")) or (form["wifiSsid"] == n["wifiSsid"]
+                                                                           and n["wifiPasswordSet"])
+            for k in ("hostname", "ip", "gateway", "subnet", "dns1", "dns2", "apSsid", "wifiSsid"):
                 if k in form:
                     n[k] = form[k]
             if form.get("apPassword"):
@@ -149,7 +183,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lamp", help="the lamp's address or hostname; without it, a mock lamp")
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--wifi", action="store_true", help="mock a home lamp (Wi-Fi) instead of the Show edition")
     a = ap.parse_args()
+    if a.wifi:
+        global WIFI
+        WIFI = True
+        wifi_mock()
     if a.lamp:
         Handler.lamp = "http://" + a.lamp.removeprefix("http://").rstrip("/")
     server = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)

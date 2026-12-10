@@ -49,13 +49,12 @@ automatic; v3.1.0 was the first (9 December).
 - new pattern ideas: 
   - waterbug; like the ripples water effect, it would be cool if a single point ran across the disc, causing a slowly fading V wake, then bouncing off the side and going in another random direction 
   - wavepool: instead of random ripples, have slow waves eminating from one point on the disc. change wave generator spot every 20 seconds or so.
-- home edition / wifi only:
-  - Research: how to neatly configure wifi on the device? other projects use  tzapu/WiFiManager, but it's a bit clunky. What other options are there for esp32's these days? Some smart home devices have bluetooth that first discovers the device and then sets it. Nice, but requires an app. And I dont want a full-fledged iOS app - not sure webapps are allowed to do bluetooth and wifi stuff like that. 
-  - one option to investigate is wifi config through esp-web-tools maybe?
-  - once we have reliable way to configure wifi, we can use elegantOta for the home lamps too.
-  - Then, because we already have it, artnet/sacn control (I'd love to have a multi-Uzumaru lightshow some day) on the home units.
-- A webapp to control animation parameters on all lamps.
-  - set up playlists or be able to disable certain patterns
+- **P2 🔦 Home lamps on Wi-Fi, still to try:** sACN/Art-Net over Wi-Fi together with the knob (pickup).
+- **P2 Wi-Fi on the Atom Lite:** needs a DMA LED output first (FastLED's I2S driver, or a bigger RMT buffer), as WLED
+  does; A/B builds on an Atom Lite. Check the firmware still fits its 1.25 MB slot.
+- **P3 Web page: control the lamp** (brightness, speed, pattern, palette; turn patterns off; playlists), designed by
+  the owner first. Then a page for all lamps at once.
+- **P3 Multi-lamp light show** over sACN on the home lamps.
 
 ## Firmware: bugs and fixes
 - existing pattern fixes:
@@ -73,7 +72,6 @@ automatic; v3.1.0 was the first (9 December).
 - **P2 Combined mode:** profile 1 + pixels (+ a pixel-mix channel); decide how modes switch.
 - **P3 Recovery from a wrong static address without unplugging:** the access point only starts when Ethernet is down,
   and on PoE that means a PoE injector with its LAN side unplugged, or USB power. Idea: also open the access point for the first minutes after boot when a static address is set.
-- **P3 DMX on the home lamp over Wi-Fi** (sACN/Art-Net): the control layer keeps it a small step.
 - **P3 sACN universe discovery** (E1.31 section 8) so desks list the lamp, as Art-Net's ArtPoll does.
 
 
@@ -103,6 +101,8 @@ automatic; v3.1.0 was the first (9 December).
   a dry run: `npx semantic-release --dry-run --no-ci` on a checkout of `main`, Node >= 26.13).
 - **`artnet_send.py` and `artnet_demo.py` also send sACN** (`--sacn`) but keep their names, to avoid churn in the
   docs. Rename to `dmx_send.py` / `dmx_demo.py` some time.
+- **`show_*` names for code both editions use** (`show_web.cpp`, `show_settings.cpp`, `show_dmx.cpp`...), kept
+  when home lamps got Wi-Fi to avoid churn. Rename to `net_*` some time.
 - **`selftest.inc` is ~900 lines** mixing tests with the chart, QLC+ and GDTF generators. Split the generators out.
 - **Reserved names:** globals with a leading underscore (`_runner`, `_taskX`, `_renderBuffer`) are reserved in C++.
   Harmless in practice; rename to `g_` when touching them.

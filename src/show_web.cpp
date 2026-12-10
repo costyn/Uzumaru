@@ -1,4 +1,4 @@
-#ifdef UZUMARU_SHOW
+#ifdef UZUMARU_NETWORK
 #include <ESPAsyncWebServer.h>
 #include <ElegantOTA.h>
 #include <ArduinoJson.h>
@@ -121,6 +121,13 @@ static void sendStatus(AsyncWebServerRequest *request)
     const NetStatus n = networkStatus();
     JsonObject net = doc["network"].to<JsonObject>();
     net["hostname"] = networkHostname();
+    net["wifi"] = n.wifi;
+    if (n.wifi)
+    {
+        net["ssid"] = n.ssid;
+        net["rssi"] = n.rssi;
+        net["wifiSaved"] = g_netSettings.wifiSsid;
+    }
     net["linkUp"] = n.linkUp;
     net["speedMbps"] = n.speedMbps;
     net["fullDuplex"] = n.fullDuplex;
@@ -182,6 +189,11 @@ static void sendSettings(AsyncWebServerRequest *request)
     net["dns2"] = n.dns2 ? ipText(n.dns2) : "";
     net["apSsid"] = n.apSsid;
     net["apPasswordIsDefault"] = strcmp(n.apPassword, AP_DEFAULT_PASSWORD) == 0;
+    net["apPasswordDefault"] = AP_DEFAULT_PASSWORD; // printed in the manual anyway
+#ifdef UZUMARU_WIFI
+    net["wifiSsid"] = n.wifiSsid;
+    net["wifiPasswordSet"] = n.wifiPassword[0] != 0;
+#endif
     sendJson(request, doc);
 }
 
@@ -211,7 +223,7 @@ static bool numberField(AsyncWebServerRequest *request, const char *name, long l
 static void saveDmxSettings(AsyncWebServerRequest *request)
 {
     long protocol, mode, universe, address;
-    if (!numberField(request, "protocol", 0, 1, protocol) || !numberField(request, "mode", 0, 1, mode) ||
+    if (!numberField(request, "protocol", 0, 2, protocol) || !numberField(request, "mode", 0, 1, mode) ||
         !numberField(request, "universe", 0, 65535, universe) || !numberField(request, "address", 0, 65535, address))
     {
         request->send(400, "text/plain", "protocol, mode, universe and start address must be numbers");
@@ -288,6 +300,26 @@ static void saveNetworkSettings(AsyncWebServerRequest *request)
         }
         strlcpy(n.apPassword, text.c_str(), sizeof n.apPassword);
     }
+    if (field(request, "wifiSsid", text))
+    {
+        if (text.length() > NET_NAME_MAX)
+        {
+            request->send(400, "text/plain", "Wi-Fi name: at most 32 characters");
+            return;
+        }
+        if (text != n.wifiSsid)
+            n.wifiPassword[0] = 0; // another network: its password, or none (open)
+        strlcpy(n.wifiSsid, text.c_str(), sizeof n.wifiSsid);
+    }
+    if (field(request, "wifiPassword", text) && !text.isEmpty()) // empty: keep (or none, for a new network)
+    {
+        if (text.length() > NET_PASSWORD_MAX)
+        {
+            request->send(400, "text/plain", "Wi-Fi password: 8-63 characters");
+            return;
+        }
+        strlcpy(n.wifiPassword, text.c_str(), sizeof n.wifiPassword);
+    }
     const char *problem = netSettingsSave(n);
     if (problem)
     {
@@ -320,6 +352,32 @@ void webSetup()
     s_server.on("/api/settings", HTTP_GET, sendSettings);
     s_server.on("/api/settings/dmx", HTTP_POST, saveDmxSettings);
     s_server.on("/api/settings/network", HTTP_POST, saveNetworkSettings);
+    // Wi-Fi networks nearby, for the page's list. Scanning takes a few seconds: the page asks
+    // again until the results are in.
+    s_server.on("/api/wifi/scan", HTTP_GET, [](AsyncWebServerRequest *request)
+                {
+                    static NetScanResult found[20];
+                    int count = networkScanResults(found, 20);
+                    JsonDocument doc;
+                    if (count < 0 || request->hasParam("again"))
+                    {
+                        if (count != -1)
+                            networkScanStart();
+                        doc["scanning"] = true;
+                    }
+                    else
+                    {
+                        JsonArray list = doc["networks"].to<JsonArray>();
+                        for (int i = 0; i < count; i++)
+                        {
+                            JsonObject o = list.add<JsonObject>();
+                            o["ssid"] = found[i].ssid;
+                            o["rssi"] = found[i].rssi;
+                            o["open"] = found[i].open;
+                        }
+                    }
+                    sendJson(request, doc);
+                });
     s_server.on("/api/restart", HTTP_POST, [](AsyncWebServerRequest *request)
                 {
                     requestRestart("restart button");

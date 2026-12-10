@@ -1,4 +1,4 @@
-#ifdef UZUMARU_SHOW
+#ifdef UZUMARU_NETWORK
 #include "globals.h"
 
 #include "show_dmx.h"
@@ -206,6 +206,11 @@ DmxStatus dmxStatus()
 void dmxSetup()
 {
     const ShowSettings &s = g_showSettings;
+    if (s.protocol == SHOW_PROTOCOL_OFF)
+    {
+        logPrintf("%s: dmx: off (turn it on in the DMX tab of the web page)\n", timeToString().c_str());
+        return;
+    }
     const bool pixels = s.mode == SHOW_MODE_PIXELS;
     s_partCount = pixels ? pixelUniverseCount(s.startAddress) : 1;
     if (pixels)
@@ -224,6 +229,8 @@ void dmxSetup()
 
 void dmxPoll()
 {
+    if (g_showSettings.protocol == SHOW_PROTOCOL_OFF)
+        return;
     if (g_showSettings.protocol == SHOW_PROTOCOL_ARTNET)
         artnetPoll();
     else

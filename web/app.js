@@ -1,5 +1,6 @@
 // @ts-check
-// Uzumaru Show web page: tabs, status polling, settings forms, live log.
+// Uzumaru web page, for the Show edition (Ethernet) and home lamps (Wi-Fi): tabs, status
+// polling, settings forms, live log.
 // Served by the lamp at /app.js (src/show_web.cpp); tools/web_dev.py serves it locally,
 // with mock data or passing the API through to a real lamp.
 'use strict';
@@ -113,11 +114,12 @@ async function refresh() {
   }
   const d = s.dmx, n = s.network, l = s.lamp;
   $('host').textContent = n.hostname;
+  setEdition(n.wifi);
 
   const universes = d.universes > 1 ? `universes ${d.universe}-${d.universe + d.universes - 1}` : `universe ${d.universe}`;
   const source = d.source ? esc(d.source) + (d.sourceName ? ` (${esc(d.sourceName)})` : '') : 'none yet';
   /** @type {Array<[string, unknown] | false>} */
-  const dmxRows = [
+  const dmxRows = d.protocol === 'off' ? [['Input', 'off (turn it on in the DMX tab)']] : [
     ['Input', `${d.protocol}, ${d.mode}, ${universes}, start address ${d.address}`],
     ['In control', d.inControl ? 'DMX' : 'no: the lamp runs its own playlist until DMX arrives'],
     ['Source', source],
@@ -128,15 +130,19 @@ async function refresh() {
       ['Ignored', `${d.ignored} <span class="msg">(preview data, lower priority sources, late packets)</span>`],
   ];
   dl($('stDmx'), dmxRows);
-  dl($('dmxLive'), dmxRows.slice(1));
+  dl($('dmxLive'), d.protocol === 'off' ? dmxRows : dmxRows.slice(1));
 
   const link = n.linkUp
     ? `up, ${n.speedMbps} Mbit/s ${n.fullDuplex ? 'full' : 'half'} duplex${n.fixedLink ? ' (fixed)' : ''}`
     : '<span style="color:var(--bad)">down</span>';
   const how = n.linkLocal ? 'link-local: no DHCP answer' : n.dhcp ? 'DHCP' : 'static';
-  const address = n.ip ? `${n.ip} (${how})` : n.linkUp ? `waiting for ${n.dhcp ? 'DHCP' : 'the address'}` : 'none';
+  const address = n.ip ? `${n.ip} (${how})` : n.linkUp && !n.wifi ? `waiting for ${n.dhcp ? 'DHCP' : 'the address'}` : 'none';
+  const wifi = n.linkUp
+    ? `"${esc(n.ssid)}", ${n.rssi} dBm (${n.rssi >= -60 ? 'good' : n.rssi >= -72 ? 'fair' : 'weak'})`
+    : n.wifiSaved ? `<span style="color:var(--bad)">not joined</span> (saved: "${esc(n.wifiSaved)}")`
+    : '<span style="color:var(--bad)">no network saved</span>: choose one in the Network tab';
   dl($('stNet'), [
-    ['Link', link],
+    n.wifi ? ['Wi-Fi', wifi] : ['Link', link],
     ['Address', address],
     n.ip && ['Subnet / gateway', `${n.subnet} / ${n.gateway}`],
     ['Hostname', esc(n.hostname) + '.local'],
@@ -160,10 +166,73 @@ setInterval(() => {
   if (!document.hidden) refresh();
 }, 1000);
 
+// ---------------------------------------------------------------- edition
+// The Show edition (Ethernet, PoE) or a home lamp (Wi-Fi): the same page, a few different parts.
+/** @type {boolean | null} */
+let isWifi = null;
+/** @param {boolean} wifi */
+function setEdition(wifi) {
+  wifi = !!wifi;
+  if (isWifi === wifi) return;
+  isWifi = wifi;
+  const name = wifi ? 'Uzumaru' : 'Uzumaru Show';
+  $('title').textContent = document.title = name;
+  $('wifiSection').hidden = !wifi;
+  $('ethHeading').hidden = wifi;
+  $('factoryWifi').hidden = !wifi;
+  $('fwName').textContent = wifi ? 'uzumaru-atoms3' : 'uzumaru-show';
+  if (wifi)
+    $('apNote').innerHTML = 'When the lamp can\'t join its Wi-Fi network for 15 seconds (or none is saved), it opens ' +
+      'this one; this page is then at <b>http://192.168.4.1/</b>. It keeps trying its own network and closes this ' +
+      'one when it is back on it (once nobody is connected).';
+}
+
+// ---------------------------------------------------------------- Wi-Fi networks
+async function wifiScan(again = true) {
+  const msg = $('wifiScanMsg'), list = $('wifiNetworks');
+  say(msg, 'scanning…');
+  for (let i = 0; i < 20; i++) {
+    let j;
+    try {
+      j = await (await fetch('api/wifi/scan' + (again && i === 0 ? '?again=1' : ''), { cache: 'no-store' })).json();
+    } catch (e) {
+      say(msg, 'no answer from the lamp', 'bad');
+      return;
+    }
+    if (!j.scanning) {
+      /** @type {Array<{ssid: string, rssi: number, open: boolean}>} */
+      const nets = j.networks;
+      say(msg, nets.length ? `${nets.length} found` : 'none found');
+      list.innerHTML = nets
+        .map((w) => `<button type="button" data-ssid="${esc(w.ssid)}">${esc(w.ssid)}<span class="sig">` +
+          `${w.rssi} dBm${w.open ? ', open' : ''}</span></button>`)
+        .join('');
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  say(msg, 'no results (try again)', 'bad');
+}
+$('wifiScan').onclick = () => wifiScan();
+$('wifiNetworks').addEventListener('click', (/** @type {MouseEvent} */ e) => {
+  const b = /** @type {HTMLElement} */ (e.target).closest('button');
+  if (!b) return;
+  netForm.wifiSsid.value = b.dataset.ssid;
+  netForm.wifiPassword.focus();
+});
+
 // ---------------------------------------------------------------- DMX settings
 const dmxForm = $('dmxForm');
 
 function dmxHint() {
+  const off = dmxForm.protocol.value === '2';
+  dmxForm.querySelectorAll('[name=mode],[name=universe],[name=address]').forEach(
+    (/** @type {HTMLInputElement} */ i) => (i.disabled = off));
+  if (off) {
+    $('dmxHint').textContent = 'No DMX input: the lamp runs its own playlist and listens to its knob only.' +
+      (isWifi ? ' With DMX on, a knob turn still works; DMX takes over again with its next change.' : '');
+    return;
+  }
   const sacn = dmxForm.protocol.value === '0';
   const pixels = dmxForm.mode.value === '1';
   const u = +dmxForm.universe.value, a = +dmxForm.address.value;
@@ -175,6 +244,7 @@ function dmxHint() {
       'IGMP snooping sends it only those; unicast to the lamp works too.'
     : 'Art-Net universe 0 is "universe 1" in QLC+ and many desks. Art-Net senders often broadcast to every device ' +
       'on the network: sACN is lighter on a shared network.';
+  if (isWifi) hint += ' A knob turn still works; DMX takes over again with its next change.';
   hint += pixels
     ? ` Pixel mode: universe ${u} carries the dimmer (address ${a}) and the first pixels, universe ${u + 1} the rest.`
     : ` Profile 1 uses channels ${a}-${a + 9}.`;
@@ -238,7 +308,7 @@ function staticAddressWarning(ip, subnet, gateway) {
   if (block(newIp, nowMask) !== block(nowIp, nowMask) || block(nowIp, newMask) !== block(newIp, newMask))
     return `${ip} / ${subnet} is not on the network the lamp is on now (${net.ip} / ${net.subnet}).\n\n` +
       'After the restart this computer can\'t reach the lamp until it is on the new network, or through the ' +
-      'setup access point (lamp powered, network data unplugged, 10 seconds).';
+      (isWifi ? 'setup access point.' : 'setup access point (lamp powered, network data unplugged, 10 seconds).');
   const gw = ipNumber(gateway);
   if (gw !== null && gw !== 0 && block(gw, newMask) !== block(newIp, newMask))
     return `The gateway ${gateway} is outside ${ip} / ${subnet}.`;
@@ -248,21 +318,28 @@ function staticAddressWarning(ip, subnet, gateway) {
 async function loadSettings() {
   const j = await (await fetch('api/settings', { cache: 'no-store' })).json();
   const d = j.dmx, n = j.network;
+  const wifi = 'wifiSsid' in n;
+  setEdition(wifi);
   dmxForm.protocol.value = d.protocol;
   dmxForm.mode.value = d.mode;
   dmxForm.universe.value = d.universe;
   dmxForm.address.value = d.address;
   dmxHint();
 
+  if (wifi) {
+    netForm.wifiSsid.value = n.wifiSsid;
+    netForm.wifiPassword.placeholder = n.wifiPasswordSet ? 'unchanged' : 'none';
+    if (!n.wifiSsid) wifiScan(false); // no network yet (on the setup access point): show the choice
+  }
   netForm.hostname.value = n.hostname;
   netForm.hostname.placeholder = n.hostname ? '' : n.hostnameNow;
-  $('autoName').textContent = n.hostname ? 'uzumaru-show-XXXX' : n.hostnameNow;
+  $('autoName').textContent = n.hostname ? (wifi ? 'uzumaru-XXXX' : 'uzumaru-show-XXXX') : n.hostnameNow;
   netForm.dhcp.checked = n.dhcp;
   for (const k of STATIC_FIELDS) netForm[k].value = n[k];
   staticFieldsEnabled();
   netForm.apSsid.value = n.apSsid;
   netForm.apSsid.placeholder = n.hostnameNow;
-  $('apDefault').textContent = n.apPasswordIsDefault ? 'The password is still the default, uzumaru-show.' : '';
+  $('apDefault').textContent = n.apPasswordIsDefault ? `The password is still the default, ${n.apPasswordDefault}.` : '';
 }
 
 // ---------------------------------------------------------------- log

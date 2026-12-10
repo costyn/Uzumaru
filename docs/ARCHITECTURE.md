@@ -92,6 +92,23 @@ W5500 (SPI) ── ETH.h / lwIP ──┬─ show_sacn.cpp   UDP 5568, joins 239
 - **Fixture files**, generated from the firmware's lists by `preview` and checked by CI: `DMX_CHART.md`, the QLC+
   `.qxf` and the GDTF (validates against gdtf.xsd).
 
+## Home lamps on Wi-Fi
+
+The Atom S3 home build (`UZUMARU_WIFI`) shares the Show edition's DMX input, settings, web page and firmware updates
+(`UZUMARU_NETWORK`); `wifi_network.cpp` replaces the Ethernet layer behind the same `show_network.h`.
+
+- **Joining:** the saved network (DHCP or a static address), with modem sleep off (it drops sACN multicast). Not joined
+  after 15 s, or none saved: the setup access point (`uzumaru-XXXX`, AP+STA), and the saved network is tried every
+  20 s, except while someone is on the access point (each attempt scans other channels and drops them). Joined and
+  nobody on the access point: it closes.
+- **Setup:** the web installer's Improv step (`improv.cpp`, over the USB serial port: device info, a network scan,
+  the network to join; saved only once joined, else the old one comes back), or the page's Network tab (scan, pick,
+  password).
+- **DMX** is off by default. With it on, the knob still works: profile 1 applies only channels that changed, so DMX
+  takes over again with its next change.
+- The Atom Lite (classic ESP32) has no Wi-Fi build yet: FastLED's RMT driver there has no DMA, and Wi-Fi interrupts
+  would likely bring back the green glitches (see TODO.md).
+
 ## Music reactivity (beatsense)
 
 `src/audio.h` is shaped like a beatsense frame (tempo, beat phase, beat-in-bar, levels, onsets, energy, groove).

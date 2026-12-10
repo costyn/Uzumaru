@@ -28,6 +28,9 @@ and on GitHub. Open work: [TODO.md](TODO.md).
 - **10 December:** the Show edition gives itself a link-local address (169.254.x.y) when DHCP doesn't answer, so a
   laptop on the same cable reaches it (owner's idea, after a switch died). At the lamp: 169.254.104.201 from its
   MAC, the status page shows it, the access point stays on alongside.
+- **10 December:** Wi-Fi on the Atom S3 home lamps: Improv setup from the web installer, the setup access point
+  (fallback when the network is gone), network scan, firmware update and DMX (off by default) over Wi-Fi. Confirmed
+  at the lamp, with no LED glitches from Wi-Fi.
 
 ## The 2026 rework (October-November)
 
