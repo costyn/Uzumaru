@@ -100,6 +100,10 @@ Chrome or Edge. Lamps on the network (Show edition, home lamps on Wi-Fi) also up
 [Releases](https://github.com/costyn/Uzumaru/releases) page; `tools/update_web_installer.sh` copies a release to the
 web installer (in costyn.github.io).
 
+Which lamp runs what? `python3 tools/fleet.py` finds the lamps on the network (mDNS) and shows them at
+http://localhost:8001/: firmware version against the latest release, network, DMX input and uptime, with a link to
+each lamp's page. Read-only; lamps on another subnet can be named: `python3 tools/fleet.py 10.0.0.42`.
+
 ## Building
 
 ```

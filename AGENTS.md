@@ -41,6 +41,7 @@ python3 tools/gen_geometry.py > src/geometry.h                   # only if table
 tools/preview/publish.sh ../costyn.github.io                     # refresh the public preview (then commit there)
 tools/wokwi/smoke.sh                                             # Wokwi boot test (needs WOKWI_CLI_TOKEN)
 python3 tools/web_dev.py [--lamp <host>]                          # Show web page at localhost:8000: mock lamp, or a real one's API
+python3 tools/fleet.py [host ...]                                # all lamps on the network at localhost:8001 (read-only)
 ```
 
 - The renderer compiles the real pattern sources against the real FastLED (stub platform) with a simulated clock. Use it

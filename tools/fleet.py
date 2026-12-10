@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""Uzumaru fleet: a read-only overview of the lamps on this network, in the browser.
+
+    python3 tools/fleet.py [--port 8001] [extra-host ...]
+
+Finds the lamps by mDNS (uzumaru-*.local, with macOS's dns-sd or Linux's avahi-browse),
+reads each one's /api/status every few seconds and shows them in one table: version
+(against the latest release on GitHub), board, network, DMX, uptime, with a link to each
+lamp's own page. It never writes to a lamp. Lamps mDNS can't see (another subnet) can be
+given by name or IP. Python standard library only.
+"""
+import argparse
+import concurrent.futures
+import html
+import json
+import platform
+import re
+import shutil
+import socket
+import subprocess
+import threading
+import time
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+POLL_S = 5        # read every lamp's status this often
+DISCOVER_S = 60   # look for new lamps this often
+TIMEOUT_S = 3
+RELEASES = "https://api.github.com/repos/costyn/Uzumaru/releases/latest"
+
+lock = threading.Lock()
+lamps = {}        # name -> {"ip", "status", "error", "seen"}
+latest = {"version": None}
+
+
+def discover_names(seconds=3):
+    """uzumaru-* names advertising a web page over mDNS."""
+    if platform.system() == "Darwin" and shutil.which("dns-sd"):
+        # dns-sd -B never exits by itself: read what it found in a few seconds
+        p = subprocess.Popen(["dns-sd", "-B", "_http._tcp", "local."], stdout=subprocess.PIPE, text=True)
+        time.sleep(seconds)
+        p.terminate()
+        out = p.communicate()[0]
+        return {line.split()[-1] for line in out.splitlines() if " Add " in line and "uzumaru" in line.split()[-1]}
+    if shutil.which("avahi-browse"):
+        out = subprocess.run(["avahi-browse", "-tp", "_http._tcp"], capture_output=True, text=True,
+                             timeout=seconds + 5).stdout
+        return {f.split(";")[3] for f in out.splitlines() if f.count(";") >= 3 and "uzumaru" in f.split(";")[3]}
+    return set()
+
+
+def resolve(name):
+    host = name if "." in name or re.match(r"^\d+\.\d+\.\d+\.\d+$", name) else name + ".local"
+    try:
+        return socket.gethostbyname(host)
+    except OSError:
+        return None
+
+
+def read_status(ip):
+    with urllib.request.urlopen(f"http://{ip}/api/status", timeout=TIMEOUT_S) as r:
+        return json.load(r)
+
+
+def discover(extra):
+    names = discover_names() | set(extra)
+    for name in names:
+        with lock:
+            known = name in lamps and lamps[name].get("ip")
+        if not known:
+            ip = resolve(name)
+            with lock:
+                lamps.setdefault(name, {"status": None, "error": None, "seen": None})["ip"] = ip
+
+
+def poll():
+    with lock:
+        targets = [(n, l["ip"]) for n, l in lamps.items() if l.get("ip")]
+
+    def one(target):
+        name, ip = target
+        try:
+            return name, read_status(ip), None
+        except Exception as e:  # an unreachable lamp is a row, not a crash
+            return name, None, str(getattr(e, "reason", e))
+
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        for name, status, error in pool.map(one, targets):
+            with lock:
+                lamp = lamps[name]
+                lamp["error"] = error
+                if status:
+                    lamp["status"] = status
+                    lamp["seen"] = time.time()
+
+
+def fetch_latest():
+    try:
+        req = urllib.request.Request(RELEASES, headers={"Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            latest["version"] = json.load(r)["tag_name"]
+    except Exception:
+        latest["version"] = None  # offline: no comparison
+
+
+def loop(extra):
+    fetch_latest()
+    last_discover = 0
+    while True:
+        if time.time() - last_discover > DISCOVER_S:
+            discover(extra)
+            last_discover = time.time()
+        poll()
+        time.sleep(POLL_S)
+
+
+def snapshot():
+    with lock:
+        rows = [dict(name=n, **l) for n, l in sorted(lamps.items())]
+    return {"latest": latest["version"], "now": time.time(), "lamps": rows}
+
+
+PAGE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uzumaru fleet</title>
+<style>
+:root{--bg:#0b0c0f;--panel:#121419;--line:#2a2a2e;--text:#d8d6d1;--dim:#a39c91;--accent:#e6a761;--ok:#6fc28f;--bad:#df716d;--warn:#e0b357}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,sans-serif}
+header{display:flex;gap:16px;align-items:baseline;padding:18px 24px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:20px;color:var(--accent);font-weight:600}
+.dim{color:var(--dim)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+main{padding:16px 24px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--dim);font-size:12px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--bad)}.dot.up{background:var(--ok)}
+</style></head><body>
+<header><h1>Uzumaru fleet</h1><span class="dim" id="summary"></span></header>
+<main><table><thead><tr><th>Lamp</th><th>Firmware</th><th>Network</th><th>DMX</th><th>Lamp</th></tr></thead>
+<tbody id="rows"><tr><td colspan="5" class="dim">Looking for lamps…</td></tr></tbody></table></main>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const base = v => (v || '').replace(/^v/, '').split('-')[0];
+function newer(a, b) { // is version a older than release b?
+  const x = base(a).split('.').map(Number), y = base(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i]||0) !== (y[i]||0)) return (x[i]||0) < (y[i]||0);
+  return false;
+}
+function uptime(s){const d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;return(d?d+'d ':'')+(d||h?h+'h ':'')+m+'m'}
+function row(l, latest, now) {
+  const s = l.status, up = s && !l.error;
+  const ip = (s && s.network.ip) || l.ip || '';
+  const lampCell = `<span class="dot ${up?'up':''}"></span><a href="http://${esc(ip || l.name+'.local')}/" target="_blank">${esc(l.name)}</a>
+    <small>${esc(ip)}${up ? '' : ' · ' + (l.error ? esc(l.error) : 'no answer') + (l.seen ? ' · last seen ' + Math.round((now-l.seen)/60) + ' min ago' : '')}</small>`;
+  if (!s) return `<tr><td>${lampCell}</td><td colspan="4" class="dim">–</td></tr>`;
+  const v = s.lamp.version, dev = /-g[0-9a-f]+/.test(v);
+  const verCls = latest && newer(v, latest) ? 'warn' : 'ok';
+  const fw = `<span class="${verCls}">${esc(v)}</span><small>${dev ? 'development build · ' : ''}${verCls==='warn' ? 'update: ' + esc(latest) : 'up to date'}</small>`;
+  const n = s.network;
+  const net = n.wifi
+    ? `Wi-Fi ${esc(n.ssid || '–')}<small>${n.rssi ? n.rssi + ' dBm' : ''}${n.apActive ? ' · setup AP on' : ''}</small>`
+    : `Ethernet ${n.speedMbps ? n.speedMbps + ' Mbit/s' : ''}<small>${n.dhcp ? (n.linkLocal ? 'link-local' : 'DHCP') : 'static'}${n.apActive ? ' · setup AP on' : ''}</small>`;
+  const d = s.dmx;
+  let dmx = '<span class="dim">off</span>';
+  if (d && d.protocol && d.protocol !== 'off') {
+    const live = d.lastPacketAgoMs != null && d.lastPacketAgoMs < 3000;
+    dmx = `${esc(d.protocol)} · ${esc(d.mode)}<small>universe ${d.universe}, address ${d.address}</small>
+      <small>${live ? `<span class="ok">${d.packetsPerSecond} packets/s</span> from ${esc(d.sourceName || d.source)}${d.inControl ? '' : ' · not in control'}` : 'no data'}</small>`;
+  }
+  const lamp = `${esc(s.lamp.board)}<small>up ${uptime(s.lamp.uptimeS)} · brightness ${s.lamp.brightness} · ${Math.round(s.lamp.freeHeap/1024)} KB free</small>`;
+  return `<tr><td>${lampCell}</td><td>${fw}</td><td>${net}</td><td>${dmx}</td><td>${lamp}</td></tr>`;
+}
+async function refresh() {
+  try {
+    const f = await (await fetch('api/fleet', {cache: 'no-store'})).json();
+    const up = f.lamps.filter(l => l.status && !l.error).length;
+    document.getElementById('summary').textContent =
+      `${up} of ${f.lamps.length} answering · latest release ${f.latest || 'unknown (offline?)'}`;
+    if (f.lamps.length) document.getElementById('rows').innerHTML = f.lamps.map(l => row(l, f.latest, f.now)).join('');
+  } catch (e) { document.getElementById('summary').textContent = 'fleet.py is not running'; }
+}
+refresh(); setInterval(refresh, 3000);
+</script></body></html>
+"""
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.startswith("/api/fleet"):
+            body, kind = json.dumps(snapshot()).encode(), "application/json"
+        elif self.path in ("/", "/index.html"):
+            body, kind = PAGE.encode(), "text/html; charset=utf-8"
+        else:
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass  # quiet
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--port", type=int, default=8001)
+    ap.add_argument("hosts", nargs="*", help="lamps mDNS can't find: names or IP addresses")
+    args = ap.parse_args()
+    threading.Thread(target=loop, args=(args.hosts,), daemon=True).start()
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    print(f"Uzumaru fleet at http://localhost:{args.port}/ (Ctrl-C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()
