@@ -18,30 +18,29 @@
 HostSerial Serial;
 
 static uint32_t s_nowMs = 0;
+#ifndef HOST_INJECT_TIME // FastLED 3.10+ has its own, running on the injected clock (main())
 extern "C" uint32_t millis(void) { return s_nowMs; }
 extern "C" uint32_t micros(void) { return s_nowMs * 1000; }
 extern "C" void pinMode(uint8_t, uint8_t) {}
-extern "C" void delay(int ms) { s_nowMs += ms; }
 extern "C" void yield(void) {}
+#endif
+extern "C" void delay(int ms) { s_nowMs += ms; }
 
-// FastLED 3.10+ routes beat8/beatsin8/... through fl::millis() ->
-// fl::platforms::millis(), which its stub platform implements with the wall
-// clock.  Override those two so every time source follows the simulated clock
-// (the link step uses --allow-multiple-definition; this object comes first).
-namespace fl
-{
-namespace platforms
-{
-uint32_t millis() { return s_nowMs; }
-uint32_t micros() { return s_nowMs * 1000; }
-} // namespace platforms
-} // namespace fl
+// FastLED 3.10+ routes beat8/beatsin8/... through fl::millis(), which its stub
+// platform answers with the wall clock: main() injects the simulated one (build.sh
+// sets HOST_INJECT_TIME for those versions).
+#ifdef HOST_INJECT_TIME
+#include "fl/stl/chrono.h"
+#endif
 
 #include HOST_GLOBALS
 #include "selftest.inc"
 
 int main(int argc, char **argv)
 {
+#ifdef HOST_INJECT_TIME
+    fl::inject_time_provider([]() -> fl::u32 { return s_nowMs; });
+#endif
     if (argc < 2)
     {
         fprintf(stderr, "usage: %s --list | <pattern> [seconds] [palette] [frame-ms] [stride] [speed]\n", argv[0]);

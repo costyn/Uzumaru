@@ -31,6 +31,8 @@ and on GitHub. Open work: [TODO.md](TODO.md).
 - **10 December:** Wi-Fi on the Atom S3 home lamps: Improv setup from the web installer, the setup access point
   (fallback when the network is gone), network scan, firmware update and DMX (off by default) over Wi-Fi. Confirmed
   at the lamp, with no LED glitches from Wi-Fi.
+- **10 December:** the desktop renderer links on macOS too (no more GNU ld `--allow-multiple-definition`): with
+  FastLED 3.10+ the simulated clock is injected behind `fl::millis()`; it builds with the Atom Lite env's FastLED.
 
 ## The 2026 rework (October-November)
 

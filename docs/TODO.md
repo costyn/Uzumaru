@@ -92,9 +92,6 @@ automatic; v3.1.0 was the first (9 December).
 - **P3 🔦 Web installer on the other lamps:** https://costyn.github.io/esp-web-tools/ installed 3.1.1 on an Atom
   Lite (owner, 9 December). Still to try: an Atom S3 home lamp, and a Show lamp (are its settings kept). A new
   release goes there by hand: `tools/update_web_installer.sh <version> ../costyn.github.io`, then commit there.
-- **The desktop renderer only links on Linux:** `build.sh` links with GNU ld's `--allow-multiple-definition` (our clock
-  and FastLED's stub both define the time functions). On the owner's Mac the self-tests can only run in a hand-made
-  harness. Fix: leave FastLED's stub clock out of the link instead of overriding it.
 - **`conventional-changelog-conventionalcommits` pinned to ^9** (package.json): 10.x needs
   conventional-changelog-writer 9, but `@semantic-release/release-notes-generator` 14.1.1 brings writer 8, and the
   first release run failed on it ("Missing helper"). Unpin when release-notes-generator moves to writer 9 (check with
