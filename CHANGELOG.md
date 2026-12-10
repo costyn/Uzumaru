@@ -1,3 +1,14 @@
+## [3.1.2](https://github.com/costyn/Uzumaru/compare/v3.1.1...v3.1.2) (2026-12-10)
+
+### Bug Fixes
+
+* glitch-free LED output on the Atom S3, bootable full images ([1ef949b](https://github.com/costyn/Uzumaru/commit/1ef949b573576dd32accf48b020c6cbd136937c4))
+## Installing
+
+- **Show edition:** upload `uzumaru-show-3.1.2.bin` on the lamp's web page (System tab, Firmware update, or `http://<lamp>/update`).
+- **Home lamps** (no network updates): flash `uzumaru-atoms3-3.1.2-full.bin` (Atom S3 Lite) or `uzumaru-atomlite-3.1.2-full.bin` (Atom Lite) over USB at address 0, e.g. `esptool.py write_flash 0x0 uzumaru-atoms3-3.1.2-full.bin`, or build from source with PlatformIO.
+- `checksums.txt`: SHA-256 of every file.
+
 ## [3.1.1](https://github.com/costyn/Uzumaru/compare/v3.1.0...v3.1.1) (2026-12-09)
 
 ### Bug Fixes
