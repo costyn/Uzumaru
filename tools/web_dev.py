@@ -56,7 +56,7 @@ def mock_status():
         "lamp": {"version": "v1.0.0-mock", "board": "M5Stack Atom S3 Lite (Show) [mock]", "built": "mock", "uptimeS": int(time.time() - STARTED),
                  "freeHeap": 201000 + random.randint(-2000, 2000), "brightness": 100},
         "network": {"hostname": n["hostname"] or n["hostnameNow"], "linkUp": True, "speedMbps": 100,
-                    "fullDuplex": True, "fixedLink": False, "dhcp": n["dhcp"],
+                    "fullDuplex": True, "fixedLink": False, "linkLocal": False, "dhcp": n["dhcp"],
                     "ip": "192.168.1.73" if n["dhcp"] else n["ip"], "subnet": "255.255.255.0",
                     "gateway": "192.168.1.1", "dns": "192.168.1.1", "mac": "A8:03:2A:6E:67:C9",
                     "apActive": False, "apIp": "", "apClients": 0},

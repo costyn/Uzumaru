@@ -12,6 +12,8 @@
 
 #define AP_AFTER_DOWN_MS 10000 // Ethernet down this long: start the setup access point
 #define LINK_MODE_SWITCH_S 5   // no link this long: try the other link mode
+#define LINK_LOCAL_AFTER_S 15  // DHCP, link up, no answer this long: a link-local address
+#define DHCP_RETRY_S 300       // on a link-local address: ask DHCP again this often
 
 static SPIClass s_ethSPI(HSPI); // a dedicated SPI bus for the W5500
 static volatile bool s_linkUp = false;
@@ -22,6 +24,12 @@ static bool s_fixedLink = false; // false: auto-negotiate; true: fixed 100 Mbit 
 static uint8_t s_noLinkSeconds = 0;
 static uint32_t s_downSinceMs = 0; // when Ethernet (link + address) was last lost, 0 = up
 static bool s_apActive = false;
+// A self-assigned 169.254.x.y address (RFC 3927, without its conflict check: one lamp per
+// cable is the use case), so a laptop on the same cable reaches the lamp. lwIP's AutoIP
+// would do this, but Arduino-ESP32's prebuilt IDF has it compiled out.
+static bool s_linkLocal = false;
+static uint16_t s_noAddressSeconds = 0;
+static uint16_t s_linkLocalSeconds = 0;
 
 static uint32_t hostOrder(const IPAddress &ip)
 {
@@ -47,7 +55,8 @@ static void onNetworkEvent(arduino_event_id_t event, arduino_event_info_t)
         logPrintf("%s: %s: link up\n", timeToString().c_str(), SGN);
         break;
     case ARDUINO_EVENT_ETH_GOT_IP:
-        logPrintf("%s: %s: %s IP %s\n", timeToString().c_str(), SGN, g_netSettings.dhcp ? "got" : "static",
+        logPrintf("%s: %s: %s IP %s\n", timeToString().c_str(), SGN,
+                  s_linkLocal ? "link-local" : g_netSettings.dhcp ? "got" : "static",
                   ETH.localIP().toString().c_str());
         break;
     case ARDUINO_EVENT_ETH_DISCONNECTED:
@@ -173,16 +182,52 @@ static void stopAccessPoint()
     logPrintf("%s: network: Ethernet is back, setup access point stopped\n", timeToString().c_str());
 }
 
+// 169.254.1.0 - 169.254.254.255, from the MAC, so a lamp keeps its address from boot to boot
+static void startLinkLocal()
+{
+    uint8_t mac[6];
+    ETH.macAddress(mac);
+    IPAddress ip(169, 254, 1 + mac[4] % 254, mac[5]);
+    s_linkLocal = ETH.config(ip, IPAddress(0, 0, 0, 0), IPAddress(255, 255, 0, 0));
+    s_linkLocalSeconds = 0;
+    logPrintf("%s: network: no DHCP answer for %u s: link-local address %s%s (http://%s.local/ from a computer on "
+              "the same cable)\n",
+              timeToString().c_str(), LINK_LOCAL_AFTER_S, ip.toString().c_str(), s_linkLocal ? "" : " FAILED",
+              s_hostname);
+}
+
+static void backToDhcp(const char *why)
+{
+    s_linkLocal = false;
+    s_noAddressSeconds = 0;
+    ETH.config(IPAddress(0, 0, 0, 0)); // 0.0.0.0: DHCP again
+    logPrintf("%s: network: %s, asking DHCP again\n", timeToString().c_str(), why);
+}
+
 void networkTick()
 {
+    if (s_linkLocal)
+    {
+        // Plugged into another network (the link went down), or the DHCP server may be back
+        if (!s_linkUp)
+            backToDhcp("link down");
+        else if (++s_linkLocalSeconds >= DHCP_RETRY_S)
+            backToDhcp("link-local for a while");
+    }
     const bool up = networkEthernetIp() != 0;
-    if (up)
+    if (up && !s_linkLocal)
     {
         s_downSinceMs = 0;
         s_noLinkSeconds = 0;
+        s_noAddressSeconds = 0;
         s_waitingLogged = false;
         if (s_apActive)
             stopAccessPoint();
+        startMdns();
+        return;
+    }
+    if (up) // link-local: reachable over the cable; the access point stays for everyone else
+    {
         startMdns();
         return;
     }
@@ -194,6 +239,11 @@ void networkTick()
     if (s_linkUp || ETH.linkUp())
     {
         s_noLinkSeconds = 0;
+        if (g_netSettings.dhcp && ++s_noAddressSeconds >= LINK_LOCAL_AFTER_S)
+        {
+            startLinkLocal();
+            return;
+        }
         if (!s_waitingLogged)
             logPrintf("%s: network: link up (%u Mbit/s, %s duplex, %s), waiting for %s\n", timeToString().c_str(),
                       ETH.linkSpeed(), ETH.fullDuplex() ? "full" : "half", s_fixedLink ? "fixed" : "auto-negotiated",
@@ -201,6 +251,7 @@ void networkTick()
         s_waitingLogged = true;
         return; // no IP: the DHCP server, or the INT pin (incoming packets are signalled on it)
     }
+    s_noAddressSeconds = 0;
     // No link for LINK_MODE_SWITCH_S: try the other link mode. Some ports never
     // finish auto-negotiation with the W5500 (a FRITZ!Box 7590 here) but link at
     // a fixed speed; half duplex, because a port that auto-negotiates and sees a
@@ -223,6 +274,7 @@ NetStatus networkStatus()
         s.fullDuplex = ETH.fullDuplex();
     }
     s.fixedLink = s_fixedLink;
+    s.linkLocal = s_linkLocal;
     s.ip = networkEthernetIp();
     if (s.ip)
     {

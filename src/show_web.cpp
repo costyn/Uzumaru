@@ -126,6 +126,7 @@ static void sendStatus(AsyncWebServerRequest *request)
     net["fullDuplex"] = n.fullDuplex;
     net["fixedLink"] = n.fixedLink;
     net["dhcp"] = g_netSettings.dhcp;
+    net["linkLocal"] = n.linkLocal;
     net["ip"] = n.ip ? ipText(n.ip) : "";
     net["subnet"] = n.ip ? ipText(n.subnet) : "";
     net["gateway"] = n.ip ? ipText(n.gateway) : "";

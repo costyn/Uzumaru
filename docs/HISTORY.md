@@ -25,6 +25,9 @@ and on GitHub. Open work: [TODO.md](TODO.md).
   keeps the bootloader's settings). Random green LEDs when turning the knob quickly on an S3 home lamp: FastLED's RMT
   driver (no DMA) underran. Its SPI driver crashed (heap corruption) and its I2S driver needs PSRAM; our own RMT
   output with DMA fixed it at the lamp ("buttery smooth"). The Show lamp hadn't shown the glitches.
+- **10 December:** the Show edition gives itself a link-local address (169.254.x.y) when DHCP doesn't answer, so a
+  laptop on the same cable reaches it (owner's idea, after a switch died). At the lamp: 169.254.104.201 from its
+  MAC, the status page shows it, the access point stays on alongside.
 
 ## The 2026 rework (October-November)
 

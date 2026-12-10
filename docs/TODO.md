@@ -72,10 +72,10 @@ automatic; v3.1.0 was the first (9 December).
 - **P2 Upload the current GDTF to GDTF Share** (owner): Share has the first version; the repo's lists sACN too.
 - **P2 Combined mode:** profile 1 + pixels (+ a pixel-mix channel); decide how modes switch.
 - **P3 Recovery from a wrong static address without unplugging:** the access point only starts when Ethernet is down,
-  and on PoE that means a PoE injector with its LAN side unplugged, or USB power. Idea: also open the access point for
-  the first minutes after boot when a static address is set.
+  and on PoE that means a PoE injector with its LAN side unplugged, or USB power. Idea: also open the access point for the first minutes after boot when a static address is set.
 - **P3 DMX on the home lamp over Wi-Fi** (sACN/Art-Net): the control layer keeps it a small step.
 - **P3 sACN universe discovery** (E1.31 section 8) so desks list the lamp, as Art-Net's ArtPoll does.
+
 
 ## Show edition: misc features
 - a config option to configure the animation orientation, in case it's mounted upside down or sideways: rotate 0, 90, 180, 270. Some patterns (digital rain, fire) are "gravity" oriented.

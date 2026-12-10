@@ -133,7 +133,7 @@ async function refresh() {
   const link = n.linkUp
     ? `up, ${n.speedMbps} Mbit/s ${n.fullDuplex ? 'full' : 'half'} duplex${n.fixedLink ? ' (fixed)' : ''}`
     : '<span style="color:var(--bad)">down</span>';
-  const how = n.dhcp ? 'DHCP' : 'static';
+  const how = n.linkLocal ? 'link-local: no DHCP answer' : n.dhcp ? 'DHCP' : 'static';
   const address = n.ip ? `${n.ip} (${how})` : n.linkUp ? `waiting for ${n.dhcp ? 'DHCP' : 'the address'}` : 'none';
   dl($('stNet'), [
     ['Link', link],

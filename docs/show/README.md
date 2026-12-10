@@ -130,6 +130,12 @@ password `uzumaru-show` until changed), with the web page at `http://192.168.4.1
 back. A wrong static address leaves the link up, so the access point won't start on its own: power the lamp without
 network data (a PoE injector with its LAN side unplugged, or USB power) and wait 10 seconds.
 
+**Straight to a laptop.** With DHCP on and no DHCP server answering for 15 seconds (a cable straight to a laptop, or
+a network without one), the lamp gives itself a link-local address, 169.254.x.y, as computers do. A laptop on the same
+cable does the same, so the web page opens at `http://uzumaru-show-XXXX.local/`, and sACN works over it too. The setup
+access point stays on meanwhile. The lamp asks DHCP again when the cable is plugged into another network, and every
+5 minutes.
+
 ## Settings and pixel mode
 
 - **Profile 1** (default): the 10 channels in `DMX_CHART.md`.

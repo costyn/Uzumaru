@@ -66,7 +66,8 @@ W5500 (SPI) ── ETH.h / lwIP ──┬─ show_sacn.cpp   UDP 5568, joins 239
 
 - **Network** (`show_network.cpp`): the core's `ETH.h` with `ETH_PHY_W5500`, so lwIP does the TCP/IP (never
   `Ethernet.h`: it uses the W5500's own stack and fails silently on the ESP32). The INT pin is needed (DHCP replies
-  get lost without it). DHCP or a static address; hostname `uzumaru-show-XXXX` (last MAC bytes) unless set. The link
+  get lost without it). DHCP or a static address, and a link-local 169.254.x.y address when
+  DHCP doesn't answer for 15 s (by hand: lwIP's AutoIP is compiled out of the core); hostname `uzumaru-show-XXXX` (last MAC bytes) unless set. The link
   auto-negotiates and falls back to fixed 100 Mbit half duplex after 5 s without a link (a FRITZ!Box 7590 port never
   finished auto-negotiation with the module). The Wi-Fi radio is off except for the setup access point, which starts
   after 10 s without Ethernet and stops when it returns.
