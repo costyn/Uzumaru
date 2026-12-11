@@ -1,3 +1,14 @@
+## [3.6.0](https://github.com/costyn/Uzumaru/compare/v3.5.0...v3.6.0) (2026-12-11)
+
+### Features
+
+* Control tab, the lamp's own control page over a websocket ([af108cf](https://github.com/costyn/Uzumaru/commit/af108cf2b2a2c55d0f0e37886c17c775e3f987e0))
+## Installing
+
+- **Show edition:** upload `uzumaru-show-3.6.0.bin` on the lamp's web page (System tab, Firmware update, or `http://<lamp>/update`).
+- **Home lamps** (no network updates): flash `uzumaru-atoms3-3.6.0-full.bin` (Atom S3 Lite) or `uzumaru-atomlite-3.6.0-full.bin` (Atom Lite) over USB at address 0, e.g. `esptool.py write_flash 0x0 uzumaru-atoms3-3.6.0-full.bin`, or build from source with PlatformIO.
+- `checksums.txt`: SHA-256 of every file.
+
 ## [3.5.0](https://github.com/costyn/Uzumaru/compare/v3.4.0...v3.5.0) (2026-12-10)
 
 ### Features
