@@ -102,7 +102,7 @@ web installer (in costyn.github.io).
 
 Which lamp runs what? `python3 tools/fleet.py` finds the lamps on the network (mDNS) and shows them at
 http://localhost:8001/: firmware version against the latest release, network, DMX input and uptime, with a link to
-each lamp's page. Read-only; lamps on another subnet can be named: `python3 tools/fleet.py 10.0.0.42`.
+each lamp's page, above a meadow with a flower for each lamp. Read-only; lamps on another subnet can be named: `python3 tools/fleet.py 10.0.0.42`.
 
 ## Building
 

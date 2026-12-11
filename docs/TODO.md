@@ -65,6 +65,7 @@ automatic; v3.1.0 was the first (9 December).
   - **Previews follow the renders:** after adding or changing patterns, regenerate `web/thumbs.json` and run
     `publish.sh` (AGENTS.md), or the tab shows older renders or the approximate look.
   - **Autoplay/Paused for palettes** too, like the pattern one (owner): the palette row has "Auto" as a swatch now.
+  - patterns without palettes should have the palettes grayed out/disabled so it's clear tapping a palette doesn't do anything
   Later: favourites or a personal playlist; a page for all lamps at once.
 - **P3 Multi-lamp light show** over sACN on the home lamps.
 
@@ -72,7 +73,6 @@ automatic; v3.1.0 was the first (9 December).
 - existing pattern fixes:
   - ripples has too many ripples. less ripples would be better; they need to be slightly brighter. Also reversing the animation has no effect... might be cool if they go backwards? 
   - or we could try, a static gradient palette as background, and the ripples only brightnen the leds; instead of different color ripples 
-  - patterns without palettes should have the palettes grayed out/disabled so it's clear tapping a palette doesn't do anything
 - scrolling through patterns quickly feels janky. sometimes it jumps quickly between patterns, and sometimes its stuck on crossfading. the "do not crossfade" threshold needs to be longer.
 
 

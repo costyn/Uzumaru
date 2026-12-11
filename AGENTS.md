@@ -42,7 +42,7 @@ tools/preview/publish.sh ../costyn.github.io                     # refresh the p
 tools/wokwi/smoke.sh                                             # Wokwi boot test (needs WOKWI_CLI_TOKEN)
 python3 tools/web_dev.py [--lamp <host>]                          # Show web page at localhost:8000: mock lamp, or a real one's API
 python3 tools/preview/make_preview.py thumbs web/thumbs.json    # the Control tab's pattern frames, after pattern changes
-python3 tools/fleet.py [host ...]                                # all lamps on the network at localhost:8001 (read-only)
+python3 tools/fleet.py [host ...]                                # the meadow: all lamps on the network at localhost:8001 (read-only)
 UZUMARU_OTA_HOST=uzumaru-87cc.local pio run -e m5stack_atomlite_s3_ota -t upload   # over the network (also _atomlite_ota, _atoms3_show_ota)
 ```
 
