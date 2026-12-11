@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uzumaru</title>
+<style>
+:root{--bg:#0b0c0f;--card:#121419;--line:#1d1f24;--ink:#d8d6d1;--mute:#a39c91;--faint:#6d675e;--amber:#e6a761;--cyan:#7fcbd3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:var(--amber)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.app{max-width:440px;margin:0 auto;padding-bottom:24px}
+.top{display:flex;align-items:center;gap:10px;padding:16px 20px 10px}
+.top b{font-size:17px;font-weight:600}
+.host{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:#6fc28f}
+.tabs{display:flex;gap:2px;padding:0 12px;overflow-x:auto;font-size:13px}
+.tabs a{padding:6px 10px;color:var(--mute);text-decoration:none;border-radius:8px}
+.tabs a.on{background:var(--card);color:var(--amber)}
+.ban{margin:12px 16px 0;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid #3a3731;font-size:13px}
+.ban[hidden]{display:none}
+.pet{position:relative;max-width:340px;margin:6px auto 0;aspect-ratio:340/300}
+.pet canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.lab{position:absolute;top:8px;display:flex;flex-direction:column;pointer-events:none}
+.lab.r{right:4px;align-items:flex-end}.lab.l{left:4px}
+.k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.lab b{font-size:20px;font-weight:300}.l b{color:var(--amber)}.r b{color:var(--cyan)}
+.now{display:flex;align-items:center;gap:12px;padding:12px 20px 6px;border-top:1px solid var(--line);margin-top:8px}
+.now div{flex:1;min-width:0;display:flex;flex-direction:column}
+.now b{font-weight:400;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.now span{font-size:12px;color:var(--mute)}
+.chip{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #2a2721;color:var(--mute);font-size:13px}
+.chip:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.chip.on{border-color:var(--amber);color:var(--amber)}
+h3{margin:0;padding:16px 20px 6px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:6px;overflow-y:auto;padding:0 20px}
+.p{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);font-size:13px;text-align:left;min-width:0}
+.p i{font-style:normal;color:#5e5c59;font-size:11px;width:16px}
+.p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q{display:flex;flex-direction:column;gap:5px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:12px;text-align:left;min-width:0}
+.q i{height:8px;border-radius:4px}
+.on.p,.on.q{border-color:var(--amber)}.on.p{background:var(--card);color:var(--amber)}
+.off{opacity:.4;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header class="top"><b>Uzumaru</b><span class="host"><span id="host"></span><i class="dot" id="conn"></i></span></header>
+<nav class="tabs"><a class="on" href="#">Control</a><a href="#status">Status</a><a href="#dmx">DMX</a><a href="#network">Network</a><a href="#log">Log</a></nav>
+<div class="ban" id="ban" hidden></div>
+<div class="pet"><canvas id="cv"></canvas>
+<div class="lab l"><span class="k">Light</span><b id="vb"></b></div>
+<div class="lab r"><span class="k">Speed</span><b id="vs"></b></div></div>
+<div id="ui">
+<div class="now"><div><b id="pn"></b><span id="ps"></span></div><button class="chip" id="au"></button></div>
+<h3 class="k">Pattern</h3><div class="g" id="pg" style="max-height:200px"></div>
+<h3 class="k">Palette</h3><div class="g" id="lg" style="max-height:160px"></div>
+</div>
+</div>
+<script>
+// Endpoints are placeholders, match to firmware. Same state shape as the full app.
+var $=function(i){return document.getElementById(i)},P=[],L=[],S=null,F=0,last=Date.now(),hold={},pend={},tm=0,ctx,T=Math.PI*2;
+$('host').textContent=location.host||'lamp';
+function get(w){return fetch('/api/'+w,{cache:'no-store'}).then(function(r){if(!r.ok)throw r;return r.json()})}
+function set(o){var n=Date.now();for(var k in o){S[k]=o[k];hold[k]=n;pend[k]=o[k]}if(!tm)tm=setTimeout(function(){tm=0;var b=pend;pend={};fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).catch(function(){})},150);draw();ui()}
+function poll(){get('state').then(function(n){F=0;last=Date.now();var t=Date.now();for(var k in n)if(!(hold[k]&&t-hold[k]<1500))S[k]=n[k];draw();ui()}).catch(function(){F++;ui()})}
+function pc(s,x){x=x*255;var i=0;while(i<s.length-2&&x>s[i+1][0])i++;var a=s[i],b=s[i+1],f=Math.min(1,Math.max(0,(x-a[0])/((b[0]-a[0])||1)));return[a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f]}
+function grad(s){return'linear-gradient(90deg,'+s.map(function(q){return'rgb('+q[1]+','+q[2]+','+q[3]+') '+Math.round(q[0]/2.55)+'%'}).join(',')+')'}
+function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.fill()}
+function ring(x,y,r,c){ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.stroke()}
+function size(){var c=$('cv'),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;ctx=c.getContext('2d');ctx.setTransform(d*r.width/340,0,0,d*r.height/300,0,0);draw()}
+function draw(){if(!S||!ctx)return;ctx.clearRect(0,0,340,300);var g=F>=3,st=L[S.pal]&&L[S.pal].stops,k=S.power?.25+.75*S.bri/250:.05,i,u,a,x,y,c,r;
+for(i=0;i<256;i++){u=Math.sqrt(i+.5)/16;a=i*2.39996323;r=92*(.028+.018*u);x=170+Math.cos(a)*u*92;y=150+Math.sin(a)*u*92;
+if(g||!st){ctx.strokeStyle='#2e2b26';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.stroke();continue}
+c=pc(st,u*.85);dot(x,y,r,'rgb('+(c[0]*k+18*(1-k)|0)+','+(c[1]*k+16*(1-k)|0)+','+(c[2]*k+14*(1-k)|0)+')')}
+var bf=(S.bri-1)/249,sv=S.spd/.4,A=g?'#3a3731':'#e6a761',C=g?'#3a3731':'#7fcbd3';
+for(i=0;i<31;i++){u=i/30;var z=1.4+4.6*Math.sin(Math.PI*u),s=-70+140*u,pv=-s/70;
+a=(110+140*u)*Math.PI/180;dot(170+128*Math.cos(a),150+128*Math.sin(a),z,u<=bf&&S.power?A:'#24221d');
+a=s*Math.PI/180;dot(170+128*Math.cos(a),150+128*Math.sin(a),z,(sv>=0?pv>=0&&pv<=sv+.001:pv<=0&&pv>=sv-.001)?C:'#24221d')}
+if(g)return;a=(110+140*bf)*Math.PI/180;ring(170+128*Math.cos(a),150+128*Math.sin(a),11,A);a=-sv*70*Math.PI/180;ring(170+128*Math.cos(a),150+128*Math.sin(a),11,C)}
+function ui(){if(!S)return;var g=F>=3,b=$('ban'),i;$('conn').style.background=g?'#df716d':'#6fc28f';$('ui').className=g?'off':'';
+b.hidden=!(g||S.dmx);b.textContent=g?"The lamp isn't answering (last heard "+Math.round((Date.now()-last)/1000)+' s ago). Still trying.':S.dmx?'A lighting desk is in control. A change here holds until the desk changes that setting.':'';
+$('vb').textContent=S.power?Math.round(S.bri/2.5)+'%':'off';$('vs').textContent=(S.spd>0?'+':S.spd<0?'−':'')+Math.abs(S.spd).toFixed(2);
+$('pn').textContent=P[S.pat]||'';$('ps').textContent=g?'last known':S.autoplay?'next pattern in '+Math.floor(S.next/60)+':'+('0'+S.next%60).slice(-2):'stays until you change it';
+$('au').className='chip'+(S.autoplay?' on':'');$('au').textContent=S.autoplay?'Autoplay':'Paused';
+var pe=$('pg').children;for(i=0;i<pe.length;i++)pe[i].classList.toggle('on',i===S.pat);
+var le=$('lg').children;for(i=0;i<le.length;i++)le[i].classList.toggle('on',i?!S.palAuto&&i-1===S.pal:S.palAuto)}
+function build(){P.forEach(function(n,k){var b=document.createElement('button');b.className='p';b.innerHTML='<i>'+(k+1)+'</i><span></span>';b.lastChild.textContent=n;b.onclick=function(){set({pat:k,autoplay:false,power:true})};$('pg').append(b)});
+function q(n,gr,fn){var b=document.createElement('button');b.className='q';b.innerHTML='<i style="background:'+gr+'"></i><span></span>';b.lastChild.textContent=n;b.onclick=fn;$('lg').append(b)}
+q('Automatic','linear-gradient(90deg,#b31600,#ff6800,#e2a,#00c8e0,#00ff60)',function(){set({palAuto:true})});
+L.forEach(function(p,k){q(p.name,grad(p.stops),function(){set({pal:k,palAuto:false})})});
+$('au').onclick=function(){set({autoplay:!S.autoplay,next:123})}}
+function drag(){var c=$('cv'),st=null;function pos(e){var r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*340/r.width,y:(e.clientY-r.top)*300/r.height}}
+function mv(p){if(st.tap){if(Math.hypot(p.x-st.x,p.y-st.y)>12)st.tap=0;return}var d=(Math.atan2(p.y-150,p.x-170)*180/Math.PI+360)%360;
+if(st.s<0)set({bri:Math.round(1+249*Math.max(0,Math.min(1,(d-110)/140))),power:true});else{var s=d>=180?d-360:d;set({spd:Math.round(Math.max(-1,Math.min(1,-s/70))*40)/100})}}
+c.onpointerdown=function(e){if(F>=3)return;c.setPointerCapture(e.pointerId);var p=pos(e),dx=p.x-170;st=Math.hypot(dx,p.y-150)<80?{tap:1,x:p.x,y:p.y}:{s:dx};if(!st.tap)mv(p)};
+c.onpointermove=function(e){if(st)mv(pos(e))};c.onpointerup=c.onpointercancel=function(){if(st&&st.tap)set({power:!S.power});st=null}}
+Promise.all([get('patterns'),get('palettes'),get('state')]).then(function(r){P=r[0];L=r[1];S=r[2];build();drag();size();ui();new ResizeObserver(size).observe($('cv'));setInterval(poll,1000)}).catch(function(){F=3;$('ban').hidden=false;$('ban').textContent="Couldn't reach the lamp. Reload to try again."});
+</script>
+</body>
+</html>

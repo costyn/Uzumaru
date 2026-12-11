@@ -52,14 +52,27 @@ automatic; v3.1.0 was the first (9 December).
 - **P2 🔦 Home lamps on Wi-Fi, still to try:** sACN/Art-Net over Wi-Fi together with the knob (pickup).
 - **P2 Atom Lite flash is ~92% full** with Wi-Fi (1.25 MB app slot). The control page may need a bigger slot
   (`min_spiffs` partitions), which takes one full USB install from the web installer.
-- **P3 Web page: control the lamp** (brightness, speed, pattern, palette; turn patterns off; playlists), designed by
-  the owner first. Then a page for all lamps at once.
+- **P1 🔦 Web page: control the lamp** (branch `control-page`). The design is in `docs/design/control-page/` (read
+  its README first). Built on the branch: the firmware API (`web_control.cpp`: the websocket `/ws`, `GET/POST
+  /api/state`, `/api/patterns`, `/api/palettes`, through `controls.h`); the Control tab (`web/control.js`, from
+  `prototype.html`; built in, gzipped with the rest of the page), previews from real renders; the mock in
+  `tools/web_dev.py` (`--desk`). To do:
+  - **At the lamp:** polling was replaced by the websocket `/ws` (owner, 11 December: requests piled up, lag, the
+    full app couldn't pick patterns). On the Show lamp: smooth (owner); two sockets see a change in 30-45 ms.
+    Still to see: knob changes on a home lamp. Drag brightness and speed, tap for off/on, patterns, palettes, autoplay, tint, towards white, crossfade
+    time; with a desk sending, that a change holds until the desk moves that channel. "Off" is brightness 0: a knob
+    turn then starts from the bottom, not from the level before (fine? or should the knob go back to that level).
+  - **Previews follow the renders:** after adding or changing patterns, regenerate `web/thumbs.json` and run
+    `publish.sh` (AGENTS.md), or the tab shows older renders or the approximate look.
+  - **Autoplay/Paused for palettes** too, like the pattern one (owner): the palette row has "Auto" as a swatch now.
+  Later: favourites or a personal playlist; a page for all lamps at once.
 - **P3 Multi-lamp light show** over sACN on the home lamps.
 
 ## Firmware: bugs and fixes
 - existing pattern fixes:
   - ripples has too many ripples. less ripples would be better; they need to be slightly brighter. Also reversing the animation has no effect... might be cool if they go backwards? 
   - or we could try, a static gradient palette as background, and the ripples only brightnen the leds; instead of different color ripples 
+  - patterns without palettes should have the palettes grayed out/disabled so it's clear tapping a palette doesn't do anything
 - scrolling through patterns quickly feels janky. sometimes it jumps quickly between patterns, and sometimes its stuck on crossfading. the "do not crossfade" threshold needs to be longer.
 
 
@@ -98,6 +111,9 @@ automatic; v3.1.0 was the first (9 December).
   a dry run: `npx semantic-release --dry-run --no-ci` on a checkout of `main`, Node >= 26.13).
 - **`artnet_send.py` and `artnet_demo.py` also send sACN** (`--sacn`) but keep their names, to avoid churn in the
   docs. Rename to `dmx_send.py` / `dmx_demo.py` some time.
+- **Seven palettes keep their cpt-city source names** (`Coral_reef_gp`...; `paletteNames` in `palettes.cpp`): the
+  DMX macro list (`gMacroNames`, `show_profile.cpp`) finds palettes by these names, so the Control tab tidies them
+  for display (`paletteName()` in `web/control.js`). Rename them in both lists at once some time (macro numbers stay).
 - **`show_*` names for code both editions use** (`show_web.cpp`, `show_settings.cpp`, `show_dmx.cpp`...), kept
   when home lamps got Wi-Fi to avoid churn. Rename to `net_*` some time.
 - **`selftest.inc` is ~900 lines** mixing tests with the chart, QLC+ and GDTF generators. Split the generators out.

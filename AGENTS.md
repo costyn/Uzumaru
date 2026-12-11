@@ -41,6 +41,7 @@ python3 tools/gen_geometry.py > src/geometry.h                   # only if table
 tools/preview/publish.sh ../costyn.github.io                     # refresh the public preview (then commit there)
 tools/wokwi/smoke.sh                                             # Wokwi boot test (needs WOKWI_CLI_TOKEN)
 python3 tools/web_dev.py [--lamp <host>]                          # Show web page at localhost:8000: mock lamp, or a real one's API
+python3 tools/preview/make_preview.py thumbs web/thumbs.json    # the Control tab's pattern frames, after pattern changes
 python3 tools/fleet.py [host ...]                                # all lamps on the network at localhost:8001 (read-only)
 UZUMARU_OTA_HOST=uzumaru-87cc.local pio run -e m5stack_atomlite_s3_ota -t upload   # over the network (also _atomlite_ota, _atoms3_show_ota)
 ```
@@ -59,7 +60,9 @@ UZUMARU_OTA_HOST=uzumaru-87cc.local pio run -e m5stack_atomlite_s3_ota -t upload
   trigger CI. Markdown-only changes don't run it. `.github/workflows/wokwi.yml` (run by hand) boots the Atom Lite build in Wokwi when the `WOKWI_CLI_TOKEN` secret is set (it
   isn't yet: the owner can't set secrets from the iOS app). Wokwi has no part for the encoder.
 - When patterns change, refresh the public preview with `publish.sh` and propose the Pages change on a branch of
-  costyn/costyn.github.io (it is the owner's live site; don't push its `main` without asking).
+  costyn/costyn.github.io (it is the owner's live site; don't push its `main` without asking). The Control tab
+  plays those clips, and its built-in frames come from `web/thumbs.json`: regenerate that too (`make_preview.py
+  thumbs`, above). Keep these chores out of the owner's way: do them, and mention them in one line at most.
 
 ## Code layout and conventions
 
@@ -74,8 +77,9 @@ UZUMARU_OTA_HOST=uzumaru-87cc.local pio run -e m5stack_atomlite_s3_ota -t upload
   Ethernet through the core's `ETH.h` (never `Ethernet.h`: it uses the W5500's own TCP/IP stack and fails silently on
   the ESP32), no encoder (`HAS_ENCODER 0`). DMX by sACN (`show_sacn.cpp`, parser `show_e131.cpp`) or Art-Net
   (hideakitai/ArtNet's `ArtnetETH.h`, `show_artnet.cpp`); both hand data to `show_dmx.cpp`. Inputs change the lamp
-  only through `controls.h`. The web page is `web/` (index.html, style.css, app.js: plain JS with `// @ts-check`, no build step; embedded
-  with `board_build.embed_txtfiles`, JSON API in `show_web.cpp`); DMX and network
+  only through `controls.h`. The web page is `web/` (index.html, style.css, app.js, control.js: plain JS with `// @ts-check`, no build
+  step; gzipped into the firmware by `tools/web_files.py`, JSON API in `show_web.cpp`; the Control tab is
+  `control.js` + `web_control.cpp`, its websocket `/ws`); DMX and network
   settings live in `show_settings.cpp` (checks are pure and self-tested); pixel mode
   (`show_pixels.cpp`) numbers the pixels from the centre outward. The gobo and colour-macro lists in `show_profile.cpp` are **append-only** (saved desk scenes use their
   numbers); a new playlist pattern or palette must be appended there too, or `--selftest` fails.

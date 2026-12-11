@@ -52,7 +52,7 @@ Patterns crossfade over about 4 seconds and change automatically every ~2 minute
 
 ## Wi-Fi
 
-The lamp joins your Wi-Fi for firmware updates, its web page (status, log, settings) and, if you want, DMX control by
+The lamp joins your Wi-Fi for firmware updates, its web page (control it from a phone; status, log, settings) and, if you want, DMX control by
 sACN or Art-Net (off by default; a knob turn still works, and DMX takes over again with its next change).
 
 - **Setting it up:** after the [web installer](https://costyn.github.io/esp-web-tools/) flashes the lamp, it offers to

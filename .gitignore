@@ -7,3 +7,4 @@ __pycache__
 src/version_info.cpp
 node_modules
 release-assets
+src/web_files.cpp

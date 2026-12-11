@@ -72,7 +72,9 @@ static void applyProfile1(const Profile1 &p, uint8_t changed)
         controlSelectPalette(p.macro < 0 ? -1 : macroPaletteIndex(p.macro));
     if (changed & PROFILE1_CHANGED_COLOUR)
         controlSetColorOverride(p.colour);
+    portENTER_CRITICAL(&s_statusLock); // dmxDeskSettings() reads it from the web server's task
     s_applied = p;
+    portEXIT_CRITICAL(&s_statusLock);
     s_logPending = true;
 }
 
@@ -201,6 +203,16 @@ DmxStatus dmxStatus()
     portEXIT_CRITICAL(&s_statusLock);
     s.inControl = s_inControl;
     return s;
+}
+
+bool dmxDeskSettings(Profile1 &out)
+{
+    if (!s_inControl || g_showSettings.mode == SHOW_MODE_PIXELS)
+        return false;
+    portENTER_CRITICAL(&s_statusLock);
+    out = s_applied;
+    portEXIT_CRITICAL(&s_statusLock);
+    return true;
 }
 
 void dmxSetup()

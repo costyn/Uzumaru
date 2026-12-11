@@ -43,6 +43,7 @@ static RmtController s_ledOutput(DATA_PIN);
 #include "show_network.h"
 #include "show_dmx.h"
 #include "show_web.h"
+#include "web_control.h"
 #include "show_settings.h"
 #endif
 #include "audio.h"
@@ -113,6 +114,8 @@ Task _taskDmx(2 * TASK_MILLISECOND, TASK_FOREVER, &dmxPoll);
 Task _taskNetworkStatus(TASK_SECOND, TASK_FOREVER, &networkTick);
 // Firmware updates (restart when done) and closing old log pages
 Task _taskWeb(TASK_SECOND, TASK_FOREVER, &webTick);
+// Changes from the control page, received on the web server's task
+Task _taskWebControl(20 * TASK_MILLISECOND, TASK_FOREVER, &webControlApply);
 #endif
 #ifdef UZUMARU_WIFI
 // Wi-Fi setup from the web installer over USB (Improv)
@@ -160,6 +163,7 @@ void setup()
   _runner.addTask(_taskDmx);
   _runner.addTask(_taskNetworkStatus);
   _runner.addTask(_taskWeb);
+  _runner.addTask(_taskWebControl);
 #endif
 #ifdef UZUMARU_WIFI
   _runner.addTask(_taskImprov);
@@ -181,6 +185,7 @@ void setup()
   _taskDmx.enable();
   _taskNetworkStatus.enable();
   _taskWeb.enable();
+  _taskWebControl.enable();
 #endif
 #ifdef UZUMARU_WIFI
   _taskImprov.enable();
@@ -456,6 +461,24 @@ void controlStopLeds()
 void controlSetColorOverride(const ColorOverride &o)
 {
   g_colorOverride = o;
+}
+
+ControlState controlState()
+{
+  ControlState s;
+  s.brightness = g_targetBrightness;
+  s.speed = g_animationSpeed;
+  const int16_t pending = s_pendingPattern;
+  s.pattern = pending >= 0                        ? pending
+              : _taskBufferCrossfade.isEnabled() ? incomingPatternNumber()
+                                                  : activePatternNumber();
+  s.autoplay = _taskChangePattern.isEnabled();
+  s.nextPatternMs = s.autoplay ? _runner.timeUntilNextIteration(_taskChangePattern) : -1;
+  s.palette = gCurrentPaletteNumber;
+  s.paletteAuto = _taskChangePalette.isEnabled();
+  s.crossfadeMs = s_crossfadeMs;
+  s.colour = g_colorOverride;
+  return s;
 }
 
 void bufferCrossfade()

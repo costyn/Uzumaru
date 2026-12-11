@@ -109,6 +109,8 @@ enable E1.31 (sACN) output on Universe 1, or Art-Net (QLC+ counts from 1: Art-Ne
 
 `http://uzumaru-show-XXXX.local/` (or the IP) has five tabs:
 
+- **Control:** brightness and speed (drag the arcs round the lamp; tap its centre for off/on), the pattern (or
+  autoplay) and the palette. A change here holds until the desk changes that setting.
 - **Status:** what DMX is doing (source, packets per second, last packet), the Ethernet link and address, uptime.
 - **DMX:** protocol (sACN or Art-Net), mode, universe and start address.
 - **Network:** hostname, DHCP or a static address (IP, subnet, gateway, DNS), the setup access point's name and password.
@@ -116,7 +118,8 @@ enable E1.31 (sACN) output on Universe 1, or Art-Net (QLC+ counts from 1: Art-Ne
 - **System:** firmware update, restart, factory reset (erases the DMX and network settings).
 
 Working on the page: `python3 tools/web_dev.py` serves `web/` at `http://localhost:8000/` with a mock lamp; with
-`--lamp uzumaru-show-XXXX.local` the page talks to a real lamp (its API and live log). Edits show on reload.
+`--lamp uzumaru-show-XXXX.local` the page talks to a real lamp (its API and live log), with `--desk` the mock has a
+lighting desk in control. Edits show on reload.
 
 "Save & restart" stores settings on the lamp (they survive power-off and firmware updates) and restarts it.
 

@@ -152,7 +152,10 @@ function uptime(s){const d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.fl
 function row(l, latest, now) {
   const s = l.status, up = s && !l.error;
   const ip = (s && s.network.ip) || l.ip || '';
-  const lampCell = `<span class="dot ${up?'up':''}"></span><a href="http://${esc(ip || l.name+'.local')}/" target="_blank">${esc(l.name)}</a>
+  // The lamp's .local name (stays right when DHCP gives it another address); the address if it has none
+  const name = (s && s.network.hostname) || (/^[A-Za-z0-9-]+$/.test(l.name) ? l.name : '');
+  const host = name ? name + '.local' : ip;
+  const lampCell = `<span class="dot ${up?'up':''}"></span><a href="http://${esc(host)}/" title="${esc(ip)}" target="_blank">${esc(l.name)}</a>
     <small>${esc(ip)}${up ? '' : ' · ' + (l.error ? esc(l.error) : 'no answer') + (l.seen ? ' · last seen ' + Math.round((now-l.seen)/60) + ' min ago' : '')}</small>`;
   if (!s) return `<tr><td>${lampCell}</td><td colspan="4" class="dim">–</td></tr>`;
   const v = s.lamp.version, dev = /-g[0-9a-f]+/.test(v);

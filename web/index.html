@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Uzumaru</title>
-<!-- Served by the lamp's firmware (src/show_web.cpp; Show edition and home lamps): this, style.css and app.js are embedded at
-     build time. Nothing from the internet: show networks often have none. Preview: tools/web_dev.py -->
+<!-- Served by the lamp's firmware (src/show_web.cpp; Show edition and home lamps): this, style.css, app.js, control.js and
+     thumbs.json are gzipped into the firmware at build time (tools/web_files.py). Works without internet (show networks often have none): only the Control tab's
+     animated previews come from costyn.github.io when the browser is online. Preview: tools/web_dev.py -->
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,6 +17,7 @@
 </header>
 <div class="wrap">
 <nav>
+  <a href="#control">Control</a>
   <a href="#status">Status</a>
   <a href="#dmx">DMX</a>
   <a href="#network">Network</a>
@@ -23,6 +25,8 @@
   <a href="#system">System</a>
 </nav>
 <main>
+
+<section id="control"><div id="ctlApp"></div></section>
 
 <section id="status">
   <div class="card"><h2>DMX</h2><dl id="stDmx"></dl></div>
@@ -117,6 +121,7 @@
 </main>
 </div>
 <footer>Uzumaru · <a href="https://costyn.github.io/uzumaru/" style="color:inherit">costyn.github.io/uzumaru</a></footer>
+<script src="control.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

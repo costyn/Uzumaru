@@ -4,6 +4,7 @@
 #
 #   tools/preview/publish.sh ../costyn.github.io
 #
+# The lamp's Control tab (web/control.js) plays clips/<pattern>.dat from there: keep their format.
 # Then commit and push the Pages repo. Needs the renderer (tools/preview/build.sh).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"

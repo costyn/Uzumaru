@@ -30,11 +30,13 @@ const LOG_SOCKET = /** @type {any} */ (window).LAMP_WS || `ws://${location.host}
 
 // ---------------------------------------------------------------- tabs
 function showTab() {
-  const tab = (location.hash || '#status').slice(1);
+  const tab = (location.hash || '#control').slice(1);
   document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === tab));
   document.querySelectorAll('nav a').forEach((a) =>
     a.classList.toggle('on', /** @type {HTMLAnchorElement} */ (a).hash === '#' + tab));
   if (tab === 'log') logConnect();
+  if (['status', 'dmx', 'network', 'system'].includes(tab)) refresh();
+  if (tab === 'control') /** @type {any} */ (window).controlTabShown();
 }
 addEventListener('hashchange', showTab);
 
@@ -163,8 +165,11 @@ async function refresh() {
   dl($('sysInfo'), lampRows.slice(0, 4));
   if (l.edition) $('fwName').textContent = 'uzumaru-' + l.edition;
 }
+// Only for the tabs that show it: the Control tab has its own connection (control.js), and a
+// request a second on top of it makes a slow lamp slower
 setInterval(() => {
-  if (!document.hidden) refresh();
+  const tab = (location.hash || '#control').slice(1);
+  if (!document.hidden && ['status', 'dmx', 'network', 'system'].includes(tab)) refresh();
 }, 1000);
 
 // ---------------------------------------------------------------- edition

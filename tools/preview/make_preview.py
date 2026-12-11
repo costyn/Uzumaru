@@ -3,6 +3,8 @@
 
   make_preview.py html OUT.html [pattern ...]    animated HTML player
   make_preview.py png  OUT.png  pattern [t ...]  still frames (seconds)
+  make_preview.py thumbs OUT.json [pattern ...]  one frame per pattern and the LED positions: the Control
+                                                 tab's thumbnails, web/thumbs.json (built into the firmware)
 
 Options via environment: PREVIEW_BIN (renderer path), PREVIEW_SECONDS, PALETTE,
 SPEED, PREVIEW_FRAGMENT=1 (leave out <!doctype>/<head>, for pages that get
@@ -108,9 +110,30 @@ def html(out, names):
     Path(out).write_text(page, encoding="utf-8")
 
 
+# The thumbnail frame: far enough in for every pattern to have built up
+THUMB_SECONDS = 8
+
+
+def thumbs(out, names):
+    """thumbs.json for the control app: {"version": 1, "fps": 28, "x": [...], "y": [...], "frames": {name: base64}}.
+    x, y: each LED's position (physical order, 0-255, y down), as in the clips; a frame is 256 RGB triplets
+    as the LEDs get them. The clips/<name>.dat next to it hold whole animations in the same form."""
+    xs, ys = geometry()
+    frames = {}
+    for name in names:
+        raw = render(name, THUMB_SECONDS + 0.1)
+        f = int(THUMB_SECONDS * 1000 / FRAME_MS / STRIDE)
+        frames[name] = base64.b64encode(raw[f * N * 3:(f + 1) * N * 3]).decode()
+    data = {"version": 1, "fps": round(1000 / (FRAME_MS * STRIDE), 2), "speed": float(SPEED), "x": xs, "y": ys,
+            "frames": frames}
+    Path(out).write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     mode, out, *rest = sys.argv[1:]
-    if mode == "png":
+    if mode == "thumbs":
+        thumbs(out, rest or patterns())
+    elif mode == "png":
         png(out, rest[0], [float(t) for t in rest[1:]] or [1, 3, 5])
     else:
         html(out, rest or patterns())

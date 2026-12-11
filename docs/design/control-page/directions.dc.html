@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas"><style>body{margin:0;background:#1a1916;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#e6a761}a:hover{color:#f0c48e}.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(255,255,255,.08);scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 14px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#e6a761;color:#0b0c0f;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#d8d6d1}.dv-opts{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(255,255,255,.1);color:#d8d6d1;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 12px/1.3 system-ui,sans-serif;color:#a39c91}.dv-card{max-width:100%;background:#0b0c0f;border:1px solid #3a3731;border-radius:30px;overflow:hidden}.dv-opt:target .dv-oid{background:#e6a761;color:#0b0c0f}.dv-next{margin:22px 0 0;font:12px/1.5 system-ui,sans-serif;color:#a39c91}</style></helmet>
+<section class="dv-turn" id="t2">
+<div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Worked out: <a class="dv-oid" href="#1b">1b</a>'s petals + <a class="dv-oid" href="#1a">1a</a>'s pattern strip and palettes</span></div>
+<div style="max-width:1150px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 36px;margin:0 0 28px;font:13px/1.55 system-ui,sans-serif;color:#a39c91;text-wrap:pretty">
+<p style="margin:0"><b style="color:#d8d6d1">Petals</b> stay as in <a class="dv-oid" href="#1b">1b</a>: drag the left one for light, the right one for speed (the middle is stopped; below it runs backwards). <b style="color:#d8d6d1">Tap the lamp</b> to switch it off or on. The disc is now decorative and shows a rough version of the pattern.</p>
+<p style="margin:0"><b style="color:#d8d6d1">My calls on the open questions:</b> picking a pattern pauses autoplay, and the chip says so (tap it to resume). A pattern change shows as a bloom from the centre outwards, lasting the crossfade time. Tint, desaturate and crossfade sit under "Colour &amp; fade". Favourites wait for a later round.</p>
+<p style="margin:0"><b style="color:#d8d6d1">States</b> (<a class="dv-oid" href="#2b">2b</a>–<a class="dv-oid" href="#2d">2d</a>) show only the top of the screen. <b style="color:#d8d6d1">Fallback</b> (<a class="dv-oid" href="#2e">2e</a>) keeps the petals and a still disc, and swaps the previews for names. Next round: laptop layout and the HTML prototype.</p>
+</div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="2a"><div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a>Full app: main screen, try everything</div>
+<div class="dv-card" style="width:360px">
+<div style="display:flex;flex-direction:column;color:#d8d6d1;font:15px/1.45 system-ui,-apple-system,sans-serif">
+<div style="display:flex;align-items:center;gap:10px;padding:16px 20px 10px"><canvas ref="{{ logoD }}" data-w="22" data-h="22" style="width:22px;height:22px"></canvas><span style="font-size:17px;font-weight:600;letter-spacing:.02em">Uzumaru</span><span style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#a39c91">uzumaru-3f2a<span style="width:8px;height:8px;border-radius:50%;background:#6fc28f"></span></span></div>
+<div style="display:flex;gap:2px;padding:0 12px;overflow:hidden;font-size:13px"><span style="padding:6px 12px;border-radius:8px;background:#121419;color:#e6a761">Control</span><span style="padding:6px 10px;color:#a39c91">Status</span><span style="padding:6px 10px;color:#a39c91">DMX</span><span style="padding:6px 10px;color:#a39c91">Network</span><span style="padding:6px 10px;color:#a39c91">Log</span></div>
+<div style="position:relative;width:340px;height:300px;margin:6px auto 0">
+<canvas ref="{{ dP }}" data-w="340" data-h="300" style="width:340px;height:300px;touch-action:none;cursor:grab;display:block"></canvas>
+<div style="position:absolute;left:4px;top:8px;display:flex;flex-direction:column;pointer-events:none"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Light</span><span style="font-size:20px;font-weight:300;color:#e6a761;font-variant-numeric:tabular-nums">{{ dBri }}</span></div>
+<div style="position:absolute;right:4px;top:8px;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Speed</span><span style="font-size:20px;font-weight:300;color:#7fcbd3;font-variant-numeric:tabular-nums">{{ dSpd }}</span></div>
+<div style="position:absolute;left:4px;bottom:6px;font-size:11px;color:#6d675e;pointer-events:none">dim ↓</div>
+<div style="position:absolute;right:4px;bottom:6px;font-size:11px;color:#6d675e;pointer-events:none">↓ reverse</div>
+<sc-if value="{{ dOff }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;right:0;top:136px;text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91;pointer-events:none">off · tap to light</div></sc-if>
+</div>
+<div style="display:flex;align-items:center;gap:12px;padding:12px 20px 6px;border-top:1px solid #1d1f24;margin-top:8px">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ dPatName }}</span><span style="font-size:12px;color:#a39c91;font-variant-numeric:tabular-nums">{{ dStatus }}</span></div>
+<button onClick="{{ toggleAuto }}" style="flex:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid {{ dAutoBorder }};background:transparent;color:{{ dAutoColor }};font:13px system-ui,sans-serif;cursor:pointer"><span style="width:8px;height:8px;border-radius:50%;background:{{ dAutoColor }}"></span>{{ dAutoLabel }}</button>
+</div>
+<div style="display:flex;gap:10px;overflow-x:auto;padding:8px 20px 8px;scrollbar-width:none">
+<sc-for list="{{ dPats }}" as="p" hint-placeholder-count="5"><button onClick="{{ p.pick }}" style="flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:70px;padding:0;background:none;border:0;cursor:pointer;color:{{ p.color }};font:11px system-ui,sans-serif"><canvas ref="{{ p.ref }}" data-w="64" data-h="64" style="width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 2px #0b0c0f,0 0 0 3.5px {{ p.ring }}"></canvas><span style="max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name }}</span></button></sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:12px 20px 6px"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Palette</span><span style="font-size:14px">{{ dPalName }}</span></div>
+<div style="display:flex;gap:8px;overflow-x:auto;padding:4px 20px 10px;scrollbar-width:none">
+<sc-for list="{{ dPals }}" as="p" hint-placeholder-count="5"><button onClick="{{ p.pick }}" style="flex:none;width:58px;height:44px;padding:0;border-radius:10px;border:1.5px solid {{ p.ring }};background:#121419;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:5px;align-items:center;color:#a39c91;font:10px system-ui,sans-serif"><span style="width:44px;height:10px;border-radius:5px;background:{{ p.grad }}"></span>{{ p.short }}</button></sc-for>
+</div>
+<button onClick="{{ toggleMore }}" style="display:flex;align-items:center;gap:10px;margin:8px 20px 0;padding:12px 0;border:0;border-top:1px solid #1d1f24;background:none;color:#a39c91;font:10px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"><span>Colour &amp; fade</span><span style="margin-left:auto;letter-spacing:0;text-transform:none;font-size:12px">{{ dMoreLabel }}</span></button>
+<sc-if value="{{ dMore }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:6px;padding:0 20px 24px">
+<div style="display:flex;justify-content:space-between;font-size:13px"><span>Tint</span><span style="color:#a39c91;font-variant-numeric:tabular-nums">{{ dTintPct }}</span></div>
+<div style="display:flex;gap:6px;justify-content:space-between">
+<sc-for list="{{ dHues }}" as="h" hint-placeholder-count="10"><button onClick="{{ h.pick }}" style="width:26px;height:26px;border-radius:50%;padding:0;border:0;cursor:pointer;background:{{ h.bg }};box-shadow:0 0 0 2px #0b0c0f,0 0 0 3.5px {{ h.ring }}"></button></sc-for>
+</div>
+<canvas ref="{{ dTint }}" data-w="320" data-h="40" style="width:320px;height:40px;touch-action:none;cursor:ew-resize"></canvas>
+<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:4px"><span>Towards white</span><span style="color:#a39c91;font-variant-numeric:tabular-nums">{{ dDesatPct }}</span></div>
+<canvas ref="{{ dDesat }}" data-w="320" data-h="40" style="width:320px;height:40px;touch-action:none;cursor:ew-resize"></canvas>
+<div style="font-size:13px;margin-top:6px">Pattern change takes</div>
+<div style="display:flex;gap:6px">
+<sc-for list="{{ dXf }}" as="x" hint-placeholder-count="6"><button onClick="{{ x.pick }}" style="flex:1;min-height:36px;border-radius:18px;border:1px solid {{ x.border }};background:{{ x.bg }};color:{{ x.color }};font:12px system-ui,sans-serif;cursor:pointer">{{ x.label }}</button></sc-for>
+</div>
+</div>
+</sc-if>
+</div></div></div>
+
+<div class="dv-opt" id="2b"><div class="dv-olabel"><a class="dv-oid" href="#2b">2b</a>Pattern changing: the new one blooms out from the centre</div>
+<div class="dv-card" style="width:360px">
+<div style="display:flex;flex-direction:column;color:#d8d6d1;font:15px/1.45 system-ui,-apple-system,sans-serif">
+<div style="display:flex;align-items:center;gap:10px;padding:16px 20px 10px"><canvas ref="{{ logoX }}" data-w="22" data-h="22" style="width:22px;height:22px"></canvas><span style="font-size:17px;font-weight:600;letter-spacing:.02em">Uzumaru</span><span style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#a39c91">uzumaru-3f2a<span style="width:8px;height:8px;border-radius:50%;background:#6fc28f"></span></span></div>
+<div style="display:flex;gap:2px;padding:0 12px;overflow:hidden;font-size:13px"><span style="padding:6px 12px;border-radius:8px;background:#121419;color:#e6a761">Control</span><span style="padding:6px 10px;color:#a39c91">Status</span><span style="padding:6px 10px;color:#a39c91">DMX</span><span style="padding:6px 10px;color:#a39c91">Network</span><span style="padding:6px 10px;color:#a39c91">Log</span></div>
+<div style="position:relative;width:340px;height:300px;margin:6px auto 0">
+<canvas ref="{{ xP }}" data-w="340" data-h="300" style="width:340px;height:300px;display:block"></canvas>
+<div style="position:absolute;left:4px;top:8px;display:flex;flex-direction:column"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Light</span><span style="font-size:20px;font-weight:300;color:#e6a761">68%</span></div>
+<div style="position:absolute;right:4px;top:8px;display:flex;flex-direction:column;align-items:flex-end"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Speed</span><span style="font-size:20px;font-weight:300;color:#7fcbd3">+0.08</span></div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;padding:12px 20px 22px;border-top:1px solid #1d1f24;margin-top:8px">
+<div style="flex:1;display:flex;flex-direction:column"><span style="font-size:18px"><span style="color:#6d675e">Bloom →</span> Ripples</span><span style="font-size:12px;color:#a39c91">changing · 4 s crossfade</span></div>
+<span style="display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #2a2721;color:#a39c91;font-size:13px"><span style="width:8px;height:8px;border-radius:50%;background:#a39c91"></span>Paused</span>
+</div>
+</div></div></div>
+
+<div class="dv-opt" id="2c"><div class="dv-olabel"><a class="dv-oid" href="#2c">2c</a>DMX in control: said plainly, petals still work</div>
+<div class="dv-card" style="width:360px">
+<div style="display:flex;flex-direction:column;color:#d8d6d1;font:15px/1.45 system-ui,-apple-system,sans-serif">
+<div style="display:flex;align-items:center;gap:10px;padding:16px 20px 10px"><canvas ref="{{ logoM }}" data-w="22" data-h="22" style="width:22px;height:22px"></canvas><span style="font-size:17px;font-weight:600;letter-spacing:.02em">Uzumaru Show</span><span style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#a39c91">uzumaru-show-91c0<span style="width:8px;height:8px;border-radius:50%;background:#6fc28f"></span></span></div>
+<div style="display:flex;gap:2px;padding:0 12px;overflow:hidden;font-size:13px"><span style="padding:6px 12px;border-radius:8px;background:#121419;color:#e6a761">Control</span><span style="padding:6px 10px;color:#a39c91">Status</span><span style="padding:6px 10px;color:#a39c91">DMX</span><span style="padding:6px 10px;color:#a39c91">Network</span><span style="padding:6px 10px;color:#a39c91">Log</span></div>
+<div style="display:flex;gap:12px;align-items:flex-start;margin:12px 16px 0;padding:12px 14px;border-radius:16px;background:#121419;border:1px solid #3a3731">
+<span style="flex:none;width:10px;height:10px;border-radius:50%;background:#b7a6e0;margin-top:5px;box-shadow:0 0 10px #b7a6e0"></span>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px">A lighting desk is in control</span><span style="font-size:12px;color:#a39c91;text-wrap:pretty">sACN from QLC+ (10.0.0.12). A change here holds until the desk changes that setting.</span></div>
+</div>
+<div style="position:relative;width:340px;height:300px;margin:0 auto">
+<canvas ref="{{ mP }}" data-w="340" data-h="300" style="width:340px;height:300px;display:block"></canvas>
+<div style="position:absolute;left:4px;top:8px;display:flex;flex-direction:column"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Light</span><span style="font-size:20px;font-weight:300;color:#e6a761">80%</span><span style="font-size:11px;color:#b7a6e0;margin-top:-2px">from desk</span></div>
+<div style="position:absolute;right:4px;top:8px;display:flex;flex-direction:column;align-items:flex-end"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Speed</span><span style="font-size:20px;font-weight:300;color:#7fcbd3">+0.12</span><span style="font-size:11px;color:#b7a6e0;margin-top:-2px">from desk</span></div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;padding:12px 20px 22px;border-top:1px solid #1d1f24;margin-top:8px">
+<div style="flex:1;display:flex;flex-direction:column"><span style="font-size:18px">Pacifica</span><span style="font-size:12px;color:#b7a6e0">pattern set by the desk</span></div>
+</div>
+</div></div></div>
+
+<div class="dv-opt" id="2d"><div class="dv-olabel"><a class="dv-oid" href="#2d">2d</a>Lamp not answering: last known, greyed, retrying</div>
+<div class="dv-card" style="width:360px">
+<div style="display:flex;flex-direction:column;color:#d8d6d1;font:15px/1.45 system-ui,-apple-system,sans-serif">
+<div style="display:flex;align-items:center;gap:10px;padding:16px 20px 10px"><canvas ref="{{ logoO }}" data-w="22" data-h="22" style="width:22px;height:22px"></canvas><span style="font-size:17px;font-weight:600;letter-spacing:.02em">Uzumaru</span><span style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#a39c91">uzumaru-3f2a<span style="width:8px;height:8px;border-radius:50%;background:#df716d"></span></span></div>
+<div style="display:flex;gap:2px;padding:0 12px;overflow:hidden;font-size:13px"><span style="padding:6px 12px;border-radius:8px;background:#121419;color:#e6a761">Control</span><span style="padding:6px 10px;color:#a39c91">Status</span><span style="padding:6px 10px;color:#a39c91">DMX</span><span style="padding:6px 10px;color:#a39c91">Network</span><span style="padding:6px 10px;color:#a39c91">Log</span></div>
+<div style="display:flex;gap:12px;align-items:flex-start;margin:12px 16px 0;padding:12px 14px;border-radius:16px;background:#121419;border:1px solid #5a3633">
+<span style="flex:none;width:10px;height:10px;border-radius:50%;background:#df716d;margin-top:5px"></span>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px">The lamp isn't answering</span><span style="font-size:12px;color:#a39c91;text-wrap:pretty">Last heard 14 s ago, still trying. Is it switched on, and is this phone on the same Wi-Fi?</span></div>
+</div>
+<div style="position:relative;width:340px;height:300px;margin:0 auto">
+<canvas ref="{{ oP }}" data-w="340" data-h="300" style="width:340px;height:300px;display:block"></canvas>
+<div style="position:absolute;left:4px;top:8px;display:flex;flex-direction:column;color:#5e5c59"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase">Light</span><span style="font-size:20px;font-weight:300">48%</span></div>
+<div style="position:absolute;right:4px;top:8px;display:flex;flex-direction:column;align-items:flex-end;color:#5e5c59"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase">Speed</span><span style="font-size:20px;font-weight:300">+0.08</span></div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;padding:12px 20px 22px;border-top:1px solid #1d1f24;margin-top:8px;color:#5e5c59">
+<div style="flex:1;display:flex;flex-direction:column"><span style="font-size:18px">Uzumaki</span><span style="font-size:12px">last known</span></div>
+</div>
+</div></div></div>
+
+<div class="dv-opt" id="2e"><div class="dv-olabel"><a class="dv-oid" href="#2e">2e</a>Built-in fallback: same petals, still disc, names instead of previews</div>
+<div class="dv-card" style="width:360px">
+<div style="display:flex;flex-direction:column;color:#d8d6d1;font:15px/1.45 system-ui,-apple-system,sans-serif">
+<div style="display:flex;align-items:center;gap:10px;padding:16px 20px 10px"><canvas ref="{{ logoF }}" data-w="22" data-h="22" style="width:22px;height:22px"></canvas><span style="font-size:17px;font-weight:600;letter-spacing:.02em">Uzumaru</span><span style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#a39c91">192.168.4.1<span style="width:8px;height:8px;border-radius:50%;background:#6fc28f"></span></span></div>
+<div style="display:flex;gap:2px;padding:0 12px;overflow:hidden;font-size:13px"><span style="padding:6px 12px;border-radius:8px;background:#121419;color:#e6a761">Control</span><span style="padding:6px 10px;color:#a39c91">Status</span><span style="padding:6px 10px;color:#a39c91">DMX</span><span style="padding:6px 10px;color:#a39c91">Network</span><span style="padding:6px 10px;color:#a39c91">Log</span></div>
+<div style="position:relative;width:340px;height:300px;margin:6px auto 0">
+<canvas ref="{{ fP }}" data-w="340" data-h="300" style="width:340px;height:300px;touch-action:none;cursor:grab;display:block"></canvas>
+<div style="position:absolute;left:4px;top:8px;display:flex;flex-direction:column;pointer-events:none"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Light</span><span style="font-size:20px;font-weight:300;color:#e6a761;font-variant-numeric:tabular-nums">{{ fBri }}</span></div>
+<div style="position:absolute;right:4px;top:8px;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Speed</span><span style="font-size:20px;font-weight:300;color:#7fcbd3;font-variant-numeric:tabular-nums">{{ fSpd }}</span></div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;padding:12px 20px 6px;border-top:1px solid #1d1f24;margin-top:8px">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fPatName }}</span><span style="font-size:12px;color:#a39c91;font-variant-numeric:tabular-nums">{{ fStatus }}</span></div>
+<button onClick="{{ toggleFAuto }}" style="flex:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid {{ fAutoBorder }};background:transparent;color:{{ fAutoColor }};font:13px system-ui,sans-serif;cursor:pointer"><span style="width:8px;height:8px;border-radius:50%;background:{{ fAutoColor }}"></span>{{ fAutoLabel }}</button>
+</div>
+<div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91;padding:10px 20px 6px">Pattern</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:200px;overflow-y:auto;padding:0 20px;scrollbar-width:thin">
+<sc-for list="{{ fPats }}" as="p" hint-placeholder-count="8"><button onClick="{{ p.pick }}" style="display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid {{ p.border }};background:{{ p.bg }};color:{{ p.color }};font:13px system-ui,sans-serif;cursor:pointer;text-align:left;min-width:0"><span style="color:#5e5c59;font-size:11px;font-variant-numeric:tabular-nums;width:16px">{{ p.num }}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name }}</span></button></sc-for>
+</div>
+<div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91;padding:16px 20px 6px">Palette</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:150px;overflow-y:auto;padding:0 20px 24px;scrollbar-width:thin">
+<sc-for list="{{ fPals }}" as="p" hint-placeholder-count="6"><button onClick="{{ p.pick }}" style="display:flex;flex-direction:column;gap:5px;padding:8px 10px;border-radius:10px;border:1px solid {{ p.border }};background:#121419;color:#d8d6d1;font:12px system-ui,sans-serif;cursor:pointer;text-align:left;min-width:0"><span style="height:8px;border-radius:4px;background:{{ p.grad }}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name }}</span></button></sc-for>
+</div>
+</div></div></div>
+
+</div>
+<p class="dv-next">Try next: "colour &amp; fade as a petal too" · "fallback without the disc" · "go: laptop layout + HTML prototype"</p>
+</section>
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Three directions for the Control tab: rough, live, draggable</span></div>
+<div style="max-width:1150px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 36px;margin:0 0 28px;font:13px/1.55 system-ui,sans-serif;color:#a39c91;text-wrap:pretty">
+<p style="margin:0"><b style="color:#d8d6d1">Shared ground.</b> The lamp is the hero: 256 seeds on the 137.5° spiral, animated from mock patterns and palettes. It uses the settings page's palette and header, with Control as a new first tab. No fonts, icons or images: everything is canvas and CSS.</p>
+<p style="margin:0"><b style="color:#d8d6d1">What changes per direction</b> is how you turn the value (round the rim, on petals, along a golden spiral) and how you browse the 37 patterns (strip, sunflower cluster, step through).</p>
+<p style="margin:0"><b style="color:#d8d6d1">Not yet:</b> the states for a pattern changing, DMX in control and the lamp not answering, full pickers, a laptop layout. They come in round 2, for the direction you pick. Colours, the knob's red/cyan/yellow and the pattern previews are stand-ins.</p>
+</div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1a"><div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Seed dial: the rim is the knob, same modes and colours</div>
+<div class="dv-card" style="width:360px">
+<div style="display:flex;flex-direction:column;color:#d8d6d1;font:15px/1.45 system-ui,-apple-system,sans-serif">
+<div style="display:flex;align-items:center;gap:10px;padding:16px 20px 10px"><canvas ref="{{ logoA }}" data-w="22" data-h="22" style="width:22px;height:22px"></canvas><span style="font-size:17px;font-weight:600;letter-spacing:.02em">Uzumaru</span><span style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#a39c91">uzumaru-3f2a<span style="width:8px;height:8px;border-radius:50%;background:#6fc28f"></span></span></div>
+<div style="display:flex;gap:2px;padding:0 12px;overflow:hidden;font-size:13px"><span style="padding:6px 12px;border-radius:8px;background:#121419;color:#e6a761">Control</span><span style="padding:6px 10px;color:#a39c91">Status</span><span style="padding:6px 10px;color:#a39c91">DMX</span><span style="padding:6px 10px;color:#a39c91">Network</span><span style="padding:6px 10px;color:#a39c91">Log</span></div>
+<div style="position:relative;width:340px;height:340px;margin:8px auto 0">
+<canvas ref="{{ cvA }}" data-w="340" data-h="340" style="width:340px;height:340px;touch-action:none;cursor:grab;display:block"></canvas>
+<div style="position:absolute;left:0;right:0;bottom:4px;display:flex;flex-direction:column;align-items:center;pointer-events:none"><span style="font-size:30px;font-weight:300;letter-spacing:.01em;font-variant-numeric:tabular-nums">{{ aVal }}</span><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91;margin-top:-4px">{{ aModeLabel }}</span></div>
+</div>
+<div style="display:flex;gap:6px;justify-content:center;padding:14px 16px 6px">
+<sc-for list="{{ aModes }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.pick }}" style="display:flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid {{ m.border }};background:{{ m.bg }};color:#d8d6d1;font:13px system-ui,sans-serif;cursor:pointer"><span style="width:8px;height:8px;border-radius:50%;background:{{ m.color }}"></span>{{ m.label }}</button></sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:14px 20px 8px;border-top:1px solid #1d1f24;margin-top:12px"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Pattern</span><span style="font-size:14px">{{ aPatName }}</span><span style="margin-left:auto;font-size:12px;color:#a39c91;font-variant-numeric:tabular-nums">auto · next {{ nextIn }}</span></div>
+<div style="display:flex;gap:10px;overflow-x:auto;padding:4px 20px 8px;scrollbar-width:none">
+<sc-for list="{{ aPats }}" as="p" hint-placeholder-count="6"><button onClick="{{ p.pick }}" style="flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:62px;padding:0;background:none;border:0;cursor:pointer;color:{{ p.color }};font:11px system-ui,sans-serif"><canvas ref="{{ p.ref }}" data-w="56" data-h="56" style="width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 1.5px {{ p.ring }}"></canvas><span style="max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name }}</span></button></sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:10px 20px 6px"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Palette</span><span style="font-size:14px">{{ aPalName }}</span></div>
+<div style="display:flex;gap:8px;overflow-x:auto;padding:4px 20px 22px;scrollbar-width:none">
+<sc-for list="{{ aPals }}" as="p" hint-placeholder-count="5"><button onClick="{{ p.pick }}" style="flex:none;width:58px;height:44px;padding:0 0 0;border-radius:10px;border:1.5px solid {{ p.ring }};background:#121419;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:5px;align-items:center;color:#a39c91;font:10px system-ui,sans-serif"><span style="width:44px;height:10px;border-radius:5px;background:{{ p.grad }}"></span>{{ p.short }}</button></sc-for>
+</div>
+</div></div></div>
+
+<div class="dv-opt" id="1b"><div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Petals: two seed petals hug the lamp; patterns as a sunflower</div>
+<div class="dv-card" style="width:360px">
+<div style="display:flex;flex-direction:column;color:#d8d6d1;font:15px/1.45 system-ui,-apple-system,sans-serif">
+<div style="display:flex;align-items:center;gap:10px;padding:16px 20px 10px"><canvas ref="{{ logoB }}" data-w="22" data-h="22" style="width:22px;height:22px"></canvas><span style="font-size:17px;font-weight:600;letter-spacing:.02em">Uzumaru</span><span style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#a39c91">uzumaru-3f2a<span style="width:8px;height:8px;border-radius:50%;background:#6fc28f"></span></span></div>
+<div style="display:flex;gap:2px;padding:0 12px;overflow:hidden;font-size:13px"><span style="padding:6px 12px;border-radius:8px;background:#121419;color:#e6a761">Control</span><span style="padding:6px 10px;color:#a39c91">Status</span><span style="padding:6px 10px;color:#a39c91">DMX</span><span style="padding:6px 10px;color:#a39c91">Network</span><span style="padding:6px 10px;color:#a39c91">Log</span></div>
+<div style="position:relative;width:340px;height:300px;margin:6px auto 0">
+<canvas ref="{{ cvB }}" data-w="340" data-h="300" style="width:340px;height:300px;touch-action:none;cursor:grab;display:block"></canvas>
+<div style="position:absolute;left:4px;top:8px;display:flex;flex-direction:column;pointer-events:none"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Light</span><span style="font-size:20px;font-weight:300;color:#e6a761;font-variant-numeric:tabular-nums">{{ bBri }}</span></div>
+<div style="position:absolute;right:4px;top:8px;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none"><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91">Speed</span><span style="font-size:20px;font-weight:300;color:#7fcbd3;font-variant-numeric:tabular-nums">{{ bSpd }}</span></div>
+<div style="position:absolute;left:4px;bottom:6px;font-size:11px;color:#6d675e;pointer-events:none">dim ↓</div>
+<div style="position:absolute;right:4px;bottom:6px;font-size:11px;color:#6d675e;pointer-events:none">↓ reverse</div>
+</div>
+<div style="display:flex;align-items:baseline;gap:10px;padding:10px 20px 0;border-top:1px solid #1d1f24;margin-top:8px"><span style="font-size:18px">{{ bPatName }}</span><span style="margin-left:auto;font-size:12px;color:#a39c91;font-variant-numeric:tabular-nums">auto · next {{ nextIn }}</span></div>
+<div style="font-size:11px;color:#6d675e;padding:2px 20px 0">favourites at the heart, the rest spiral outwards</div>
+<canvas ref="{{ cvBc }}" data-w="340" data-h="250" style="width:340px;height:250px;margin:0 auto;display:block;cursor:pointer"></canvas>
+<div style="display:flex;gap:10px;overflow-x:auto;padding:6px 20px 22px;scrollbar-width:none;align-items:center">
+<sc-for list="{{ bPals }}" as="p" hint-placeholder-count="6"><button onClick="{{ p.pick }}" title="{{ p.name }}" style="flex:none;width:40px;height:40px;border-radius:50%;padding:0;border:0;cursor:pointer;background:{{ p.cone }};box-shadow:0 0 0 2px #0b0c0f,0 0 0 3.5px {{ p.ring }}"></button></sc-for>
+</div>
+</div></div></div>
+
+<div class="dv-opt" id="1c"><div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Golden spiral: brightness travels outward along a φ spiral</div>
+<div class="dv-card" style="width:360px">
+<div style="display:flex;flex-direction:column;color:#d8d6d1;font:15px/1.45 system-ui,-apple-system,sans-serif">
+<div style="display:flex;align-items:center;gap:10px;padding:16px 20px 10px"><canvas ref="{{ logoC }}" data-w="22" data-h="22" style="width:22px;height:22px"></canvas><span style="font-size:17px;font-weight:600;letter-spacing:.02em">Uzumaru</span><span style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#a39c91">uzumaru-3f2a<span style="width:8px;height:8px;border-radius:50%;background:#6fc28f"></span></span></div>
+<div style="display:flex;gap:2px;padding:0 12px;overflow:hidden;font-size:13px"><span style="padding:6px 12px;border-radius:8px;background:#121419;color:#e6a761">Control</span><span style="padding:6px 10px;color:#a39c91">Status</span><span style="padding:6px 10px;color:#a39c91">DMX</span><span style="padding:6px 10px;color:#a39c91">Network</span><span style="padding:6px 10px;color:#a39c91">Log</span></div>
+<div style="position:relative;width:360px;height:370px">
+<canvas ref="{{ cvC }}" data-w="360" data-h="370" style="width:360px;height:370px;touch-action:none;cursor:grab;display:block"></canvas>
+<div style="position:absolute;right:20px;top:10px;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none"><span style="font-size:26px;font-weight:300;font-variant-numeric:tabular-nums">{{ cBri }}</span><span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a39c91;margin-top:-3px">Light</span></div>
+</div>
+<div style="display:flex;align-items:center;gap:4px;padding:4px 10px 0">
+<button onClick="{{ cPrev }}" style="width:44px;height:44px;border-radius:50%;border:0;background:none;color:#a39c91;font-size:22px;cursor:pointer">‹</button>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center"><span style="font-size:20px;letter-spacing:.01em">{{ cPatName }}</span><span style="font-size:12px;color:#a39c91;font-variant-numeric:tabular-nums">{{ cPatPos }} · auto, next {{ nextIn }}</span></div>
+<button onClick="{{ cNext }}" style="width:44px;height:44px;border-radius:50%;border:0;background:none;color:#a39c91;font-size:22px;cursor:pointer">›</button>
+</div>
+<canvas ref="{{ cvCs }}" data-w="360" data-h="70" style="width:360px;height:70px;touch-action:none;cursor:ew-resize;display:block;margin-top:6px"></canvas>
+<div style="display:flex;justify-content:space-between;padding:0 24px;margin-top:-6px;font-size:11px;color:#6d675e"><span>◂ backwards</span><span style="color:#7fcbd3;font-variant-numeric:tabular-nums">speed {{ cSpd }}</span><span>forwards ▸</span></div>
+<div style="display:flex;align-items:center;gap:12px;margin:16px 20px 22px;padding:8px 8px 8px 14px;border-radius:24px;background:#121419;border:1px solid #23252b">
+<span style="flex:1;height:14px;border-radius:7px;background:{{ cPalGrad }}"></span>
+<span style="font-size:13px;min-width:92px">{{ cPalName }}</span>
+<button onClick="{{ cPal }}" style="height:36px;padding:0 12px;border-radius:18px;border:1px solid #3a3731;background:#0b0c0f;color:#d8d6d1;font:12px system-ui,sans-serif;cursor:pointer">next</button>
+</div>
+</div></div></div>
+
+</div>
+<p class="dv-next">Try: drag the rim in <a class="dv-oid" href="#1a">1a</a>, the petals in <a class="dv-oid" href="#1b">1b</a>, the spiral in <a class="dv-oid" href="#1c">1c</a>. Then tell me something like "<a class="dv-oid" href="#1a">1a</a>'s dial with <a class="dv-oid" href="#1b">1b</a>'s sunflower picker", or "push <a class="dv-oid" href="#1c">1c</a> further".</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const GA = 2.39996323, TAU = Math.PI * 2;
+const PATS = ['Uzumaki','Parastichy','Bloom','SeedRunners','Ripples','Vortex','ColorWheel','Emitter','SwirlFibonacci','Pacifica','PolarNoise','Octopus','PolarLights','SunRadiation','DriftRose','hypnoticWings','hypnoticWaves','DigitalRain','SoftTwinkles','cylindrical_Pattern','FireComets','Swirl','DiagonalPattern','spiralCylinderWave','RGBTunnel','Flower','Distortion_Waves_cylinder','colorwaves','Distortion_Waves_planar','FireButterfly','Spiral2','pride','pridePalette','RGB_Caleidoscope2','RGB_Caleidoscope1','RGB_hiphotic','Spiral','fire2021'];
+const PAL = [
+ ['Sunset',[[0,120,0,0],[.22,179,22,0],[.51,255,104,0],[.85,167,22,18],[1,100,0,103]]],
+ ['Ocean breeze',[[0,1,6,7],[.4,1,99,111],[.6,144,209,255],[1,0,73,82]]],
+ ['Aurora',[[0,1,5,45],[.25,0,200,23],[.5,0,255,0],[.75,0,243,45],[1,1,5,45]]],
+ ['Orange & Teal',[[0,0,150,92],[.4,0,150,92],[.6,255,72,0],[1,255,72,0]]],
+ ['Sakura',[[0,196,19,10],[.25,255,69,45],[.5,223,45,72],[.75,255,82,103],[1,223,13,17]]],
+ ['Emerald dragon',[[0,97,255,1],[.4,47,133,1],[.75,13,43,1],[1,2,10,1]]],
+ ['Fire',[[0,10,0,0],[.3,128,0,0],[.6,255,90,0],[.85,255,200,40],[1,255,240,190]]],
+ ['Pastel',[[0,61,135,184],[.25,203,241,155],[.5,255,232,127],[.75,223,193,135],[1,192,155,143]]],
+ ['Magenta evening',[[0,71,27,39],[.25,213,2,64],[.5,252,1,69],[.7,123,2,51],[1,46,9,35]]],
+ ['Icefire',[[0,0,0,0],[.3,0,38,255],[.5,100,235,255],[.6,255,255,255],[.75,255,140,20],[1,200,30,0]]]
+];
+const pc = (pal, x) => { const s = PAL[pal][1]; x = ((x % 1) + 1) % 1; let i = 0; while (i < s.length - 2 && x > s[i + 1][0]) i++; const a = s[i], b = s[i + 1], f = Math.min(1, Math.max(0, (x - a[0]) / (b[0] - a[0] || 1))); return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f]; };
+const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5; return s - Math.floor(s); };
+const F = {
+ uzu: (n, a, r, t) => { const v = .5 + .5 * Math.sin(2 * a - r * 16 + t * 3); return [v * v, r * .5 + t * .04]; },
+ para: (n, a, r, t) => [Math.pow(.5 + .5 * Math.cos(TAU * ((n % 21) / 21 - t * .25)), 6) * .9 + .1, (n % 34) / 34 * .3 + t * .02],
+ bloom: (n, a, r, t) => { const c = t * .12, fr = c % 1.15, gen = Math.floor(c); return [r < fr ? 1 - Math.min(.6, (fr - r) * 1.2) : .07, r * .25 + (r < fr ? gen : gen - 1) * .37]; },
+ run: (n, a, r, t) => [Math.pow(.5 + .5 * Math.cos(TAU * (r * 3 - t * .5 + (n % 13) / 13)), 8) * .9 + .08, (n % 13) / 13],
+ rip: (n, a, r, t) => [Math.pow(.5 + .5 * Math.sin(r * 22 - t * 4), 3) * .9 + .06, r * .4 + t * .03],
+ vor: (n, a, r, t) => [.5 + .5 * Math.sin(a * 3 + r * 10 - t * 2), a / TAU * 0 + r * .7 - t * .05],
+ wheel: (n, a, r, t) => [.85, a / TAU + t * .05],
+ paci: (n, a, r, t) => { const v = .45 + .3 * Math.sin(r * 9 + t * 1.3 + Math.cos(a)) + .25 * Math.sin(Math.sin(a) * 3 - t * .7); return [Math.max(.05, Math.min(1, v)), .3 + .2 * Math.sin(r * 4 - t * .4)]; },
+ twk: (n, a, r, t) => { const h = hash(n); return [Math.pow(Math.max(0, Math.sin(t * (.5 + h) + h * 40)), 14) * .95 + .06, h * .5 + .2]; }
+};
+const FMAP = ['uzu','para','bloom','run','rip','vor','wheel','paci','twk'];
+const fnFor = (k) => F[{ 0: 'uzu', 1: 'para', 2: 'bloom', 3: 'run', 4: 'rip', 5: 'vor', 6: 'wheel', 9: 'paci', 18: 'twk' }[k] || FMAP[k % FMAP.length]];
+const SEEDS = Array.from({ length: 256 }, (_, n) => { const a = n * GA, r = Math.sqrt(n + .5) / 16; return { n, a: Math.atan2(Math.sin(a), Math.cos(a)), r, c: Math.cos(a) * r, s: Math.sin(a) * r }; });
+const MODE = { bri: '#e0705f', spd: '#5fc4d0', pat: '#e6c25a' };
+const gradCss = (p, kind) => { const s = PAL[p][1].map((q) => `rgb(${q[1]},${q[2]},${q[3]}) ${kind === 'c' ? (q[0] * 360).toFixed(0) + 'deg' : (q[0] * 100).toFixed(0) + '%'}`).join(','); return kind === 'c' ? `conic-gradient(from 200deg,${s})` : `linear-gradient(90deg,${s})`; };
+const hueRgb = (h) => { const f = (n) => { const k = (n + h / 30) % 12; return 255 * (.62 - .38 * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return [f(0), f(8), f(4)]; };
+const HUES = [0, 25, 45, 60, 100, 150, 185, 210, 250, 300];
+const XF = [0, 1, 2, 4, 7, 10];
+const AUTO_GRAD = 'linear-gradient(90deg,#b31600,#ff6800,#e2a,#00c8e0,#00ff60)';
+
+class Component extends DCLogic {
+  state = {
+    A: { bri: 150, spd: .08, pat: 0, pal: 0, auto: true, mode: 'bri' },
+    B: { bri: 110, spd: .1, pat: 1, pal: 3, auto: false },
+    C: { bri: 180, spd: .06, pat: 2, pal: 4, auto: false },
+    D: { bri: 170, spd: .08, pat: 2, pal: 0, autoPal: true, autoplay: true, power: true, tint: 0, hue: 30, desat: 0, xfade: 4, from: null, xfStart: 0 },
+    F: { bri: 120, spd: .08, pat: 0, pal: 2, autoPal: false, autoplay: true, power: true },
+    next: 123, dNext: 87, fNext: 87, dMore: false
+  };
+  cv = {}; rf = {}; minis = {}; T = { A: 0, B: 0, C: 0, D: 0, F: 0, X: 0, M: 0 };
+  S = { X: { bri: 170, spd: .08, pat: 4, from: 2, pal: 1 }, M: { bri: 200, spd: .12, pat: 9, pal: 9 }, O: { bri: 120, spd: 0, pat: 0, pal: 0 } };
+  ref(name) { return this.rf[name] || (this.rf[name] = (el) => { this.cv[name] = el; if (el) this.setup(name, el); }); }
+  setup(name, el) {
+    if (el._ok) return; el._ok = true;
+    const w = +el.dataset.w, h = +el.dataset.h, d = window.devicePixelRatio || 1;
+    el.width = w * d; el.height = h * d; el.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+    if (name.startsWith('logo')) return this.drawLogo(el);
+    if (name.startsWith('mini')) return this.drawMini(+name.slice(4));
+    if (name.startsWith('dmini')) return this.drawDMini(+name.slice(5));
+    if (name === 'PX' || name === 'PM' || name === 'PO') return;
+    if (name === 'Bc') this.drawCluster();
+    const pos = (e) => { const b = el.getBoundingClientRect(); return { x: (e.clientX - b.left) * w / b.width, y: (e.clientY - b.top) * h / b.height }; };
+    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); this.drag = { name }; this.onDrag(name, pos(e), true); });
+    el.addEventListener('pointermove', (e) => { if (this.drag && this.drag.name === name) this.onDrag(name, pos(e), false); });
+    const up = () => { const d = this.drag; this.drag = null; if (d && d.tap) { const k = d.name === 'PD' ? 'D' : 'F'; this.set(k, { power: !this.state[k].power }); } }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }
+  set(k, patch) { this.setState((s) => ({ [k]: { ...s[k], ...patch } }), () => { if (k === 'A' && 'pal' in patch) this.redrawMinis(); if (k === 'B' && ('pat' in patch || 'pal' in patch)) this.drawCluster(); }); }
+  onDrag(name, p, start) {
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    if (name === 'PD' || name === 'PF') {
+      const k = name === 'PD' ? 'D' : 'F', dx = p.x - 170, dy = p.y - 150;
+      if (start) { if (Math.hypot(dx, dy) < 80) { this.drag.tap = true; return; } this.drag.side = dx < 0 ? 'L' : 'R'; }
+      if (this.drag.tap) return;
+      const deg = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+      if (this.drag.side === 'L') this.set(k, { power: true, bri: Math.round(1 + 249 * clamp((deg - 110) / 140)) });
+      else { const s = deg >= 180 ? deg - 360 : deg; this.set(k, { spd: Math.round(Math.max(-1, Math.min(1, -s / 70)) * 40) / 100 }); }
+      return;
+    }
+    if (name.startsWith('S:')) { const f = clamp((p.x - 12) / 296); this.set('D', name === 'S:tint' ? { tint: Math.round(f * 100) } : { desat: Math.round(f * 100) }); return; }
+    if (name === 'A') {
+      const dx = p.x - 170, dy = p.y - 170; if (start && Math.hypot(dx, dy) < 36) return;
+      let d = (Math.atan2(dy, dx) * 180 / Math.PI - 135 + 720) % 360; if (d > 270) d = d > 315 ? 0 : 270;
+      const f = d / 270, m = this.state.A.mode;
+      if (m === 'bri') this.set('A', { bri: Math.round(1 + 249 * f) });
+      else if (m === 'spd') this.set('A', { spd: Math.round((f * .8 - .4) * 100) / 100 });
+      else { const pat = Math.round(f * (PATS.length - 1)); if (pat !== this.state.A.pat) this.set('A', { pat }); }
+    } else if (name === 'B') {
+      const dx = p.x - 170, dy = p.y - 150; if (start) this.drag.side = dx < 0 ? 'L' : 'R';
+      const deg = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+      if (this.drag.side === 'L') this.set('B', { bri: Math.round(1 + 249 * clamp((deg - 110) / 140)) });
+      else { const s = deg >= 180 ? deg - 360 : deg; this.set('B', { spd: Math.round(Math.max(-1, Math.min(1, -s / 70)) * 40) / 100 }); }
+    } else if (name === 'Bc') {
+      if (!start) return; let best = 0, bd = 1e9;
+      this.clusterPts.forEach((q, k) => { const dd = Math.hypot(q.x - p.x, q.y - p.y); if (dd < bd) { bd = dd; best = k; } });
+      if (bd < 24) this.set('B', { pat: best });
+    } else if (name === 'C') {
+      const sp = this.spiral, cur = Math.round((this.state.C.bri - 1) / 249 * (sp.length - 1));
+      let lo = start ? 0 : Math.max(0, cur - 18), hi = start ? sp.length - 1 : Math.min(sp.length - 1, cur + 18), best = cur, bd = 1e9;
+      for (let i = lo; i <= hi; i++) { const dd = Math.hypot(sp[i].x - p.x, sp[i].y - p.y); if (dd < bd) { bd = dd; best = i; } }
+      if (start && bd > 34) { this.drag = null; return; }
+      this.set('C', { bri: Math.round(1 + 249 * best / (sp.length - 1)) });
+    } else if (name === 'Cs') {
+      this.set('C', { spd: Math.round((clamp((p.x - 30) / 300) * .8 - .4) * 100) / 100 });
+    }
+  }
+  componentDidMount() {
+    this.spiral = []; const b = Math.log(1.618034) / (Math.PI / 2), th = Math.log(16) / b;
+    for (let i = 0; i < 150; i++) { const t = th * i / 149, r = 10 * Math.exp(b * t), a = t - Math.PI * .6; this.spiral.push({ x: 180 + r * Math.cos(a), y: 190 + r * Math.sin(a), r }); }
+    let last = performance.now();
+    const loop = (now) => {
+      const dt = Math.min(.1, (now - last) / 1000); last = now;
+      ['A', 'B', 'C', 'D', 'F'].forEach((k) => { this.T[k] += dt * this.state[k].spd * 10; });
+      this.T.X += dt * .8; this.T.M += dt * 1.2;
+      this.drawA(); this.drawB(); this.drawC(); this.drawCs();
+      const D = this.state.D; let mix = 1;
+      if (D.from != null) { mix = (now - D.xfStart) / (D.xfade * 1000); if (mix >= 1 && !this.xfEnding) { this.xfEnding = true; this.set('D', { from: null }); setTimeout(() => { this.xfEnding = false; }, 50); } }
+      this.drawP('PD', { ...D, mix }, this.T.D, D.power ? 'live' : 'off');
+      this.drawP('PX', { ...this.S.X, mix: Math.min(1, ((now / 1000) % 6) / 4.5) }, this.T.X, 'live');
+      this.drawP('PM', this.S.M, this.T.M, 'live');
+      this.drawP('PO', this.S.O, 0, 'offline');
+      this.drawP('PF', { ...this.state.F, still: true }, 0, this.state.F.power ? 'live' : 'off');
+      this.drawS('S:tint', D.tint / 100, D.tint ? `hsl(${D.hue} 75% 62%)` : '#a39c91');
+      this.drawS('S:desat', D.desat / 100, '#efe9de');
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+    this.iv = setInterval(() => this.tick(), 1000);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); clearInterval(this.iv); }
+  tick() {
+    const s = this.state; let next = s.next - 1; const patch = {};
+    if (next <= 0) { next = 123; ['A', 'B', 'C'].forEach((k) => { patch[k] = { ...s[k], pat: (s[k].pat + 1) % PATS.length }; }); }
+    if (s.A.auto && Math.round(performance.now() / 1000) % 19 === 0) patch.A = { ...(patch.A || s.A), pal: (s.A.pal + 1) % PAL.length };
+    this.sec = (this.sec || 0) + 1;
+    let D = { ...s.D }, Fs = { ...s.F }, dNext = s.dNext, fNext = s.fNext;
+    if (D.autoplay && --dNext <= 0) { dNext = 123; D = { ...D, from: D.xfade ? D.pat : null, pat: (D.pat + 1) % PATS.length, xfStart: performance.now() }; }
+    if (Fs.autoplay && --fNext <= 0) { fNext = 123; Fs.pat = (Fs.pat + 1) % PATS.length; }
+    if (this.sec % 19 === 0) { if (D.autoPal) D.pal = (D.pal + 1) % PAL.length; if (Fs.autoPal) Fs.pal = (Fs.pal + 1) % PAL.length; }
+    this.setState({ next, dNext, fNext, D, F: Fs, ...patch }, () => { if (patch.A) this.redrawMinis(); if (patch.B) this.drawCluster(); });
+  }
+  lamp(ctx, cx, cy, R, st, t, step = 1, glow = true) {
+    const f = st.still ? (n, a, r) => [.8, r * .85] : fnFor(st.pat), g = st.from != null ? fnFor(st.from) : null;
+    const bf = st.power === false ? .035 : .15 + .85 * st.bri / 250, ta = (st.tint || 0) / 100, de = (st.desat || 0) / 100, tc = ta ? hueRgb(st.hue) : null;
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 256; i += step) {
+      const q = SEEDS[i]; let [v, pos] = f(q.n, q.a, q.r, t), c = pc(st.pal, pos);
+      if (g) { const w = Math.max(0, Math.min(1, (st.mix || 0) * 1.6 - q.r * .6)), [v2, p2] = g(q.n, q.a, q.r, t), c2 = pc(st.pal, p2); v = v2 + (v - v2) * w; c = c.map((x, j) => c2[j] + (x - c2[j]) * w); }
+      if (ta) { const L = Math.max(c[0], c[1], c[2]) / 255; c = c.map((x, j) => x + (tc[j] * L - x) * ta); }
+      if (de) c = c.map((x) => x + (255 - x) * de * .85);
+      const k = (.06 + .94 * v) * bf;
+      const x = cx + q.c * R, y = cy + q.s * R, rad = R * (.028 + .018 * q.r) * (step > 1 ? 1.6 : 1);
+      if (glow) { ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${(.16 * k).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, rad * 2.6, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = `rgb(${(c[0] * k + 18 * (1 - k)) | 0},${(c[1] * k + 16 * (1 - k)) | 0},${(c[2] * k + 14 * (1 - k)) | 0})`;
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, TAU); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  dot(ctx, x, y, r, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+  ring(ctx, x, y, r, col, w = 1.5) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); }
+  drawLogo(el) { const ctx = el.getContext('2d'); for (let i = 1; i < 40; i++) { const r = 1.6 * Math.sqrt(i), a = i * GA; this.dot(ctx, 11 + r * Math.cos(a), 11 + r * Math.sin(a), .45 + i / 100, '#e6a761'); } }
+  drawA() {
+    const el = this.cv.A; if (!el) return; const ctx = el.getContext('2d'), st = this.state.A; ctx.clearRect(0, 0, 340, 340);
+    this.lamp(ctx, 170, 170, 116, st, this.T.A);
+    const m = st.mode, N = m === 'pat' ? PATS.length : 41, col = MODE[m];
+    const f = m === 'bri' ? (st.bri - 1) / 249 : m === 'spd' ? (st.spd + .4) / .8 : st.pat / (PATS.length - 1);
+    const vi = Math.round(f * (N - 1)), zi = (N - 1) / 2;
+    for (let i = 0; i < N; i++) {
+      const a = (135 + 270 * i / (N - 1)) * Math.PI / 180, u = i / (N - 1), x = 170 + 152 * Math.cos(a), y = 170 + 152 * Math.sin(a);
+      const lit = m === 'bri' ? i <= vi : m === 'spd' ? (i >= Math.min(vi, zi) && i <= Math.max(vi, zi)) : i === vi;
+      const r = m === 'bri' ? 1.8 + 3 * Math.sqrt(u) : m === 'spd' ? 2 + 2.6 * Math.abs(u - .5) * 2 : 2.4;
+      if (lit) { ctx.globalAlpha = .25; this.dot(ctx, x, y, r * 2.4, col); ctx.globalAlpha = 1; }
+      this.dot(ctx, x, y, r, lit ? col : '#2a2721');
+      if (m === 'spd' && i === Math.round(zi)) this.ring(ctx, x, y, 6, '#5e5c59', 1);
+    }
+    const a = (135 + 270 * vi / (N - 1)) * Math.PI / 180; this.ring(ctx, 170 + 152 * Math.cos(a), 170 + 152 * Math.sin(a), 10, col, 2);
+  }
+  drawMini(k) { const el = this.cv['mini' + k]; if (!el) return; const ctx = el.getContext('2d'); ctx.clearRect(0, 0, 56, 56); ctx.fillStyle = '#121419'; ctx.beginPath(); ctx.arc(28, 28, 28, 0, TAU); ctx.fill(); this.lamp(ctx, 28, 28, 24, { pat: k, pal: this.state.A.pal, bri: 230 }, 3 + k * .7, 1, false); }
+  redrawMinis() { PATS.forEach((_, k) => this.drawMini(k)); }
+  drawB() {
+    const el = this.cv.B; if (!el) return; const ctx = el.getContext('2d'), st = this.state.B; ctx.clearRect(0, 0, 340, 300);
+    this.lamp(ctx, 170, 150, 92, st, this.T.B);
+    const N = 31, R = 128, bf = (st.bri - 1) / 249, sv = st.spd / .4;
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1), sz = 1.4 + 4.6 * Math.sin(Math.PI * u);
+      let a = (110 + 140 * u) * Math.PI / 180, x = 170 + R * Math.cos(a), y = 150 + R * Math.sin(a), lit = u <= bf;
+      if (lit) { ctx.globalAlpha = .22; this.dot(ctx, x, y, sz * 2.2, '#e6a761'); ctx.globalAlpha = 1; }
+      this.dot(ctx, x, y, sz, lit ? '#e6a761' : '#2a2721');
+      const s = -70 + 140 * u; a = s * Math.PI / 180; x = 170 + R * Math.cos(a); y = 150 + R * Math.sin(a);
+      const pv = -s / 70; lit = sv >= 0 ? pv >= 0 && pv <= sv + .001 : pv <= 0 && pv >= sv - .001;
+      if (lit) { ctx.globalAlpha = .22; this.dot(ctx, x, y, sz * 2.2, '#7fcbd3'); ctx.globalAlpha = 1; }
+      this.dot(ctx, x, y, sz, lit ? '#7fcbd3' : '#2a2721');
+    }
+    let a = (110 + 140 * bf) * Math.PI / 180; this.ring(ctx, 170 + R * Math.cos(a), 150 + R * Math.sin(a), 11, '#e6a761', 2);
+    a = (-sv * 70) * Math.PI / 180; this.ring(ctx, 170 + R * Math.cos(a), 150 + R * Math.sin(a), 11, '#7fcbd3', 2);
+  }
+  drawCluster() {
+    const el = this.cv.Bc; if (!el) return; const ctx = el.getContext('2d'), st = this.state.B; ctx.clearRect(0, 0, 340, 250);
+    this.clusterPts = PATS.map((_, k) => { const a = k * GA - Math.PI / 2, r = 18.5 * Math.sqrt(k + .5); return { x: 170 + r * Math.cos(a), y: 122 + r * Math.sin(a) * .97 }; });
+    this.clusterPts.forEach((q, k) => {
+      const on = k === st.pat, R = on ? 16 : 12.5 - k * .08;
+      ctx.fillStyle = '#121419'; ctx.beginPath(); ctx.arc(q.x, q.y, R + 1.5, 0, TAU); ctx.fill();
+      this.lamp(ctx, q.x, q.y, R, { pat: k, pal: st.pal, bri: on ? 250 : 150 }, 3 + k * .7, 2, false);
+      if (on) this.ring(ctx, q.x, q.y, R + 4, '#e6a761', 1.5);
+    });
+  }
+  drawC() {
+    const el = this.cv.C; if (!el) return; const ctx = el.getContext('2d'), st = this.state.C; ctx.clearRect(0, 0, 360, 370);
+    this.lamp(ctx, 180, 190, 150, st, this.T.C);
+    const sp = this.spiral, vi = Math.round((st.bri - 1) / 249 * (sp.length - 1));
+    ctx.globalAlpha = .55; ctx.strokeStyle = '#0b0c0f'; ctx.lineWidth = 7; ctx.beginPath(); sp.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.stroke(); ctx.globalAlpha = 1;
+    for (let i = 0; i < sp.length; i += 3) { const q = sp[i], lit = i <= vi, r = 1.2 + q.r / 60; if (lit) { ctx.globalAlpha = .3; this.dot(ctx, q.x, q.y, r * 2.4, '#f3dcb4'); ctx.globalAlpha = 1; } this.dot(ctx, q.x, q.y, r, lit ? '#f6e7cc' : '#4a463f'); }
+    const q = sp[vi]; this.dot(ctx, q.x, q.y, 9, '#0b0c0f'); this.ring(ctx, q.x, q.y, 9, '#e6a761', 2); this.dot(ctx, q.x, q.y, 3.5, '#e6a761');
+  }
+  drawCs() {
+    const el = this.cv.Cs; if (!el) return; const ctx = el.getContext('2d'), st = this.state.C; ctx.clearRect(0, 0, 360, 70);
+    const N = 31, vx = 30 + (st.spd + .4) / .8 * 300, ph = this.T.C;
+    for (let i = 0; i < N; i++) {
+      const x = 30 + 300 * i / (N - 1), u = (x - 180) / 150, y = 14 + 30 * (1 - u * u), lit = (x >= Math.min(vx, 180) - .5 && x <= Math.max(vx, 180) + .5);
+      const sz = 1.6 + 2.8 * Math.abs(u) + (lit ? .8 * Math.max(0, Math.sin(i * .9 - ph * 4)) : 0);
+      if (lit) { ctx.globalAlpha = .22; this.dot(ctx, x, y, sz * 2.3, '#7fcbd3'); ctx.globalAlpha = 1; }
+      this.dot(ctx, x, y, sz, lit ? '#7fcbd3' : '#2a2721');
+    }
+    const u = (vx - 180) / 150; this.ring(ctx, vx, 14 + 30 * (1 - u * u), 10, '#7fcbd3', 2); this.ring(ctx, 180, 44, 4, '#5e5c59', 1);
+  }
+  drawP(name, st, t, look) {
+    const el = this.cv[name]; if (!el) return; const ctx = el.getContext('2d'); ctx.clearRect(0, 0, 340, 300);
+    if (look === 'offline') SEEDS.forEach((q) => this.ring(ctx, 170 + q.c * 92, 150 + q.s * 92, 92 * (.028 + .018 * q.r), '#2e2b26', 1));
+    else this.lamp(ctx, 170, 150, 92, st, t);
+    const N = 31, R = 128, bf = (st.bri - 1) / 249, sv = st.spd / .4, dim = look !== 'live';
+    const cA = look === 'offline' ? '#3a3731' : dim ? '#7a6248' : '#e6a761', cS = look === 'offline' ? '#3a3731' : dim ? '#4f6d70' : '#7fcbd3';
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1), sz = 1.4 + 4.6 * Math.sin(Math.PI * u);
+      let a = (110 + 140 * u) * Math.PI / 180, x = 170 + R * Math.cos(a), y = 150 + R * Math.sin(a), lit = u <= bf;
+      if (lit && !dim) { ctx.globalAlpha = .22; this.dot(ctx, x, y, sz * 2.2, cA); ctx.globalAlpha = 1; }
+      this.dot(ctx, x, y, sz, lit ? cA : '#24221d');
+      const s = -70 + 140 * u; a = s * Math.PI / 180; x = 170 + R * Math.cos(a); y = 150 + R * Math.sin(a);
+      const pv = -s / 70; lit = sv >= 0 ? pv >= 0 && pv <= sv + .001 : pv <= 0 && pv >= sv - .001;
+      if (lit && !dim) { ctx.globalAlpha = .22; this.dot(ctx, x, y, sz * 2.2, cS); ctx.globalAlpha = 1; }
+      this.dot(ctx, x, y, sz, lit ? cS : '#24221d');
+    }
+    if (look === 'offline') return;
+    let a = (110 + 140 * bf) * Math.PI / 180; this.ring(ctx, 170 + R * Math.cos(a), 150 + R * Math.sin(a), 11, cA, 2);
+    a = (-sv * 70) * Math.PI / 180; this.ring(ctx, 170 + R * Math.cos(a), 150 + R * Math.sin(a), 11, cS, 2);
+  }
+  drawS(name, f, col) {
+    const el = this.cv[name]; if (!el) return; const ctx = el.getContext('2d'); ctx.clearRect(0, 0, 320, 40);
+    const N = 25, vi = Math.round(f * (N - 1));
+    for (let i = 0; i < N; i++) { const u = i / (N - 1), x = 12 + 296 * u, sz = 1.6 + 3.4 * u, lit = i <= vi && f > 0; if (lit) { ctx.globalAlpha = .22; this.dot(ctx, x, 20, sz * 2.2, col); ctx.globalAlpha = 1; } this.dot(ctx, x, 20, sz, lit ? col : '#24221d'); }
+    this.ring(ctx, 12 + 296 * vi / (N - 1), 20, 10, col, 2);
+  }
+  drawDMini(k) { const el = this.cv['dmini' + k]; if (!el) return; const ctx = el.getContext('2d'); ctx.clearRect(0, 0, 64, 64); ctx.fillStyle = '#121419'; ctx.beginPath(); ctx.arc(32, 32, 32, 0, TAU); ctx.fill(); this.lamp(ctx, 32, 32, 28, { pat: k, pal: (k * 3) % PAL.length, bri: 230 }, 3 + k * .7, 1, false); }
+  pickD(k) { const D = this.state.D; if (k === D.pat) return; this.set('D', { from: D.xfade ? D.pat : null, pat: k, xfStart: performance.now(), autoplay: false, power: true }); }
+  valsDF() {
+    const { D, F, dNext, fNext, dMore } = this.state, pct = (b) => Math.round(b / 250 * 100) + '%', sp = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+    const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), ch = D.from != null;
+    const left = ch ? Math.max(1, Math.ceil(D.xfade - (performance.now() - D.xfStart) / 1000)) : 0;
+    const chip = (on) => ({ b: on ? '#e6a761' : '#2a2721', c: on ? '#e6a761' : '#a39c91' });
+    const dc = chip(D.autoplay), fc = chip(F.autoplay);
+    return {
+      logoD: this.ref('logoD'), logoX: this.ref('logoX'), logoM: this.ref('logoM'), logoO: this.ref('logoO'), logoF: this.ref('logoF'),
+      dP: this.ref('PD'), xP: this.ref('PX'), mP: this.ref('PM'), oP: this.ref('PO'), fP: this.ref('PF'),
+      dBri: D.power ? pct(D.bri) : 'off', dSpd: sp(D.spd), dOff: !D.power,
+      dPatName: ch ? PATS[D.from] + ' → ' + PATS[D.pat] : PATS[D.pat],
+      dStatus: ch ? 'changing · ' + left + ' s' : D.autoplay ? 'next pattern in ' + fmt(dNext) : 'stays until you change it',
+      dAutoLabel: D.autoplay ? 'Autoplay' : 'Paused', dAutoBorder: dc.b, dAutoColor: dc.c,
+      toggleAuto: () => { this.set('D', { autoplay: !D.autoplay }); this.setState({ dNext: 123 }); },
+      dPats: PATS.map((n, k) => ({ name: n, ref: this.ref('dmini' + k), ring: k === D.pat ? '#e6a761' : 'transparent', color: k === D.pat ? '#d8d6d1' : '#a39c91', pick: () => this.pickD(k) })),
+      dPalName: D.autoPal ? 'Automatic · ' + PAL[D.pal][0] : PAL[D.pal][0],
+      dPals: [{ short: 'Auto', grad: AUTO_GRAD, ring: D.autoPal ? '#e6a761' : '#23252b', pick: () => this.set('D', { autoPal: true }) }].concat(PAL.map((p, k) => ({ short: p[0].split(' ')[0], grad: gradCss(k), ring: !D.autoPal && k === D.pal ? '#e6a761' : '#23252b', pick: () => this.set('D', { pal: k, autoPal: false }) }))),
+      dMore, dMoreLabel: dMore ? 'hide' : 'show', toggleMore: () => this.setState({ dMore: !dMore }),
+      dHues: HUES.map((h) => ({ bg: `hsl(${h} 75% 58%)`, ring: D.tint > 0 && D.hue === h ? '#d8d6d1' : 'transparent', pick: () => this.set('D', { hue: h, tint: D.tint || 60 }) })),
+      dTint: this.ref('S:tint'), dDesat: this.ref('S:desat'), dTintPct: D.tint ? D.tint + '%' : 'off', dDesatPct: D.desat ? D.desat + '%' : 'off',
+      dXf: XF.map((v) => ({ label: v ? v + ' s' : 'cut', bg: D.xfade === v ? '#121419' : 'transparent', border: D.xfade === v ? '#e6a761' : '#2a2721', color: D.xfade === v ? '#e6a761' : '#a39c91', pick: () => this.set('D', { xfade: v }) })),
+      fBri: F.power ? pct(F.bri) : 'off', fSpd: sp(F.spd), fPatName: PATS[F.pat],
+      fStatus: F.autoplay ? 'next pattern in ' + fmt(fNext) : 'stays until you change it',
+      fAutoLabel: F.autoplay ? 'Autoplay' : 'Paused', fAutoBorder: fc.b, fAutoColor: fc.c,
+      toggleFAuto: () => { this.set('F', { autoplay: !F.autoplay }); this.setState({ fNext: 123 }); },
+      fPats: PATS.map((n, k) => ({ name: n, num: k + 1, bg: k === F.pat ? '#121419' : 'transparent', border: k === F.pat ? '#e6a761' : '#1d1f24', color: k === F.pat ? '#e6a761' : '#d8d6d1', pick: () => this.set('F', { pat: k, autoplay: false }) })),
+      fPals: [{ name: 'Automatic', grad: AUTO_GRAD, border: F.autoPal ? '#e6a761' : '#1d1f24', pick: () => this.set('F', { autoPal: true }) }].concat(PAL.map((p, k) => ({ name: p[0], grad: gradCss(k), border: !F.autoPal && k === F.pal ? '#e6a761' : '#1d1f24', pick: () => this.set('F', { pal: k, autoPal: false }) })))
+    };
+  }
+  renderVals() {
+    const { A, B, C, next } = this.state, pct = (b) => Math.round(b / 250 * 100) + '%', sp = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+    const modes = [['bri', 'Brightness'], ['spd', 'Speed'], ['pat', 'Playlist']];
+    return {
+      ...this.valsDF(),
+      logoA: this.ref('logoA'), logoB: this.ref('logoB'), logoC: this.ref('logoC'), cvA: this.ref('A'), cvB: this.ref('B'), cvBc: this.ref('Bc'), cvC: this.ref('C'), cvCs: this.ref('Cs'),
+      nextIn: Math.floor(next / 60) + ':' + String(next % 60).padStart(2, '0'),
+      aVal: A.mode === 'bri' ? pct(A.bri) : A.mode === 'spd' ? sp(A.spd) : (A.pat + 1) + ' / ' + PATS.length,
+      aModeLabel: A.mode === 'bri' ? 'Brightness' : A.mode === 'spd' ? 'Speed' : PATS[A.pat],
+      aModes: modes.map(([k, l]) => ({ label: l, color: MODE[k], bg: A.mode === k ? '#121419' : 'transparent', border: A.mode === k ? MODE[k] : '#2a2721', pick: () => this.set('A', { mode: k }) })),
+      aPatName: PATS[A.pat], aPalName: A.auto ? 'Automatic · ' + PAL[A.pal][0] : PAL[A.pal][0],
+      aPats: PATS.map((n, k) => ({ name: n, ref: this.ref('mini' + k), ring: k === A.pat ? '#e6a761' : 'transparent', color: k === A.pat ? '#d8d6d1' : '#a39c91', pick: () => this.set('A', { pat: k }) })),
+      aPals: [{ short: 'Auto', grad: AUTO_GRAD, ring: A.auto ? '#e6a761' : '#23252b', pick: () => this.set('A', { auto: true }) }].concat(PAL.map((p, k) => ({ short: p[0].split(' ')[0], grad: gradCss(k), ring: !A.auto && k === A.pal ? '#e6a761' : '#23252b', pick: () => this.set('A', { pal: k, auto: false }) }))),
+      bBri: pct(B.bri), bSpd: sp(B.spd), bPatName: PATS[B.pat],
+      bPals: PAL.map((p, k) => ({ name: p[0], cone: gradCss(k, 'c'), ring: k === B.pal ? '#e6a761' : '#2a2721', pick: () => this.set('B', { pal: k }) })),
+      cBri: pct(C.bri), cSpd: sp(C.spd), cPatName: PATS[C.pat], cPatPos: (C.pat + 1) + ' of ' + PATS.length,
+      cPalName: PAL[C.pal][0], cPalGrad: gradCss(C.pal),
+      cPrev: () => this.set('C', { pat: (C.pat + PATS.length - 1) % PATS.length }), cNext: () => this.set('C', { pat: (C.pat + 1) % PATS.length }), cPal: () => this.set('C', { pal: (C.pal + 1) % PAL.length })
+    };
+  }
+}
+</script>
+</body>
+</html>

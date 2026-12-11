@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0f">
+<title>Uzumaru · Control</title>
+<style>
+:root{--bg:#0b0c0f;--card:#121419;--line:#1d1f24;--line2:#2a2721;--ink:#d8d6d1;--mute:#a39c91;--faint:#6d675e;--amber:#e6a761;--cyan:#7fcbd3;--ok:#6fc28f;--bad:#df716d;--dmx:#b7a6e0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:var(--amber)}a:hover{color:#f0c48e}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.app{max-width:1100px;margin:0 auto;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;padding:16px 20px 10px}
+.top b{font-size:17px;font-weight:600;letter-spacing:.02em}
+.host{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.tabs{display:flex;gap:2px;padding:0 12px;overflow-x:auto;scrollbar-width:none;font-size:13px}
+.tabs a{padding:6px 10px;color:var(--mute);text-decoration:none;border-radius:8px;white-space:nowrap}
+.tabs a.on{background:var(--card);color:var(--amber);padding:6px 12px}
+.banner{display:flex;gap:12px;align-items:flex-start;margin:12px 16px 0;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid #3a3731}
+.banner[hidden]{display:none}
+.banner i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--dmx);box-shadow:0 0 10px var(--dmx)}
+.banner.bad{border-color:#5a3633}.banner.bad i{background:var(--bad);box-shadow:none}
+.banner b{display:block;font-weight:400;font-size:14px}.banner span{display:block;font-size:12px;color:var(--mute);text-wrap:pretty}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr)}
+.stage{display:flex;justify-content:center;padding:6px 10px 0}
+.petals{position:relative;width:100%;max-width:340px;aspect-ratio:340/300}
+.petals canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.lab{position:absolute;top:8px;display:flex;flex-direction:column;pointer-events:none}
+.lab.l{left:4px}.lab.r{right:4px;align-items:flex-end}
+.k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.lab b{font-size:20px;font-weight:300;font-variant-numeric:tabular-nums}
+.lab.l b{color:var(--amber)}.lab.r b{color:var(--cyan)}
+.lab em{font-style:normal;font-size:11px;color:var(--dmx);margin-top:-2px}
+.hint{position:absolute;bottom:6px;font-size:11px;color:var(--faint);pointer-events:none}
+.hint.l{left:4px}.hint.r{right:4px}
+.offhint{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);pointer-events:none}
+.offhint[hidden]{display:none}
+.now{display:flex;align-items:center;gap:12px;padding:12px 20px 6px;border-top:1px solid var(--line);margin-top:8px}
+.now>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.now b{font-weight:400;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now b s{text-decoration:none;color:var(--faint)}
+.now span{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.now span.desk{color:var(--dmx)}
+.chip{flex:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line2);color:var(--mute);font-size:13px}
+.chip:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.chip.on{border-color:var(--amber);color:var(--amber)}
+.pats{display:flex;gap:10px;overflow-x:auto;padding:8px 20px;scrollbar-width:none}
+.pat{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:70px;color:var(--mute);font-size:11px}
+.pat canvas{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px transparent;transition:box-shadow .2s}
+.pat span{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pat.on{color:var(--ink)}.pat.on canvas{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--amber)}
+.row{display:flex;align-items:center;gap:10px;padding:12px 20px 6px}
+.row b{font-weight:400;font-size:14px}
+.pals{display:flex;gap:8px;overflow-x:auto;padding:4px 20px 10px;scrollbar-width:none}
+.pal{flex:none;width:58px;height:44px;border-radius:10px;border:1.5px solid #23252b;background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;color:var(--mute);font-size:10px}
+.pal i{width:44px;height:10px;border-radius:5px}
+.pal.on{border-color:var(--amber)}
+details.more{margin:8px 20px 0;border-top:1px solid var(--line)}
+details.more summary{list-style:none;display:flex;align-items:center;padding:14px 0;cursor:pointer}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary:after{content:"show";margin-left:auto;font-size:12px;color:var(--mute)}
+details.more[open] summary:after{content:"hide"}
+.mbody{display:flex;flex-direction:column;gap:6px;padding-bottom:12px}
+.lr{display:flex;justify-content:space-between;font-size:13px}.lr span{color:var(--mute);font-variant-numeric:tabular-nums}
+.hues{display:flex;justify-content:space-between;gap:4px}
+.hue{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px transparent}
+.hue.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.sl{width:100%;height:40px;touch-action:none;cursor:ew-resize;display:block}
+.xf{display:flex;gap:6px}.xf button{flex:1;min-height:36px;border-radius:18px;border:1px solid var(--line2);color:var(--mute);font-size:12px}
+.xf button.on{border-color:var(--amber);color:var(--amber);background:var(--card)}
+.gone .petals canvas,.gone .side{pointer-events:none}.gone .side{opacity:.35}.gone .lab b{color:#5e5c59}
+.mock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:20px;background:#1a1916;border:1px solid #3a3731;font-size:11px;color:var(--faint);z-index:9}
+.mock button{padding:6px 10px;border-radius:14px;color:var(--mute)}.mock button.on{background:#2a2721;color:var(--ink)}
+@media (min-width:860px){
+ .ctl{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;padding:8px 24px 0}
+ .stage{position:sticky;top:12px;align-self:start;padding-top:24px}
+ .petals{max-width:500px}
+ .lab b{font-size:24px}
+ .now{border-top:0;margin-top:0;padding-top:20px}
+ .pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));max-height:360px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2a2721 transparent}
+ .pat{width:auto}
+ .pals{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top"><canvas id="logo" width="44" height="44" style="width:22px;height:22px"></canvas><b>Uzumaru</b><span class="host"><span id="host">uzumaru-3f2a</span><i class="dot" id="conn"></i></span></header>
+  <nav class="tabs"><a class="on" href="#control">Control</a><a href="#status">Status</a><a href="#dmx">DMX</a><a href="#network">Network</a><a href="#log">Log</a></nav>
+  <div class="banner" id="banner" hidden><i></i><div><b id="bTitle"></b><span id="bText"></span></div></div>
+  <main class="ctl">
+    <section class="stage">
+      <div class="petals">
+        <canvas id="petals" aria-label="Lamp. Drag the left petal for brightness, the right petal for speed, tap the centre to switch on or off."></canvas>
+        <div class="lab l"><span class="k">Light</span><b id="vBri">–</b><em id="dBri"></em></div>
+        <div class="lab r"><span class="k">Speed</span><b id="vSpd">–</b><em id="dSpd"></em></div>
+        <div class="hint l">dim ↓</div><div class="hint r">↓ reverse</div>
+        <div class="offhint" id="offHint" hidden>off · tap to light</div>
+      </div>
+    </section>
+    <section class="side">
+      <div class="now"><div><b id="patName">–</b><span id="patStatus"></span></div><button class="chip" id="auto">Autoplay</button></div>
+      <div class="pats" id="pats"></div>
+      <div class="row"><span class="k">Palette</span><b id="palName"></b></div>
+      <div class="pals" id="pals"></div>
+      <details class="more">
+        <summary><span class="k">Colour &amp; fade</span></summary>
+        <div class="mbody">
+          <div class="lr">Tint<span id="vTint"></span></div>
+          <div class="hues" id="hues"></div>
+          <canvas class="sl" id="slTint"></canvas>
+          <div class="lr" style="margin-top:4px">Towards white<span id="vDesat"></span></div>
+          <canvas class="sl" id="slDesat"></canvas>
+          <div class="lr" style="margin-top:6px">Pattern change takes</div>
+          <div class="xf" id="xf"></div>
+        </div>
+      </details>
+    </section>
+  </main>
+</div>
+<div class="mock" id="mock">prototype · lamp is<button data-m="normal" class="on">normal</button><button data-m="dmx">on DMX</button><button data-m="offline">offline</button></div>
+<script>
+'use strict';
+const GA = 2.39996323, TAU = Math.PI * 2;
+
+/* ---------- Data layer ----------
+   Swap MOCK=false to talk to the real lamp. Endpoint paths are placeholders, match them to the firmware.
+   State: bri 1-250, spd -0.4..0.4, pat, pal, palAuto, autoplay, next (s), power, tint 0-100 + hue 0-359 (colour override),
+          desat 0-100, xfade (s), dmx null | {source, bri, spd, pat} (true = value currently set by the desk). */
+const MOCK = true, BASE = window.LAMP_BASE || '';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const mock = (() => {
+  const patterns = ['Uzumaki','Parastichy','Bloom','SeedRunners','Ripples','Vortex','ColorWheel','Emitter','SwirlFibonacci','Pacifica','PolarNoise','Octopus','PolarLights','SunRadiation','DriftRose','hypnoticWings','hypnoticWaves','DigitalRain','SoftTwinkles','cylindrical_Pattern','FireComets','Swirl','DiagonalPattern','spiralCylinderWave','RGBTunnel','Flower','Distortion_Waves_cylinder','colorwaves','Distortion_Waves_planar','FireButterfly','Spiral2','pride','pridePalette','RGB_Caleidoscope2','RGB_Caleidoscope1','RGB_hiphotic','fire2021'];
+  const palettes = [
+    ['Sunset',[[0,120,0,0],[56,179,22,0],[130,255,104,0],[217,167,22,18],[255,100,0,103]]],
+    ['Ocean breeze',[[0,1,6,7],[102,1,99,111],[153,144,209,255],[255,0,73,82]]],
+    ['Aurora',[[0,1,5,45],[64,0,200,23],[128,0,255,0],[191,0,243,45],[255,1,5,45]]],
+    ['Orange & Teal',[[0,0,150,92],[102,0,150,92],[153,255,72,0],[255,255,72,0]]],
+    ['Sakura',[[0,196,19,10],[64,255,69,45],[128,223,45,72],[191,255,82,103],[255,223,13,17]]],
+    ['Emerald dragon',[[0,97,255,1],[102,47,133,1],[191,13,43,1],[255,2,10,1]]],
+    ['Fire',[[0,10,0,0],[77,128,0,0],[153,255,90,0],[217,255,200,40],[255,255,240,190]]],
+    ['Pastel',[[0,61,135,184],[64,203,241,155],[128,255,232,127],[191,223,193,135],[255,192,155,143]]],
+    ['Magenta evening',[[0,71,27,39],[64,213,2,64],[128,252,1,69],[179,123,2,51],[255,46,9,35]]],
+    ['Icefire',[[0,0,0,0],[77,0,38,255],[128,100,235,255],[153,255,255,255],[191,255,140,20],[255,200,30,0]]]
+  ].map(([name, stops]) => ({ name, stops }));
+  const s = { bri: 170, spd: .08, pat: 2, pal: 0, palAuto: true, autoplay: true, next: 87, power: true, tint: 0, hue: 30, desat: 0, xfade: 4, dmx: null };
+  let mode = 'normal', sec = 0;
+  setInterval(() => {
+    sec++;
+    if (s.autoplay && --s.next <= 0) { s.next = 123; s.pat = (s.pat + 1) % patterns.length; }
+    if (s.palAuto && sec % 20 === 0) s.pal = (s.pal + 1) % palettes.length;
+  }, 1000);
+  return {
+    setMode(m) {
+      mode = m;
+      if (m === 'dmx') Object.assign(s, { bri: 200, spd: .12, pat: 9, autoplay: false, power: true, dmx: { source: 'sACN from QLC+ (10.0.0.12)', bri: true, spd: true, pat: true } });
+      else if (s.dmx) s.dmx = null;
+    },
+    async get(what) {
+      await wait(40 + Math.random() * 60);
+      if (mode === 'offline') throw new Error('offline');
+      return JSON.parse(JSON.stringify(what === 'patterns' ? patterns : what === 'palettes' ? palettes : s));
+    },
+    async post(patch) {
+      await wait(40);
+      if (mode === 'offline') throw new Error('offline');
+      for (const k in patch) { s[k] = patch[k]; if (s.dmx && k in s.dmx) s.dmx[k] = false; }
+      if ('pat' in patch || 'autoplay' in patch) s.next = 123;
+      return {};
+    }
+  };
+})();
+const api = MOCK ? mock : {
+  get: (what) => fetch(`${BASE}/api/${what}`, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  post: (patch) => fetch(`${BASE}/api/state`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) })
+};
+
+/* ---------- Drawing helpers ---------- */
+const $ = (id) => document.getElementById(id);
+function pc(stops, x) {
+  x = (((x % 1) + 1) % 1) * 255; let i = 0;
+  while (i < stops.length - 2 && x > stops[i + 1][0]) i++;
+  const a = stops[i], b = stops[i + 1], f = Math.min(1, Math.max(0, (x - a[0]) / ((b[0] - a[0]) || 1)));
+  return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
+}
+const gradCss = (stops) => 'linear-gradient(90deg,' + stops.map((q) => `rgb(${q[1]},${q[2]},${q[3]}) ${(q[0] / 2.55).toFixed(0)}%`).join(',') + ')';
+const AUTO_GRAD = 'linear-gradient(90deg,#b31600,#ff6800,#e2a,#00c8e0,#00ff60)';
+const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5; return s - Math.floor(s); };
+const hueRgb = (h) => { const f = (n) => { const k = (n + h / 30) % 12; return 255 * (.62 - .38 * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return [f(0), f(8), f(4)]; };
+/* Approximate looks for previews; not the lamp's real output. (index → look) */
+const LOOK = {
+  uzu: (n, a, r, t) => { const v = .5 + .5 * Math.sin(2 * a - r * 16 + t * 3); return [v * v, r * .5 + t * .04]; },
+  para: (n, a, r, t) => [Math.pow(.5 + .5 * Math.cos(TAU * ((n % 21) / 21 - t * .25)), 6) * .9 + .1, (n % 34) / 34 * .3 + t * .02],
+  bloom: (n, a, r, t) => { const c = t * .12, fr = c % 1.15, g = Math.floor(c); return [r < fr ? 1 - Math.min(.6, (fr - r) * 1.2) : .07, r * .25 + (r < fr ? g : g - 1) * .37]; },
+  run: (n, a, r, t) => [Math.pow(.5 + .5 * Math.cos(TAU * (r * 3 - t * .5 + (n % 13) / 13)), 8) * .9 + .08, (n % 13) / 13],
+  rip: (n, a, r, t) => [Math.pow(.5 + .5 * Math.sin(r * 22 - t * 4), 3) * .9 + .06, r * .4 + t * .03],
+  vor: (n, a, r, t) => [.5 + .5 * Math.sin(a * 3 + r * 10 - t * 2), r * .7 - t * .05],
+  wheel: (n, a, r, t) => [.85, a / TAU + t * .05],
+  paci: (n, a, r, t) => { const v = .45 + .3 * Math.sin(r * 9 + t * 1.3 + Math.cos(a)) + .25 * Math.sin(Math.sin(a) * 3 - t * .7); return [Math.max(.05, Math.min(1, v)), .3 + .2 * Math.sin(r * 4 - t * .4)]; },
+  twk: (n, a, r, t) => { const h = hash(n); return [Math.pow(Math.max(0, Math.sin(t * (.5 + h) + h * 40)), 14) * .95 + .06, h * .5 + .2]; }
+};
+const LOOKS = Object.keys(LOOK), FIXED = { 0: 'uzu', 1: 'para', 2: 'bloom', 3: 'run', 4: 'rip', 5: 'vor', 6: 'wheel', 9: 'paci', 18: 'twk' };
+const lookFor = (k) => LOOK[FIXED[k] || LOOKS[k % LOOKS.length]];
+const SEEDS = Array.from({ length: 256 }, (_, n) => { const a = n * GA, r = Math.sqrt(n + .5) / 16; return { n, a: Math.atan2(Math.sin(a), Math.cos(a)), r, c: Math.cos(a) * r, s: Math.sin(a) * r }; });
+const dot = (ctx, x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+const ring = (ctx, x, y, r, c, w = 1.5) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); };
+
+function lamp(ctx, cx, cy, R, o, t, glow) {
+  const f = lookFor(o.pat), g = o.from != null ? lookFor(o.from) : null;
+  const bf = o.power === false ? .035 : .15 + .85 * o.bri / 250, ta = (o.tint || 0) / 100, de = (o.desat || 0) / 100, tc = ta ? hueRgb(o.hue) : null;
+  ctx.globalCompositeOperation = 'lighter';
+  for (const q of SEEDS) {
+    let [v, pos] = f(q.n, q.a, q.r, t), c = pc(o.stops, pos);
+    if (g) { const w = Math.max(0, Math.min(1, o.mix * 1.6 - q.r * .6)), [v2, p2] = g(q.n, q.a, q.r, t), c2 = pc(o.stops, p2); v = v2 + (v - v2) * w; c = c.map((x, j) => c2[j] + (x - c2[j]) * w); }
+    if (ta) { const L = Math.max(c[0], c[1], c[2]) / 255; c = c.map((x, j) => x + (tc[j] * L - x) * ta); }
+    if (de) c = c.map((x) => x + (255 - x) * de * .85);
+    const k = (.06 + .94 * v) * bf, x = cx + q.c * R, y = cy + q.s * R, rad = R * (.028 + .018 * q.r);
+    if (glow) { ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${(.16 * k).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, rad * 2.6, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = `rgb(${(c[0] * k + 18 * (1 - k)) | 0},${(c[1] * k + 16 * (1 - k)) | 0},${(c[2] * k + 14 * (1 - k)) | 0})`;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, TAU); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+function petalSeeds(ctx, bri, spd, look) {
+  const N = 31, R = 128, bf = (bri - 1) / 249, sv = spd / .4, dim = look !== 'live';
+  const cA = look === 'gone' ? '#3a3731' : '#e6a761', cS = look === 'gone' ? '#3a3731' : '#7fcbd3';
+  for (let i = 0; i < N; i++) {
+    const u = i / (N - 1), sz = 1.4 + 4.6 * Math.sin(Math.PI * u);
+    let a = (110 + 140 * u) * Math.PI / 180, x = 170 + R * Math.cos(a), y = 150 + R * Math.sin(a), lit = u <= bf && look !== 'off';
+    if (lit && !dim) { ctx.globalAlpha = .22; dot(ctx, x, y, sz * 2.2, cA); ctx.globalAlpha = 1; }
+    dot(ctx, x, y, sz, lit || (look === 'off' && u <= bf) ? (look === 'off' ? '#5a4632' : cA) : '#24221d');
+    const s = -70 + 140 * u; a = s * Math.PI / 180; x = 170 + R * Math.cos(a); y = 150 + R * Math.sin(a);
+    const pv = -s / 70; lit = sv >= 0 ? pv >= 0 && pv <= sv + .001 : pv <= 0 && pv >= sv - .001;
+    if (lit && !dim) { ctx.globalAlpha = .22; dot(ctx, x, y, sz * 2.2, cS); ctx.globalAlpha = 1; }
+    dot(ctx, x, y, sz, lit ? cS : '#24221d');
+  }
+  if (look === 'gone') return;
+  let a = (110 + 140 * bf) * Math.PI / 180; ring(ctx, 170 + R * Math.cos(a), 150 + R * Math.sin(a), 11, look === 'off' ? '#7a6248' : cA, 2);
+  a = (-sv * 70) * Math.PI / 180; ring(ctx, 170 + R * Math.cos(a), 150 + R * Math.sin(a), 11, cS, 2);
+}
+
+/* ---------- App state ---------- */
+let P = [], L = [], S = null, fails = 0, lastOk = Date.now(), xf = null, T = 0;
+const touched = {}, HUES = [0, 25, 45, 60, 100, 150, 185, 210, 250, 300], XF = [0, 1, 2, 4, 7, 10];
+const gone = () => fails >= 3;
+let pend = {}, timer = 0;
+function local(patch) {
+  const now = performance.now();
+  Object.assign(S, patch); for (const k in patch) touched[k] = now;
+  if (S.dmx) for (const k in patch) if (k in S.dmx) S.dmx[k] = false;
+  Object.assign(pend, patch); if (!timer) timer = setTimeout(flush, 120);
+  render();
+}
+async function flush() { timer = 0; const b = pend; pend = {}; try { await api.post(b); } catch (e) { fails++; } }
+function startXf(from) { if (S.xfade > 0 && from !== S.pat) xf = { from, start: performance.now() }; }
+async function poll() {
+  try {
+    const n = await api.get('state'), now = performance.now(); fails = 0; lastOk = Date.now();
+    for (const k in n) {
+      if (touched[k] && now - touched[k] < 1500) continue;
+      if (k === 'pat' && n.pat !== S.pat) { const from = S.pat; S.pat = n.pat; startXf(from); continue; }
+      S[k] = n[k];
+    }
+  } catch (e) { fails++; }
+  render();
+}
+function pickPattern(k) { if (k === S.pat) return; const from = S.pat; local({ pat: k, autoplay: false, power: true }); startXf(from); }
+
+/* ---------- Build static UI ---------- */
+function buildLogo() { const c = $('logo').getContext('2d'); c.scale(2, 2); for (let i = 1; i < 40; i++) { const r = 1.6 * Math.sqrt(i), a = i * GA; dot(c, 11 + r * Math.cos(a), 11 + r * Math.sin(a), .45 + i / 100, '#e6a761'); } }
+function buildPatterns() {
+  const box = $('pats'), d = Math.min(2, devicePixelRatio || 1);
+  P.forEach((name, k) => {
+    const b = document.createElement('button'); b.className = 'pat'; b.onclick = () => pickPattern(k);
+    const c = document.createElement('canvas'); c.width = c.height = 64 * d; const ctx = c.getContext('2d'); ctx.scale(d, d);
+    dot(ctx, 32, 32, 32, '#121419');
+    lamp(ctx, 32, 32, 28, { pat: k, stops: L[(k * 3) % L.length].stops, bri: 230 }, 3 + k * .7, false);
+    const s = document.createElement('span'); s.textContent = name; b.title = name;
+    b.append(c, s); box.append(b);
+  });
+}
+function buildPalettes() {
+  const box = $('pals');
+  const add = (label, grad, fn) => { const b = document.createElement('button'); b.className = 'pal'; b.innerHTML = `<i style="background:${grad}"></i>`; b.append(label); b.onclick = fn; box.append(b); };
+  add('Auto', AUTO_GRAD, () => local({ palAuto: true }));
+  L.forEach((p, k) => add(p.name.split(' ')[0], gradCss(p.stops), () => local({ pal: k, palAuto: false })));
+}
+function buildMore() {
+  HUES.forEach((h) => { const b = document.createElement('button'); b.className = 'hue'; b.style.background = `hsl(${h} 75% 58%)`; b.onclick = () => local({ hue: h, tint: S.tint || 60 }); $('hues').append(b); });
+  XF.forEach((v) => { const b = document.createElement('button'); b.textContent = v ? v + ' s' : 'cut'; b.onclick = () => local({ xfade: v }); $('xf').append(b); });
+}
+
+/* ---------- Canvases with drag ---------- */
+function hiDpi(cv, w, h) {
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+  const ctx = cv.getContext('2d'); ctx.setTransform(d * r.width / w, 0, 0, d * r.height / h, 0, 0); return ctx;
+}
+function draggable(cv, w, h, onDown, onMove, onUp) {
+  const pos = (e) => { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) * w / b.width, y: (e.clientY - b.top) * h / b.height }; };
+  let st = null;
+  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); st = onDown(pos(e)) || {}; });
+  cv.addEventListener('pointermove', (e) => { if (st) onMove(pos(e), st); });
+  const up = () => { if (st && onUp) onUp(st); st = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+const clamp = (v) => Math.max(0, Math.min(1, v));
+let pctx, tctx, dctx;
+function setupCanvases() {
+  const pc_ = $('petals');
+  const move = (p, st) => {
+    if (st.tap) { if (Math.hypot(p.x - st.x, p.y - st.y) > 12) st.tap = false; return; }
+    const deg = (Math.atan2(p.y - 150, p.x - 170) * 180 / Math.PI + 360) % 360;
+    if (st.side === 'L') local({ bri: Math.round(1 + 249 * clamp((deg - 110) / 140)), power: true });
+    else if (st.side === 'R') { const s = deg >= 180 ? deg - 360 : deg; local({ spd: Math.round(Math.max(-1, Math.min(1, -s / 70)) * 40) / 100 }); }
+  };
+  draggable(pc_, 340, 300,
+    (p) => { const dx = p.x - 170, dy = p.y - 150; if (Math.hypot(dx, dy) < 80) return { tap: true, x: p.x, y: p.y }; const st = { side: dx < 0 ? 'L' : 'R' }; move(p, st); return st; },
+    move,
+    (st) => { if (st.tap) local({ power: !S.power }); });
+  const slider = (cv, key) => draggable(cv, 320, 40, (p) => { local({ [key]: Math.round(clamp((p.x - 12) / 296) * 100) }); }, (p) => local({ [key]: Math.round(clamp((p.x - 12) / 296) * 100) }));
+  slider($('slTint'), 'tint'); slider($('slDesat'), 'desat');
+  const size = () => { pctx = hiDpi(pc_, 340, 300); tctx = hiDpi($('slTint'), 320, 40); dctx = hiDpi($('slDesat'), 320, 40); };
+  size(); new ResizeObserver(size).observe(pc_); new ResizeObserver(size).observe(document.querySelector('.mbody'));
+  document.querySelector('details.more').addEventListener('toggle', size);
+}
+function drawSlider(ctx, f, col) {
+  if (!ctx) return; ctx.clearRect(0, 0, 320, 40);
+  const N = 25, vi = Math.round(f * (N - 1));
+  for (let i = 0; i < N; i++) { const u = i / (N - 1), x = 12 + 296 * u, sz = 1.6 + 3.4 * u, lit = i <= vi && f > 0; if (lit) { ctx.globalAlpha = .22; dot(ctx, x, 20, sz * 2.2, col); ctx.globalAlpha = 1; } dot(ctx, x, 20, sz, lit ? col : '#24221d'); }
+  ring(ctx, 12 + 296 * vi / (N - 1), 20, 10, col, 2);
+}
+
+/* ---------- Render ---------- */
+const pct = (b) => Math.round(b / 250 * 100) + '%';
+const sp = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function render() {
+  if (!S) return;
+  const g = gone(), desk = S.dmx || {};
+  $('app').classList.toggle('gone', g);
+  $('conn').style.background = g ? 'var(--bad)' : 'var(--ok)';
+  const bn = $('banner');
+  if (g) { bn.hidden = false; bn.className = 'banner bad'; $('bTitle').textContent = "The lamp isn't answering"; $('bText').textContent = `Last heard ${Math.round((Date.now() - lastOk) / 1000)} s ago, still trying. Is it switched on, and is this device on the same Wi-Fi?`; }
+  else if (S.dmx) { bn.hidden = false; bn.className = 'banner'; $('bTitle').textContent = 'A lighting desk is in control'; $('bText').textContent = `${S.dmx.source}. A change here holds until the desk changes that setting.`; }
+  else bn.hidden = true;
+  $('vBri').textContent = S.power ? pct(S.bri) : 'off'; $('vSpd').textContent = sp(S.spd);
+  $('dBri').textContent = desk.bri && !g ? 'from desk' : ''; $('dSpd').textContent = desk.spd && !g ? 'from desk' : '';
+  $('offHint').hidden = S.power || g;
+  const changing = xf && !g;
+  $('patName').innerHTML = '';
+  if (changing) { const s = document.createElement('s'); s.textContent = P[xf.from] + ' → '; $('patName').append(s); }
+  $('patName').append(P[S.pat] || '');
+  const st = $('patStatus'); st.className = '';
+  if (g) st.textContent = 'last known';
+  else if (changing) st.textContent = `changing · ${Math.max(1, Math.ceil(S.xfade - (performance.now() - xf.start) / 1000))} s`;
+  else if (desk.pat) { st.textContent = 'pattern set by the desk'; st.className = 'desk'; }
+  else st.textContent = S.autoplay ? 'next pattern in ' + mmss(S.next) : 'stays until you change it';
+  const ab = $('auto'); ab.classList.toggle('on', S.autoplay); ab.textContent = S.autoplay ? 'Autoplay' : 'Paused';
+  [...$('pats').children].forEach((b, k) => { const on = k === S.pat; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); if (on) scrollPat(b); } });
+  $('palName').textContent = S.palAuto ? 'Automatic · ' + (L[S.pal] || {}).name : (L[S.pal] || {}).name;
+  [...$('pals').children].forEach((b, k) => b.classList.toggle('on', k === 0 ? S.palAuto : !S.palAuto && k - 1 === S.pal));
+  $('vTint').textContent = S.tint ? S.tint + '%' : 'off'; $('vDesat').textContent = S.desat ? S.desat + '%' : 'off';
+  [...$('hues').children].forEach((b, k) => b.classList.toggle('on', S.tint > 0 && HUES[k] === S.hue));
+  [...$('xf').children].forEach((b, k) => b.classList.toggle('on', XF[k] === S.xfade));
+}
+function scrollPat(b) { const box = $('pats'); if (box.scrollWidth > box.clientWidth) box.scrollTo({ left: b.offsetLeft - box.offsetLeft - 20, behavior: 'smooth' }); else box.scrollTo({ top: b.offsetTop - box.offsetTop - 8, behavior: 'smooth' }); }
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (S && pctx) {
+    const g = gone(); T += dt * S.spd * 10;
+    let mix = 1; if (xf) { mix = (now - xf.start) / (S.xfade * 1000); if (mix >= 1) { xf = null; mix = 1; render(); } }
+    pctx.clearRect(0, 0, 340, 300);
+    if (g) SEEDS.forEach((q) => ring(pctx, 170 + q.c * 92, 150 + q.s * 92, 92 * (.028 + .018 * q.r), '#2e2b26', 1));
+    else lamp(pctx, 170, 150, 92, { ...S, stops: L[S.pal].stops, from: xf ? xf.from : null, mix }, T, true);
+    petalSeeds(pctx, S.bri, S.spd, g ? 'gone' : S.power ? 'live' : 'off');
+    drawSlider(tctx, S.tint / 100, S.tint ? `hsl(${S.hue} 75% 62%)` : '#a39c91');
+    drawSlider(dctx, S.desat / 100, '#efe9de');
+  }
+  requestAnimationFrame(frame);
+}
+
+(async function init() {
+  buildLogo();
+  if (MOCK) document.querySelectorAll('#mock button').forEach((b) => b.onclick = () => { mock.setMode(b.dataset.m); document.querySelectorAll('#mock button').forEach((x) => x.classList.toggle('on', x === b)); poll(); });
+  else $('mock').remove();
+  [P, L, S] = await Promise.all([api.get('patterns'), api.get('palettes'), api.get('state')]);
+  buildPatterns(); buildPalettes(); buildMore(); setupCanvases();
+  $('auto').onclick = () => local({ autoplay: !S.autoplay, next: 123 });
+  render(); requestAnimationFrame(frame); setInterval(poll, 1000);
+})();
+</script>
+</body>
+</html>

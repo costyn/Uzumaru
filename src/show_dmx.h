@@ -29,4 +29,9 @@ struct DmxStatus
 DmxStatus dmxStatus();
 void dmxCountIgnored();
 
+// Profile 1: what the desk last set the controls to (for the control page, which shows which
+// values still come from the desk). False before any DMX, and in pixel mode.
+struct Profile1;
+bool dmxDeskSettings(Profile1 &out);
+
 #endif

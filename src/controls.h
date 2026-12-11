@@ -40,4 +40,20 @@ void controlPixelFrame(const CRGB *frame);
 // Stop rendering and send the LEDs black (before a restart, so none is mid-frame).
 void controlStopLeds();
 
+// What the controls are set to now, for the web page. Safe to call from the web server's
+// task (plain reads; a value may be a frame old).
+struct ControlState
+{
+    uint8_t brightness;  // where it is going (0 = off)
+    float speed;
+    uint8_t pattern;     // the one chosen: showing, fading in, or waiting for the fade to end
+    bool autoplay;
+    int32_t nextPatternMs; // autoplay: until the next change, else -1
+    uint8_t palette;     // gGradientPalettes index
+    bool paletteAuto;    // palettes change by themselves
+    uint16_t crossfadeMs;
+    ColorOverride colour;
+};
+ControlState controlState();
+
 #endif

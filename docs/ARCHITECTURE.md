@@ -31,8 +31,8 @@ TaskScheduler loop
 - **Cooperative tasks** keep the inputs, the palette blend and the brightness ramp independent of the render loop.
   Everything runs on one thread, so inputs never race the renderer.
 - **The control layer** (`controls.h`, implemented in `main.cpp`) is the only way inputs change the lamp: brightness,
-  speed, pattern, autoplay, palette, crossfade time, colour override, pixel frames, freeze/stop. The encoder and DMX
-  both go through it.
+  speed, pattern, autoplay, palette, crossfade time, colour override, pixel frames, freeze/stop. The encoder, DMX
+  and the control page all go through it; the latest change wins. `controlState()` reads it back for the page.
 - **Logging**: `logPrintf()` (`lamp_log.h`) to Serial, plus an optional sink (the Show edition's web log).
 - **Version**: `g_firmwareVersion` (`version.h`), written by `tools/version.py` before each build: the release number
   for release builds, `git describe` otherwise. In the boot log and on the Show web page.
@@ -84,10 +84,24 @@ W5500 (SPI) ── ETH.h / lwIP ──┬─ show_sacn.cpp   UDP 5568, joins 239
 - **Settings** (`show_settings.cpp`, NVS namespaces `show` and `net`): DMX protocol, mode, universe, start address;
   hostname, DHCP/static, access point. The checks are pure functions with self-tests. Lamps whose DMX settings were
   saved before sACN existed keep Art-Net.
-- **Web** (`show_web.cpp`, `web/`): index.html, style.css and app.js, embedded with `board_build.embed_txtfiles`.
+- **Web** (`show_web.cpp`, `web/`): index.html, style.css, app.js, control.js and thumbs.json, gzipped into the firmware by
+  `tools/web_files.py` (a pre-script writing `src/web_files.cpp`, not committed) and served as gzip.
   JSON API: `GET /api/status`, `GET /api/settings`, `POST /api/settings/dmx`, `POST /api/settings/network`,
   `POST /api/restart`, `POST /api/factory-reset`, `POST /api/firmware`; websocket `/debug` (the log, last 60 lines
-  kept). No password anywhere (the owner's choice). `tools/web_dev.py` serves the page locally with a mock lamp or a
+  kept). The Control tab (`control.js`, `web_control.cpp`) talks over the websocket `/ws`: changes go in as
+  JSON (`{"bri": 120}`), and the lamp sends `{"type": "state", ...}` to every open page whenever anything changes
+  (the page, another page, the knob, DMX, the playlist; checked every 100 ms) and every 5 s: polling once a second
+  piled up requests on a busy lamp. `GET/POST /api/state` do the same for scripts (fields at `fillState()`);
+  `GET /api/patterns` and `GET /api/palettes` (names and colour stops) are read once. `/api/status` is polled only
+  while a tab that shows it is open. Changes arrive on the web
+  server's task and are carried out on the main loop (`webControlApply()`, every 20 ms). "Off" is brightness 0; the
+  page remembers the level to go back to. While a desk sends DMX, `/api/state` says which values are still the
+  desk's. The tab (`web/control.js`, from the design's `prototype.html`) shows each pattern as a real
+  render: a frame per pattern from `web/thumbs.json` (built in; `make_preview.py thumbs`), and, when the browser
+  is online, the public preview's clips (`costyn.github.io/uzumaru/preview/clips/<pattern>.dat`, from
+  `tools/preview/publish.sh`; keep their format), in the Sunset palette, with brightness and the colour override
+  applied as the firmware does. Offline the frame stands still.
+  No password anywhere (the owner's choice). `tools/web_dev.py` serves the page locally with a mock lamp or a
   real lamp's API (`--site <costyn.github.io checkout>`: the update check reads a local `firmware.json`).
 - **Firmware update** (System tab): the page reads `firmware.json` from costyn.github.io (written by
   `update_web_installer.sh`; GitHub Pages allows the cross-site request), downloads this lamp's app image into the

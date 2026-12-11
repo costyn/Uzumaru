@@ -4,6 +4,8 @@
 #include <ArduinoJson.h>
 
 #include "show_web.h"
+#include "web_control.h"
+#include "web_files.h"
 #include "globals.h"
 #include "controls.h"
 #include "show_settings.h"
@@ -43,19 +45,20 @@ static void requestRestart(const char *why)
     s_restartAt = millis() + 1500;
 }
 
-// The page (tabs: status, DMX, network, log, system): web/index.html, style.css and app.js,
-// embedded by board_build.embed_txtfiles in platformio.ini (each with a terminating zero).
-extern const char webIndexStart[] asm("_binary_web_index_html_start");
-extern const char webIndexEnd[] asm("_binary_web_index_html_end");
-extern const char webStyleStart[] asm("_binary_web_style_css_start");
-extern const char webStyleEnd[] asm("_binary_web_style_css_end");
-extern const char webAppStart[] asm("_binary_web_app_js_start");
-extern const char webAppEnd[] asm("_binary_web_app_js_end");
-
-static void serveEmbedded(const char *path, const char *type, const char *start, const char *end)
+// The page (tabs: control, status, DMX, network, log, system): web/, gzipped into the firmware by
+// tools/web_files.py. Browsers unpack it themselves.
+static void serveWebFiles()
 {
-    s_server.on(path, HTTP_GET, [type, start, end](AsyncWebServerRequest *request)
-                { request->send(200, type, (const uint8_t *)start, end - start - 1); });
+    for (uint8_t i = 0; i < g_webFileCount; i++)
+    {
+        const WebFile *f = &g_webFiles[i];
+        s_server.on(f->path, HTTP_GET, [f](AsyncWebServerRequest *request)
+                    {
+                        AsyncWebServerResponse *response = request->beginResponse(200, f->type, f->data, f->size);
+                        response->addHeader("Content-Encoding", "gzip");
+                        request->send(response);
+                    });
+    }
 }
 
 static void addToHistory(const char *message)
@@ -434,11 +437,10 @@ void webSetup()
 
     s_logSocket.onEvent(onLogSocket);
     s_server.addHandler(&s_logSocket);
-    serveEmbedded("/", "text/html", webIndexStart, webIndexEnd);
-    serveEmbedded("/style.css", "text/css", webStyleStart, webStyleEnd);
-    serveEmbedded("/app.js", "text/javascript", webAppStart, webAppEnd);
+    serveWebFiles();
     s_server.on("/api/status", HTTP_GET, sendStatus);
     s_server.on("/api/settings", HTTP_GET, sendSettings);
+    webControlSetup(s_server); // /api/state, /api/patterns, /api/palettes
     s_server.on("/api/settings/dmx", HTTP_POST, saveDmxSettings);
     s_server.on("/api/settings/network", HTTP_POST, saveNetworkSettings);
     // Wi-Fi networks nearby, for the page's list. Scanning takes a few seconds: the page asks
@@ -492,6 +494,7 @@ void webSetup()
 void webTick()
 {
     s_logSocket.cleanupClients();
+    webControlTick();
     // An upload that stops halfway (the computer went away) never calls onEnd
     if (s_lastUpdateProgress && !s_restartAt && millis() - s_lastUpdateProgress > 15000)
     {
