@@ -33,8 +33,6 @@ automatic; v3.1.0 was the first (9 December).
 - **P3 FastLED 3.10's `blend8` rounds to nearest** (3.9.15 truncates): `nblend` with a small amount stalls up to 7
   short of its target, so feedback patterns can look different on the Atom Lite than on the S3 (FireComets' leftover
   glow was one; it now steps towards its colours itself). Others that `nblend` small amounts may differ the same way.
-- **P3 hypnoticWaves scales by `g_currentBrightness`** while FastLED also applies brightness, so it is squared: at
-  brightness 100 it peaks at about 15% output. If not intended, use 127.5 like hypnoticWings.
 - **P3 Music reactivity:** decide which patterns react (a per-pattern flag); use `energy`/`groove` to pick calmer or
   busier patterns; poll every second frame if polling costs too much.
 
