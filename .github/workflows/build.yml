@@ -102,7 +102,34 @@ jobs:
         with:
           node-version: lts/*
       - name: Release
+        id: release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm install --no-audit --no-fund && npx semantic-release
+        run: |
+          latest() { git tag --list 'v*' --sort=-v:refname | head -1; }
+          before=$(latest)
+          npm install --no-audit --no-fund && npx semantic-release
+          after=$(latest)
+          if [ "$after" != "$before" ]; then echo "version=${after#v}" >> "$GITHUB_OUTPUT"; fi
+      # A new release goes on the web installer, where the lamps' "Check for updates" and the USB installer
+      # find it: costyn.github.io, pushed with the deploy key in SITE_DEPLOY_KEY (write access to that repo only)
+      - uses: actions/checkout@v5
+        if: steps.release.outputs.version != ''
+        with:
+          repository: costyn/costyn.github.io
+          ssh-key: ${{ secrets.SITE_DEPLOY_KEY }}
+          path: site
+      - name: Put the release on the web installer
+        if: steps.release.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          tools/update_web_installer.sh "$VERSION" site
+          cd site
+          git add esp-web-tools
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898583+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Uzumaru $VERSION on the web installer"
+          git push

@@ -98,13 +98,18 @@ automatic; v3.1.0 was the first (9 December).
 
 ## Tooling, CI, releases
 
+- **P2 🔦 Releases to the web installer by themselves:** the release job now runs `tools/update_web_installer.sh`
+  for each new release and pushes it to costyn.github.io with the deploy key in the secret `SITE_DEPLOY_KEY` (write
+  access to that repo only; set up 12 December). Not run yet: watch the next release's `release` job, then check
+  https://costyn.github.io/esp-web-tools/firmware.json shows the new version. By hand if it fails:
+  `tools/update_web_installer.sh <version> ../costyn.github.io`, then commit and push there.
 - **P3 Wokwi CI** needs a `WOKWI_CLI_TOKEN` secret (the owner couldn't set it from the iOS app).
 - **P3 Old branches** the cloud sessions couldn't delete: `claude/uzumaru-restructure-review-eumy7o` here (identical to
   `main`), `claude/uzumaru-preview`, `-39`, `-update`, `-tuning` in costyn/costyn.github.io (all merged or superseded).
 
 - **P3 🔦 Web installer on the other lamps:** https://costyn.github.io/esp-web-tools/ installed 3.1.1 on an Atom
-  Lite (owner, 9 December). Still to try: an Atom S3 home lamp, and a Show lamp (are its settings kept). A new
-  release goes there by hand: `tools/update_web_installer.sh <version> ../costyn.github.io`, then commit there.
+  Lite (owner, 9 December). Still to try: an Atom S3 home lamp, and a Show lamp (are its settings kept). New
+  releases go there by themselves (above).
 - **`conventional-changelog-conventionalcommits` pinned to ^9** (package.json): 10.x needs
   conventional-changelog-writer 9, but `@semantic-release/release-notes-generator` 14.1.1 brings writer 8, and the
   first release run failed on it ("Missing helper"). Unpin when release-notes-generator moves to writer 9 (check with

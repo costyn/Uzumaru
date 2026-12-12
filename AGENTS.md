@@ -192,8 +192,9 @@ in this repo.
   semantic-release (`.releaserc.json`, the `release` job in `build.yml`): `feat:` makes a minor release, `fix:`,
   `perf:` and `refactor:` a patch, `feat!:` or a `BREAKING CHANGE:` footer a major one; `docs:`, `chore:`, `ci:`,
   `build:`, `test:` and `style:` make none. A scope is optional (`feat(show): ...`). The release job builds the
-  firmware with that version (`tools/release_build.sh`), publishes a GitHub release with the .bin files and commits
-  CHANGELOG.md. Pick the type for what the owner gets: a new pattern or setting is `feat`, a bug they could see is
+  firmware with that version (`tools/release_build.sh`), publishes a GitHub release with the .bin files, commits
+  CHANGELOG.md and puts the release on the web installer (costyn.github.io, deploy key `SITE_DEPLOY_KEY`), where the
+  lamps' update check finds it. Pick the type for what the owner gets: a new pattern or setting is `feat`, a bug they could see is
   `fix`, docs and tooling only is `docs`/`chore`/`ci`. Branch commits don't need the prefix (they are squashed away).
   The version shows in the boot log and on the Show web page (`g_firmwareVersion`, from `tools/version.py`).
 - **Ask before large or hard-to-reverse changes, and confirm what the owner means before merging.** Before squash
