@@ -27,8 +27,12 @@ automatic; v3.1.0 was the first (9 December).
 ## Firmware: runtime and patterns
 
 - **P3 Patterns that ignore the speed knob:** fire2021 (on purpose), DigitalRain and F_lying (fixed
-  `EVERY_N_MILLISECONDS`), SoftTwinkles (per frame), PlasmaBall and FireComets (speed only shifts a `beatsin8` BPM, so
-  they never run backwards). Could be marked per pattern, so the knob LED shows "speed not supported".
+  `EVERY_N_MILLISECONDS`), SoftTwinkles (per frame), FireComets (fixed rates now), PlasmaBall (speed only shifts a `beatsin8` BPM, so it never
+  runs backwards). The Control tab greys out the speed arc for these (`fixedSpeed` in thumbs.json); the knob LED could
+  show "speed not supported" too.
+- **P3 FastLED 3.10's `blend8` rounds to nearest** (3.9.15 truncates): `nblend` with a small amount stalls up to 7
+  short of its target, so feedback patterns can look different on the Atom Lite than on the S3 (FireComets' leftover
+  glow was one; it now steps towards its colours itself). Others that `nblend` small amounts may differ the same way.
 - **P3 hypnoticWaves scales by `g_currentBrightness`** while FastLED also applies brightness, so it is squared: at
   brightness 100 it peaks at about 15% output. If not intended, use 127.5 like hypnoticWings.
 - **P3 Music reactivity:** decide which patterns react (a per-pattern flag); use `energy`/`groove` to pick calmer or

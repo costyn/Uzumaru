@@ -277,8 +277,9 @@ static void fadecenter()
 
 static void balls()
 {
-    uint8_t speed = (int)fmap(g_animationSpeed, MIN_ANIMATION_SPEED, MAX_ANIMATION_SPEED, 0, 20);
-    // byte speed = 10;
+    // Fixed: the speed knob only shifted these beatsin8 rates (it could slow them, never reverse them).
+    // 12 is what the default speed gave.
+    const byte speed = 12;
     byte bright = 200;
 
     byte x = beatsin8(10 + speed, 2, NUM_COLS_PLANAR - 2);
@@ -296,6 +297,20 @@ static void balls()
     cometHeat[buffXY(x2 + 1, y2)] = bright;
 }
 
+// Dim purple glow under the fire. It began as an accident on the Atom Lite: FastLED 3.10's nblend rounds to
+// nearest, so the last few steps of the previous pattern's colours never faded out (3.9.15 truncates: black).
+static const CRGB cometGlow(6, 0, 10);
+
+// One step of 16/256 towards the target that always gets there, whatever FastLED's blend8 rounding does.
+static uint8_t cometStep(uint8_t from, uint8_t to)
+{
+    int diff = (int)to - from;
+    int step = diff * 16 / 256;
+    if (step == 0 && diff != 0)
+        step = diff > 0 ? 1 : -1;
+    return from + step;
+}
+
 static void toLeds(CRGB *ledBuffer)
 {
     CRGBPalette256 myPal = firepal;
@@ -306,9 +321,11 @@ static void toLeds(CRGB *ledBuffer)
         for (int x = 0; x < NUM_COLS_PLANAR; x++)
         {
             int index = XY_fibon_PLANAR(x, (NUM_ROWS_PLANAR - 1) - y);
-            CRGB color = ColorFromPalette(myPal, cometHeat[buffIndex], 255);
-            nblend(ledBuffer[index], color, 16);
-            // ledBuffer[index] = color;
+            CRGB color = ColorFromPalette(myPal, cometHeat[buffIndex], 255) | cometGlow;
+            CRGB &led = ledBuffer[index];
+            led.r = cometStep(led.r, color.r);
+            led.g = cometStep(led.g, color.g);
+            led.b = cometStep(led.b, color.b);
             buffIndex++;
         }
         buffIndex += 2;
