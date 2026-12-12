@@ -24,6 +24,7 @@
 #include "palettes.h"
 #include "controls.h"
 #include "color_override.h"
+#include "orientation.h"
 #if CONFIG_IDF_TARGET_ESP32S3 // FastLED's own S3 driver glitches; see led_output_rmt_dma.h
 #include "led_output_rmt_dma.h"
 static RmtDmaController s_ledOutput(DATA_PIN);
@@ -252,6 +253,7 @@ void runPattern()
     lastUpdate = currentMillis;
   }
   audioUpdate();
+  orientationUpdate(); // a new turn of the picture: turn the patterns' coordinates
   // Yes, it's a bit inefficient to render both buffers all the time,
   // when most of the time only one is showing, but it's not a big deal
   gPatterns[gBuffer1PatternNumber].render(buffer1);

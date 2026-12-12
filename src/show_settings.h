@@ -75,5 +75,7 @@ void settingsLoad();
 const char *settingsSave(const ShowSettings &s);
 const char *netSettingsSave(const NetSettings &n);
 void settingsErase(); // factory reset: both sets back to defaults (after a restart)
+// The picture's turn (orientation.h), 0-3 quarter turns clockwise: saved, and applied at once
+const char *orientationSave(uint8_t quarterTurns);
 
 #endif

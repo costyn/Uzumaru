@@ -7,7 +7,7 @@
 // from github.com/wokwi/splendida. Orientation matches XY_fibon_PLANAR(): y grows
 // downward and LED 11 is the bottom-most outer LED.
 //
-//   ledX / ledY   0..255, centre of the disc = 128,128
+//   ledX / ledY   0..255, centre of the disc = 128,128 (the *Upright tables: as built)
 //   ledAngle      0..255 = one full turn; 0 = up, increasing clockwise
 //   ledRadius     0 at the centre seed .. 255 at the outermost seed
 //   ledRank       position in seed order (0 = centre .. 255 = edge).
@@ -24,7 +24,7 @@
 #define NUM_LEDS 256
 #endif
 
-const uint8_t ledX[NUM_LEDS] PROGMEM = {
+const uint8_t ledXUpright[NUM_LEDS] PROGMEM = {
     134, 164, 176, 184, 187, 187, 183, 177, 168, 157, 143, 128, 111,  86, 103, 119,
     133, 146, 157, 165, 170, 172, 171, 164, 149, 151, 157, 157, 154, 147, 137, 125,
     111,  96,  80,  64,  48,  18,  32,  46,  61,  77,  92, 106, 119, 130, 138, 143,
@@ -43,7 +43,7 @@ const uint8_t ledX[NUM_LEDS] PROGMEM = {
     194, 182, 167, 145, 157, 175, 187, 195, 200, 202, 201, 197, 190, 181, 169, 155,
 };
 
-const uint8_t ledY[NUM_LEDS] PROGMEM = {
+const uint8_t ledYUpright[NUM_LEDS] PROGMEM = {
     129, 136, 147, 158, 171, 185, 198, 211, 223, 233, 242, 249, 253, 244, 243, 239,
     233, 225, 215, 204, 192, 178, 165, 152, 138, 151, 167, 181, 194, 205, 215, 223,
     228, 231, 231, 229, 224, 191, 202, 210, 216, 219, 218, 216, 210, 202, 192, 179,
@@ -62,7 +62,7 @@ const uint8_t ledY[NUM_LEDS] PROGMEM = {
     124, 117, 115, 120, 125, 129, 137, 147, 160, 173, 187, 201, 215, 228, 240, 249,
 };
 
-const uint8_t ledAngle[NUM_LEDS] PROGMEM = {
+const uint8_t ledAngleUpright[NUM_LEDS] PROGMEM = {
      68,  73,  78,  84,  89,  95, 100, 106, 111, 117, 122, 127, 133, 142, 136, 131,
     125, 120, 114, 109, 104,  98,  93,  87,  82,  96, 101, 107, 112, 118, 123, 129,
     134, 140, 145, 151, 156, 170, 165, 159, 154, 148, 143, 138, 132, 127, 121, 116,
@@ -118,5 +118,10 @@ const uint8_t ledRank[NUM_LEDS] PROGMEM = {
     102, 123, 144, 165, 186, 207, 228, 249, 236, 215, 194, 173, 152, 131, 110,  89,
      68,  47,  26,   5,  13,  34,  55,  76,  97, 118, 139, 160, 181, 202, 223, 244,
 };
+
+// What the patterns read: the tables above turned by the lamp's orientation (orientation.cpp, the System tab of
+// the web page), in RAM. The same as the upright ones until a turn is set. Fixtures and maps of the board itself
+// (the GDTF file, DMX pixel mode) use the upright tables.
+extern uint8_t ledX[NUM_LEDS], ledY[NUM_LEDS], ledAngle[NUM_LEDS];
 
 #endif // GEOMETRY_H

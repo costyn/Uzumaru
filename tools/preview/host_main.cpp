@@ -90,6 +90,13 @@ int main(int argc, char **argv)
     s_nowMs = 1000; // EVERY_N_MILLISECONDS timers start at 0
     hostResetPatternState();
 
+    // PREVIEW_TURN=90|180|270: render as a lamp turned that far (the System tab's orientation)
+    if (const char *turn = getenv("PREVIEW_TURN"))
+    {
+        orientationRequest(atoi(turn) / 90);
+        orientationUpdate();
+    }
+
     // PREVIEW_OVERRIDE=r,g,b,amount,desaturate: show the Show edition's colour override
     ColorOverride override = {CRGB::Black, 0, 0};
     if (const char *ov = getenv("PREVIEW_OVERRIDE"))

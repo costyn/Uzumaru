@@ -38,7 +38,7 @@ def geometry():
     def tab(name):
         body = re.search(r"\b" + name + r"\[NUM_LEDS\][^{]*\{(.*?)\};", src, re.S).group(1)
         return [int(v) for v in re.findall(r"\d+", body)]
-    return np.array([tab("ledX"), tab("ledY")], float).T
+    return np.array([tab("ledXUpright"), tab("ledYUpright")], float).T
 
 
 def polygon(sp, per=24):

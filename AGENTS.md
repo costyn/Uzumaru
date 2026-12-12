@@ -108,6 +108,9 @@ UZUMARU_OTA_HOST=uzumaru-87cc.local pio run -e m5stack_atomlite_s3_ota -t upload
   `ledRadius`, `ledRank` (seed order from the centre). Spiral arms: `rank % F` is the arm of family F (8, 13, 21, 34),
   `rank / F` the position along it, `(rank * q) % F` the arm's order round the disc (q = 3, 5, 8, 13 for F = 8, 13, 21,
   34). The 21 arms wind clockwise outward, the 34 counter-clockwise; the PCB is wired along the 21 arms.
+  `ledX`, `ledY`, `ledAngle` are turned by the lamp's orientation setting (`orientation.cpp`, RAM copies of the
+  `*Upright` tables); patterns with an up or down must use them or the grid maps (`XY_fibon_PLANAR`, `XY_CYLINDER`),
+  which turn too. Render turned with `PREVIEW_TURN=180`.
 - `src/audio.h`: `g_audio` is a beatsense frame (tempo, beat phase, levels). Without a board it is a synthetic beat set by
   the speed knob. `-D UZUMARU_BEATSENSE` polls a real board at I2C 0x42 on the encoder's bus (untested on hardware).
   `lib/beatsense_protocol` is copied from github.com/costyn/beatsense; update it by copying, don't edit.

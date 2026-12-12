@@ -138,9 +138,11 @@ void formatIp(uint32_t ip, char out[16])
 
 #ifdef UZUMARU_NETWORK
 #include <Preferences.h>
+#include "orientation.h"
 
 static const char *DMX_NAMESPACE = "show";
 static const char *NET_NAMESPACE = "net";
+static const char *LAMP_NAMESPACE = "lamp"; // how the lamp is mounted
 
 void settingsLoad()
 {
@@ -175,6 +177,22 @@ void settingsLoad()
             g_netSettings = n;
     }
     prefs.end();
+    if (prefs.begin(LAMP_NAMESPACE, true))
+        orientationRequest(prefs.getUChar("rotation", 0));
+    prefs.end();
+}
+
+const char *orientationSave(uint8_t quarterTurns)
+{
+    if (quarterTurns > 3)
+        return "rotation: 0, 90, 180 or 270 degrees";
+    Preferences prefs;
+    if (!prefs.begin(LAMP_NAMESPACE, false))
+        return "could not open the settings in flash";
+    prefs.putUChar("rotation", quarterTurns);
+    prefs.end();
+    orientationRequest(quarterTurns);
+    return nullptr;
 }
 
 const char *settingsSave(const ShowSettings &s)
@@ -227,6 +245,11 @@ void settingsErase()
         prefs.end();
     }
     if (prefs.begin(NET_NAMESPACE, false))
+    {
+        prefs.clear();
+        prefs.end();
+    }
+    if (prefs.begin(LAMP_NAMESPACE, false))
     {
         prefs.clear();
         prefs.end();

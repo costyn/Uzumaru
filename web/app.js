@@ -343,6 +343,7 @@ async function loadSettings() {
   for (const k of STATIC_FIELDS) netForm[k].value = n[k];
   staticFieldsEnabled();
   netForm.apSsid.value = n.apSsid;
+  if (j.lamp) $('rotation').value = String(j.lamp.rotation);
   netForm.apSsid.placeholder = n.hostnameNow;
   $('apDefault').textContent = n.apPasswordIsDefault ? `The password is still the default, ${n.apPasswordDefault}.` : '';
 }
@@ -508,3 +509,7 @@ $('factory').onclick = async () => {
 showTab();
 refresh();
 loadSettings().catch(() => {});
+
+// ---------------------------------------------------------------- orientation (System tab)
+$('rotation').addEventListener('change', () =>
+  post('api/settings/lamp', new URLSearchParams({ rotation: /** @type {HTMLSelectElement} */ ($('rotation')).value }), $('rotMsg')));

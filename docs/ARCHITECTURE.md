@@ -10,6 +10,8 @@ How the Uzumaru firmware works. What is open: [TODO.md](TODO.md). What was done 
 TaskScheduler loop
  ├─ runPattern (every 1 ms, i.e. as fast as it can)
  │    audioUpdate()                      beat clock (synthetic or beatsense)
+ │    orientationUpdate()                 a lamp mounted turned (System tab): turns ledX/ledY/ledAngle
+ │                                        and the grid maps (orientation.cpp), not the finished frame
  │    gPatterns[n1].render(buffer1)       both buffers render every frame
  │    gPatterns[n2].render(buffer2)
  │    blend(buffer1, buffer2 -> leds)     _bufferBlendAmount: 0 = buffer1, 255 = buffer2

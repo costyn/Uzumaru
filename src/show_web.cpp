@@ -9,6 +9,7 @@
 #include "globals.h"
 #include "controls.h"
 #include "show_settings.h"
+#include "orientation.h"
 #include "show_pixels.h"
 #include "show_network.h"
 #include "show_dmx.h"
@@ -204,6 +205,7 @@ static void sendSettings(AsyncWebServerRequest *request)
     net["wifiSsid"] = n.wifiSsid;
     net["wifiPasswordSet"] = n.wifiPassword[0] != 0;
 #endif
+    doc["lamp"]["rotation"] = orientationQuarterTurns() * 90;
     sendJson(request, doc);
 }
 
@@ -228,6 +230,25 @@ static bool numberField(AsyncWebServerRequest *request, const char *name, long l
             return false;
     out = text.toInt();
     return out >= lo && out <= hi && text.length() <= 6;
+}
+
+// How the lamp is mounted: rotation=0|90|180|270 (clockwise). Applied at once, no restart.
+static void saveLampSettings(AsyncWebServerRequest *request)
+{
+    long degrees;
+    if (!numberField(request, "rotation", 0, 270, degrees) || degrees % 90)
+    {
+        request->send(400, "text/plain", "rotation: 0, 90, 180 or 270 degrees");
+        return;
+    }
+    const char *problem = orientationSave(degrees / 90);
+    if (problem)
+    {
+        request->send(400, "text/plain", problem);
+        return;
+    }
+    logPrintf("%s: web: picture turned %ld degrees\n", timeToString().c_str(), degrees);
+    request->send(200, "text/plain", "saved");
 }
 
 static void saveDmxSettings(AsyncWebServerRequest *request)
@@ -443,6 +464,7 @@ void webSetup()
     webControlSetup(s_server); // /api/state, /api/patterns, /api/palettes
     s_server.on("/api/settings/dmx", HTTP_POST, saveDmxSettings);
     s_server.on("/api/settings/network", HTTP_POST, saveNetworkSettings);
+    s_server.on("/api/settings/lamp", HTTP_POST, saveLampSettings);
     // Wi-Fi networks nearby, for the page's list. Scanning takes a few seconds: the page asks
     // again until the results are in.
     s_server.on("/api/wifi/scan", HTTP_GET, [](AsyncWebServerRequest *request)

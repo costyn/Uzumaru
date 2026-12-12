@@ -11,6 +11,9 @@
 #include "show_settings.h"
 #include "improv_protocol.h"
 #include "firmware_edition.h"
+#include "orientation.h"
+uint16_t XY_fibon_PLANAR(byte x, byte y); // patterns/common.cpp
+uint16_t XY_CYLINDER(byte x, byte y);
 #include "geometry.h"
 #include "palettes.h"
 
@@ -561,6 +564,66 @@ static std::string selftest_firmwareEdition()
 }
 
 
+// Turning the picture (orientation.h): the coordinate tables turn exactly, and the grid maps put
+// each grid point on an LED near where the turned point is (the grids don't line up with the
+// spiral's LEDs, turned or not).
+static void turnClockwise(float &x, float &y, uint8_t q)
+{
+    for (uint8_t t = 0; t < q; t++)
+    {
+        float dx = x - 128, dy = y - 128;
+        x = 128 - dy;
+        y = 128 + dx;
+    }
+}
+
+static std::string selftest_orientation()
+{
+    std::string problem;
+    for (uint8_t q = 0; q < 4 && problem.empty(); q++)
+    {
+        orientationRequest(q);
+        orientationUpdate();
+        for (int i = 0; i < NUM_LEDS; i++)
+        {
+            float x = ledX[i], y = ledY[i];
+            turnClockwise(x, y, q); // the picture point LED i shows, turned with the picture
+            if (fabsf(x - ledXUpright[i]) > 1 || fabsf(y - ledYUpright[i]) > 1 ||
+                (uint8_t)(ledAngle[i] + 64 * q) != ledAngleUpright[i])
+                problem = "turn " + std::to_string(q * 90) + ": LED " + std::to_string(i) + " off";
+        }
+        // the grids: where a grid point's LED lands, against its upright LED turned
+        auto gridOffset = [&](bool planar) {
+            float sum = 0;
+            int n = 0;
+            int cols = planar ? NUM_COLS_PLANAR : NUM_COLS_CYLINDER, rows = planar ? NUM_ROWS_PLANAR : NUM_ROWS_CYLINDER;
+            for (int gx = 0; gx < cols; gx++)
+                for (int gy = 0; gy < rows; gy++)
+                {
+                    uint8_t keep = g_quarterTurns;
+                    g_quarterTurns = 0;
+                    uint16_t upright = planar ? XY_fibon_PLANAR(gx, gy) : XY_CYLINDER(gx, gy);
+                    g_quarterTurns = keep;
+                    uint16_t turned = planar ? XY_fibon_PLANAR(gx, gy) : XY_CYLINDER(gx, gy);
+                    if (upright >= NUM_LEDS || turned >= NUM_LEDS)
+                        continue;
+                    float x = ledXUpright[upright], y = ledYUpright[upright];
+                    turnClockwise(x, y, q);
+                    sum += hypotf(x - ledXUpright[turned], y - ledYUpright[turned]);
+                    n++;
+                }
+            return n ? sum / n : 0;
+        };
+        float planar = gridOffset(true), cylinder = gridOffset(false);
+        printf("  orientation %d: planar grid off by %.1f on average, cylinder %.1f\n", q * 90, planar, cylinder);
+        if (problem.empty() && (planar > 10 || cylinder > 16))
+            problem = "turn " + std::to_string(q * 90) + ": grid points land far from their turned spot";
+    }
+    orientationRequest(0);
+    orientationUpdate();
+    return problem;
+}
+
 #define SELFTEST(fn) {#fn, fn}
 static const struct
 {
@@ -568,6 +631,7 @@ static const struct
     std::string (*fn)();
 } s_selftests[] = {
     SELFTEST(selftest_overrideIdentity),
+    SELFTEST(selftest_orientation),
     SELFTEST(selftest_overrideFull),
     SELFTEST(selftest_overrideKeepsBlack),
     SELFTEST(selftest_desaturateFull),
@@ -845,8 +909,8 @@ static int printGdtf()
     for (int p = 0; p < PIXEL_COUNT; p++)
     {
         uint8_t led = pixelLed(p);
-        float x = (ledX[led] - 127.5f) / 255.0f * GDTF_PIXEL_SPAN_M;
-        float y = (127.5f - ledY[led]) / 255.0f * GDTF_PIXEL_SPAN_M;
+        float x = (ledXUpright[led] - 127.5f) / 255.0f * GDTF_PIXEL_SPAN_M;
+        float y = (127.5f - ledYUpright[led]) / 255.0f * GDTF_PIXEL_SPAN_M;
         printf("        <Beam Name=\"Pixel %d\" Model=\"Pixel\" Position=\"{1,0,0,%.4f}{0,1,0,%.4f}{0,0,1,-0.0285}{0,0,0,1}\" "
                "LampType=\"LED\" PowerConsumption=\"0.2\" LuminousFlux=\"2\" BeamAngle=\"120\" FieldAngle=\"120\" "
                "BeamRadius=\"0.004\" BeamType=\"Glow\"/>\n",

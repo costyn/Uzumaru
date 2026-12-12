@@ -26,9 +26,6 @@ automatic; v3.1.0 was the first (9 December).
 
 ## Firmware: runtime and patterns
 
-- **P3 Smoother slow fades without dithering.** Dithering is off (it flickered at dark/light edges), so slow fades
-  at low brightness step visibly. Lumifera's fix (its commits 95d4f68, 1e1d191, 7ba84c9): a 16-bit colour pipeline
-  with its own dithering, synced to the transmitted frames. Big change; only if the steps bother.
 - **P2 Cap the frame rate.** `runPattern` runs every 1 ms, so the frame rate is whatever the pattern pair allows:
   measured ~131/s on the Show lamp (Uzumaki/Parastichy), almost all of it `show()` (7.5 ms; build with
   `-D UZUMARU_FRAME_STATS` to log it). Feedback patterns (`nblend(..., 16)`, `fadeToBlackBy`, SoftTwinkles,
@@ -49,13 +46,8 @@ automatic; v3.1.0 was the first (9 December).
 - new pattern ideas: 
   - waterbug; like the ripples water effect, it would be cool if a single point ran across the disc, causing a slowly fading V wake, then bouncing off the side and going in another random direction 
   - wavepool: instead of random ripples, have slow waves eminating from one point on the disc. change wave generator spot every 20 seconds or so.
-- **P2 🔦 Home lamps on Wi-Fi, still to try:** sACN/Art-Net over Wi-Fi together with the knob (pickup).
 - **P2 Atom Lite flash is ~92% full** with Wi-Fi (1.25 MB app slot). The control page may need a bigger slot
   (`min_spiffs` partitions), which takes one full USB install from the web installer.
-- **P2 🔦 Control tab at the lamp, still to see** (the tab itself shipped in 3.6.0; design in
-  `docs/design/control-page/`): knob changes reaching the page on a home lamp; with a desk sending, that a change
-  holds until the desk moves that channel. "Off" is brightness 0: a knob turn then starts from the bottom, not from
-  the level before (fine? or should the knob go back to that level).
 - **P3 Control tab, later:** favourites or a personal playlist; a page for all lamps at once.
 - **P3 Multi-lamp light show** over sACN on the home lamps.
 
@@ -65,18 +57,12 @@ automatic; v3.1.0 was the first (9 December).
 
 ## Show edition: DMX and network
 
-- **P2 🔦 Untested at the lamp:** the DMA LED output (3.1.2: check the boot log says `LED output: RMT with DMA`), a
-  real lighting desk, crossfades under fader moves, the fixed
-  walk/arm effects in `artnet_demo.py --pixels`, the LED pause during a firmware update.
+- **P3 🔦 Crossfades under fader moves:** a desk moving the gobo or crossfade-time channel while a pattern crossfade
+  is running (the code re-applies only changed channels so a running fade doesn't stall; not seen with a desk).
 - **P2 Upload the current GDTF to GDTF Share** (owner): Share has the first version; the repo's lists sACN too.
 - **P2 Combined mode:** profile 1 + pixels (+ a pixel-mix channel); decide how modes switch.
-- **P3 Recovery from a wrong static address without unplugging:** the access point only starts when Ethernet is down,
-  and on PoE that means a PoE injector with its LAN side unplugged, or USB power. Idea: also open the access point for the first minutes after boot when a static address is set.
 - **P3 sACN universe discovery** (E1.31 section 8) so desks list the lamp, as Art-Net's ArtPoll does.
 
-
-## Show edition: misc features
-- a config option to configure the animation orientation, in case it's mounted upside down or sideways: rotate 0, 90, 180, 270. Some patterns (digital rain, fire) are "gravity" oriented.
 
 ## Web page
 

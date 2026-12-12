@@ -34,6 +34,7 @@ MOCK = {
     "network": {"hostname": "", "hostnameNow": "uzumaru-show-67c9", "dhcp": True, "ip": "192.168.1.50",
                 "gateway": "192.168.1.1", "subnet": "255.255.255.0", "dns1": "192.168.1.1", "dns2": "",
                 "apSsid": "", "apPasswordIsDefault": True, "apPasswordDefault": "uzumaru-show"},
+    "lamp": {"rotation": 0},
 }
 
 # A fake log for the log tab: replaces the browser's WebSocket in mock mode
@@ -280,7 +281,13 @@ class Handler(BaseHTTPRequestHandler):
                     n[k] = form[k]
             if form.get("apPassword"):
                 n["apPasswordIsDefault"] = form["apPassword"] == "uzumaru-show"
+        elif self.path == "/api/settings/lamp":
+            if form.get("rotation") not in ("0", "90", "180", "270"):
+                return self.send(400, "rotation: 0, 90, 180 or 270 degrees")
+            MOCK["lamp"]["rotation"] = int(form["rotation"])
+            return self.send(200, "saved")
         elif self.path == "/api/factory-reset":
+            MOCK["lamp"]["rotation"] = 0
             MOCK["dmx"].update({"protocol": 0, "mode": 0, "universe": 1, "address": 1})
             MOCK["network"].update({"hostname": "", "dhcp": True, "apSsid": "", "apPasswordIsDefault": True})
         elif self.path != "/api/restart":

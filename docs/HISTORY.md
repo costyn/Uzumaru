@@ -7,6 +7,11 @@ and on GitHub. Open work: [TODO.md](TODO.md).
 
 - **12 December, at the lamp:** Ripples with fewer, brighter rings that run backwards at negative speed, and the new
   DarkRipples (the palette still and dim, the rings only brighten it): both approved by the owner.
+- **12 December, at the lamp:** the orientation setting (System tab) turning DigitalRain and fire2021 correctly at
+  180 degrees, after the first version (turning the finished frame) made the rain jump sideways. Also checked at the
+  lamp by then: the DMA LED output, a real desk, the `artnet_demo.py --pixels` effects, the LED pause during a
+  firmware update. Dropped as fine or edge cases: smoother slow fades (good as they are), knob and desk together
+  (the latest change wins, per channel), recovering from a wrong static address without unplugging.
 
 ## Show edition (December 2026)
 

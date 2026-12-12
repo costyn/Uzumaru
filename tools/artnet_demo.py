@@ -198,7 +198,7 @@ def pixel_geometry():
         body = re.search(r"\b" + name + r"\[NUM_LEDS\][^{]*\{(.*?)\};", src, re.S).group(1)
         return [int(v) for v in body.replace("\n", "").split(",") if v.strip()]
 
-    rank, radius, angle = table("ledRank"), table("ledRadius"), table("ledAngle")
+    rank, radius, angle = table("ledRank"), table("ledRadius"), table("ledAngleUpright")
     led_for_pixel = sorted(range(256), key=lambda led: rank[led])
     return [radius[led] for led in led_for_pixel], [angle[led] for led in led_for_pixel]
 

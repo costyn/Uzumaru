@@ -39,7 +39,7 @@ def geometry():
     def tab(name):
         body = re.search(r"\b" + name + r"\[NUM_LEDS\][^{]*\{(.*?)\};", src, re.S).group(1)
         return [int(v) for v in re.findall(r"\d+", body)]
-    return tab("ledX"), tab("ledY")
+    return tab("ledXUpright"), tab("ledYUpright")
 
 
 def render(pattern, seconds=SECONDS, palette=PALETTE, speed=SPEED):

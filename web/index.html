@@ -115,11 +115,20 @@
         <code>firmware.bin</code> from a PlatformIO build. The lamp refuses the firmware of another edition.</p>
     </details>
   </div>
+  <div class="card"><h2>Orientation</h2>
+    <div class="row" style="margin-top:0"><label for="rotation">Turn the patterns</label>
+      <select id="rotation"><option value="0">0° (as built)</option><option value="90">90° clockwise</option>
+        <option value="180">180°</option><option value="270">270° clockwise (90° anticlockwise)</option></select>
+      <span class="msg" id="rotMsg"></span></div>
+    <p class="note">For a lamp mounted on its side or upside down. Most patterns are round and look the same
+      either way; a few have a down, such as DigitalRain, FireComets and fire2021. On a lamp standing on its foot,
+      keep 0°: turned, its fire burns sideways. DMX pixel mode isn't turned (the desk places the pixels).</p>
+  </div>
   <div class="card"><h2>Maintenance</h2>
     <div class="row" style="margin-top:0"><button type="button" id="restart">Restart</button>
       <button type="button" class="danger" id="factory">Factory reset</button><span class="msg" id="sysMsg"></span></div>
-    <p class="note">Factory reset erases the DMX and network settings (DMX back to its default, DHCP, the automatic
-      name<span id="factoryWifi">, no Wi-Fi network: the setup access point opens</span>). The LEDs go dark before any
+    <p class="note">Factory reset erases the DMX and network settings and the orientation (DMX back to its default, DHCP,
+      the automatic name<span id="factoryWifi">, no Wi-Fi network: the setup access point opens</span>). The LEDs go dark before any
       restart.</p>
   </div>
 </section>
