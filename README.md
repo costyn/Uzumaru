@@ -94,6 +94,9 @@ lookup maps are in [`src/patterns/mapped.cpp`](src/patterns/mapped.cpp). The pla
 
 ## Updating a lamp
 
+Atom Lite lamps get a larger app slot from 3.8.0 on: install 3.8.0 once over USB from the web installer (the settings
+are kept); network updates work as before after that.
+
 No tools needed: the [web installer](https://costyn.github.io/esp-web-tools/) flashes the latest release over USB from
 Chrome or Edge. Lamps on the network (Show edition, home lamps on Wi-Fi) update from their own web page: System,
 "Check for updates" (the phone or computer needs internet, the lamp doesn't). Every release's files are on the

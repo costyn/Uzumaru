@@ -1,6 +1,7 @@
 #ifdef UZUMARU_NETWORK
 #include <ESPAsyncWebServer.h>
 #include <Update.h>
+#include <esp_ota_ops.h>
 #include <ArduinoJson.h>
 
 #include "show_web.h"
@@ -399,6 +400,16 @@ static void receiveFirmware(AsyncWebServerRequest *request, const String &filena
         s_lastUpdateProgress = millis();
         controlFreezeLeds(true); // hold the frame: flash writes make the animation stutter
         logPrintf("%s: web: firmware update started (%s), LEDs paused\n", timeToString().c_str(), filename.c_str());
+        // A lamp still on an older flash layout (the Atom Lite before 3.8.0: 1.25 MB app slots) can't take a
+        // bigger firmware over the network: say what to do instead of failing halfway
+        const esp_partition_t *slot = esp_ota_get_next_update_partition(nullptr);
+        if (slot && request->contentLength() > slot->size + 1024) // + the form's own bytes
+        {
+            updateFailed(String("this firmware (") + request->contentLength() / 1024 + " KB) doesn't fit this lamp's " +
+                         slot->size / 1024 + " KB app slot: install it once over USB from the web installer " +
+                         "(costyn.github.io/esp-web-tools), which also enlarges the slot; the settings are kept");
+            return;
+        }
         if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH))
         {
             updateFailed(String("can't start the update: ") + Update.errorString());

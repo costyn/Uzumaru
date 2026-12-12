@@ -46,8 +46,9 @@ automatic; v3.1.0 was the first (9 December).
 - new pattern ideas: 
   - waterbug; like the ripples water effect, it would be cool if a single point ran across the disc, causing a slowly fading V wake, then bouncing off the side and going in another random direction 
   - wavepool: instead of random ripples, have slow waves eminating from one point on the disc. change wave generator spot every 20 seconds or so.
-- **P2 Atom Lite flash is ~92% full** with Wi-Fi (1.25 MB app slot). The control page may need a bigger slot
-  (`min_spiffs` partitions), which takes one full USB install from the web installer.
+- **🔦 Atom Lite on the new flash layout** (`min_spiffs`, from 3.8.0): the other Atom Lite owner installs 3.8.0
+  over USB from the web installer (his lamp is still on 2.x). Lamps on the old layout keep updating over the
+  network until the app outgrows 1.25 MB; then the System tab says to install over USB once.
 - **P3 Control tab, later:** favourites or a personal playlist; a page for all lamps at once.
 - **P3 Multi-lamp light show** over sACN on the home lamps.
 

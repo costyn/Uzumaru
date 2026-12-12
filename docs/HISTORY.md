@@ -14,6 +14,8 @@ and on GitHub. Open work: [TODO.md](TODO.md).
   (the latest change wins, per channel), recovering from a wrong static address without unplugging.
 - **13 December, at the lamp:** quick pattern browsing with the knob (a pick during a crossfade fades in over the
   frame as shown, in 0.6 s): approved.
+- **13 December:** the owner's Atom Lite moved to the `min_spiffs` layout over USB (settings kept), then updated
+  over the network into the second slot.
 
 ## Show edition (December 2026)
 
