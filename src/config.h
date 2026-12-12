@@ -48,6 +48,7 @@
 #define BLEND_INTERVAL_MS 40
 #define CROSSFADE_TIME 4000 // milliseconds
 #define CROSSFADE_STEPS 255 // 255 = max (8 bit)
+#define QUICK_CROSSFADE_MS 600 // a pattern picked while another fades in (browsing): fade in this fast
 
 // Playlist mode: a knob step back in the other direction within this time is
 // treated as detent wobble and ignored

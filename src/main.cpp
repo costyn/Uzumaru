@@ -86,8 +86,14 @@ static uint16_t s_crossfadeMs = CROSSFADE_TIME;
 static volatile bool s_ledsFrozen = false; // controlFreezeLeds()
 static bool s_pixelMode = false;  // controlPixelFrame() took over the LEDs
 static bool s_pixelFrameNew = false;
-// A pattern selected while a crossfade runs; started when it ends (-1 = none)
-static int16_t s_pendingPattern = -1;
+// A buffer holding a still frame: the frame on the LEDs when a crossfade was interrupted by a new
+// pick (startTransitionTo). The render loop doesn't render a pattern into it.
+static bool s_buffer1Still = false, s_buffer2Still = false;
+// The running crossfade: how far (0-1), how long it takes, and whether it is a quick one
+static float s_fadeProgress = 0;
+static uint32_t s_fadeLastMs = 0;
+static uint16_t s_fadeMs = CROSSFADE_TIME;
+static bool s_quickFade = false;
 
 Scheduler _runner;
 // This task smoothly changes the brightness to the target brightness
@@ -95,7 +101,8 @@ Task _taskChangeToBrightness(10 * TASK_MILLISECOND, TASK_FOREVER, &changeToBrigh
 // Calls the pattern rendering functions
 Task _taskRunPattern(1 * TASK_MILLISECOND, TASK_FOREVER, &runPattern);
 // Blends the two animation buffers to crossfade between patterns
-Task _taskBufferCrossfade((CROSSFADE_TIME / CROSSFADE_STEPS) * TASK_MILLISECOND, CROSSFADE_STEPS, &bufferCrossfade);
+// by elapsed time (a pass of the task loop takes a frame, ~8 ms, so counting steps can't fade fast)
+Task _taskBufferCrossfade(5 * TASK_MILLISECOND, TASK_FOREVER, &bufferCrossfade);
 // Changes the palette every SECONDS_PER_PALETTE seconds
 Task _taskChangePalette(SECONDS_PER_PALETTE *TASK_SECOND, TASK_FOREVER, &changePalette);
 // Smoothly blends during palette changes
@@ -172,6 +179,11 @@ void setup()
 
   _runner.addTask(_taskBufferCrossfade);
   _taskBufferCrossfade.setOnDisable(&bufferBlendDone);
+  _taskBufferCrossfade.setOnEnable([]() -> bool
+                                   {
+                                     s_fadeProgress = 0; // also on restart() (startTransitionTo)
+                                     s_fadeLastMs = millis();
+                                     return true; });
 
   _taskChangeToBrightness.enable();
   _taskRunPattern.enable();
@@ -256,8 +268,10 @@ void runPattern()
   orientationUpdate(); // a new turn of the picture: turn the patterns' coordinates
   // Yes, it's a bit inefficient to render both buffers all the time,
   // when most of the time only one is showing, but it's not a big deal
-  gPatterns[gBuffer1PatternNumber].render(buffer1);
-  gPatterns[gBuffer2PatternNumber].render(buffer2);
+  if (!s_buffer1Still)
+    gPatterns[gBuffer1PatternNumber].render(buffer1);
+  if (!s_buffer2Still)
+    gPatterns[gBuffer2PatternNumber].render(buffer2);
 
   blend(buffer1, buffer2, leds, NUM_LEDS, _bufferBlendAmount);
   applyColorOverride(leds, NUM_LEDS, g_colorOverride);
@@ -304,18 +318,30 @@ static uint8_t incomingPatternNumber()
 }
 
 // Put `next` in the hidden buffer and crossfade to it, or cut when the crossfade time is 0.
+// A pick during a crossfade (someone browsing with the knob, the page or a desk) doesn't wait for it
+// and doesn't swap the half-shown pattern (a visible jump): the outgoing buffer takes the frame as it
+// is shown now and holds it still, and `next` fades in over it from the start, quickly.
 static void startTransitionTo(uint8_t next)
 {
+  bool interrupting = _taskBufferCrossfade.isEnabled() && s_crossfadeMs > 0;
+  CRGB *outgoing = _renderBuffer == BUFFER1 ? buffer1 : buffer2;
+  if (interrupting)
+  {
+    blend(buffer1, buffer2, outgoing, NUM_LEDS, _bufferBlendAmount);
+    (_renderBuffer == BUFFER1 ? s_buffer1Still : s_buffer2Still) = true;
+  }
   // The incoming buffer gets a new pattern, which may need to reset its state
   if (_renderBuffer == BUFFER1)
   {
     gBuffer2PatternNumber = next;
     g_buffer2InitNeeded = 1;
+    s_buffer2Still = false;
   }
   else
   {
     gBuffer1PatternNumber = next;
     g_buffer1InitNeeded = 1;
+    s_buffer1Still = false;
   }
   if (s_crossfadeMs == 0)
   {
@@ -327,7 +353,20 @@ static void startTransitionTo(uint8_t next)
       bufferBlendDone();
     return;
   }
-  _taskBufferCrossfade.enableIfNot();
+  if (interrupting)
+  {
+    _bufferBlendAmount = _renderBuffer == BUFFER1 ? 0 : CROSSFADE_STEPS; // from the still frame
+    s_fadeMs = min(s_crossfadeMs, (uint16_t)QUICK_CROSSFADE_MS);
+    s_quickFade = true;
+    _taskBufferCrossfade.restart(); // from the start, without ending the fade (no bufferBlendDone())
+    return;
+  }
+  if (!_taskBufferCrossfade.isEnabled())
+  {
+    s_fadeMs = s_crossfadeMs;
+    s_quickFade = false;
+    _taskBufferCrossfade.enable();
+  }
 }
 
 // Crossfade to the next (direction 1) or previous (direction -1) pattern.
@@ -345,12 +384,12 @@ void controlStepPattern(int8_t direction)
   do
   {
     next = (next + gPatternCount + direction) % gPatternCount;
-  } while (next == activePattern); // never render one pattern into both buffers
+  } while (next == activePattern && !fading); // never render one pattern into both buffers (mid-fade
+                                              // the outgoing one holds a still frame)
 
   // say straight away where we're going, not only once the crossfade is done
   logPrintf("%s: %s: %s -> %u/%u %s (crossfading)\n", timeToString().c_str(), SGN,
             direction > 0 ? "next" : "previous", (unsigned)next + 1, (unsigned)gPatternCount, gPatterns[next].name);
-  s_pendingPattern = -1;
   startTransitionTo(next);
 }
 
@@ -358,14 +397,8 @@ void controlSelectPattern(uint8_t index)
 {
   if (index >= gPatternCount)
     return;
-  if (_taskBufferCrossfade.isEnabled())
-  {
-    // Swapping the incoming pattern mid-fade would jump: start it when this fade ends.
-    s_pendingPattern = index == incomingPatternNumber() ? -1 : index;
-    return;
-  }
-  if (index == activePatternNumber())
-    return;
+  if (_taskBufferCrossfade.isEnabled() ? index == incomingPatternNumber() : index == activePatternNumber())
+    return; // already showing or fading in
   logPrintf("%s: controlSelectPattern(): -> %u/%u %s\n", timeToString().c_str(),
             (unsigned)index + 1, (unsigned)gPatternCount, gPatterns[index].name);
   startTransitionTo(index);
@@ -378,7 +411,6 @@ void controlSetAutoplay(bool on, bool nextNow)
     _taskChangePattern.disable();
     return;
   }
-  s_pendingPattern = -1; // the playlist takes over from a gobo still waiting for its turn
   if (nextNow)
     _taskChangePattern.enableIfNot();
   else if (!_taskChangePattern.isEnabled())
@@ -431,9 +463,8 @@ void controlSetCrossfadeMs(uint16_t ms)
   if (ms == s_crossfadeMs)
     return;
   s_crossfadeMs = ms;
-  // Nodelay + KEEP: a running crossfade keeps its next step (setInterval() would postpone it)
-  if (ms > 0)
-    _taskBufferCrossfade.setIntervalNodelay(max(1, ms / CROSSFADE_STEPS) * TASK_MILLISECOND, TASK_INTERVAL_KEEP);
+  if (ms > 0 && !s_quickFade)
+    s_fadeMs = ms; // a running fade carries on at the new pace
 }
 
 void controlFreezeLeds(bool frozen)
@@ -470,10 +501,7 @@ ControlState controlState()
   ControlState s;
   s.brightness = g_targetBrightness;
   s.speed = g_animationSpeed;
-  const int16_t pending = s_pendingPattern;
-  s.pattern = pending >= 0                        ? pending
-              : _taskBufferCrossfade.isEnabled() ? incomingPatternNumber()
-                                                  : activePatternNumber();
+  s.pattern = _taskBufferCrossfade.isEnabled() ? incomingPatternNumber() : activePatternNumber();
   s.autoplay = _taskChangePattern.isEnabled();
   s.nextPatternMs = s.autoplay ? _runner.timeUntilNextIteration(_taskChangePattern) : -1;
   s.palette = gCurrentPaletteNumber;
@@ -485,14 +513,14 @@ ControlState controlState()
 
 void bufferCrossfade()
 {
-  if (_renderBuffer == BUFFER1)
-  {
-    _bufferBlendAmount = _taskBufferCrossfade.getRunCounter();
-  }
-  else
-  {
-    _bufferBlendAmount = CROSSFADE_STEPS - _taskBufferCrossfade.getRunCounter();
-  }
+  uint32_t now = millis();
+  s_fadeProgress += (float)(now - s_fadeLastMs) / max((uint16_t)1, s_fadeMs);
+  s_fadeLastMs = now;
+  bool done = s_fadeProgress >= 1;
+  uint8_t amount = done ? CROSSFADE_STEPS : (uint8_t)(s_fadeProgress * CROSSFADE_STEPS);
+  _bufferBlendAmount = _renderBuffer == BUFFER1 ? amount : CROSSFADE_STEPS - amount;
+  if (done)
+    _taskBufferCrossfade.disable(); // calls bufferBlendDone()
 }
 
 void bufferBlendDone()
@@ -500,16 +528,10 @@ void bufferBlendDone()
   constexpr const char *SGN = "bufferBlendDone()";
   // Swap the main render buffer
   _renderBuffer = _renderBuffer == BUFFER1 ? BUFFER2 : BUFFER1;
-  _taskBufferCrossfade.setIterations(CROSSFADE_STEPS); // reset iterations for next run
+  s_quickFade = false;
 
   logPrintf("%s: %s: crossfade done, rendering to buffer %s\n", timeToString().c_str(), SGN, _renderBuffer == BUFFER1 ? "1" : "2");
   printPatternAndPalette();
-  if (s_pendingPattern >= 0)
-  {
-    uint8_t pending = s_pendingPattern;
-    s_pendingPattern = -1;
-    controlSelectPattern(pending);
-  }
 }
 
 void printPatternAndPalette()

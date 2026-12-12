@@ -12,6 +12,8 @@ and on GitHub. Open work: [TODO.md](TODO.md).
   lamp by then: the DMA LED output, a real desk, the `artnet_demo.py --pixels` effects, the LED pause during a
   firmware update. Dropped as fine or edge cases: smoother slow fades (good as they are), knob and desk together
   (the latest change wins, per channel), recovering from a wrong static address without unplugging.
+- **13 December, at the lamp:** quick pattern browsing with the knob (a pick during a crossfade fades in over the
+  frame as shown, in 0.6 s): approved.
 
 ## Show edition (December 2026)
 
