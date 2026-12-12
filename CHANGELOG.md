@@ -1,3 +1,15 @@
+## [3.7.0](https://github.com/costyn/Uzumaru/compare/v3.6.0...v3.7.0) (2026-12-12)
+
+### Features
+
+* orientation setting to turn the patterns for a lamp mounted sideways or upside down ([2155ae6](https://github.com/costyn/Uzumaru/commit/2155ae66932d71b835b5c4b364dfa4ccc26c4fc5))
+* palette autoplay, DarkRipples, brighter reversible Ripples, a clearer Control tab ([bc071b7](https://github.com/costyn/Uzumaru/commit/bc071b74bd22ae7302f5d31b2cf9289ff84ccbc7))
+## Installing
+
+- **Show edition:** upload `uzumaru-show-3.7.0.bin` on the lamp's web page (System tab, Firmware update, or `http://<lamp>/update`).
+- **Home lamps** (no network updates): flash `uzumaru-atoms3-3.7.0-full.bin` (Atom S3 Lite) or `uzumaru-atomlite-3.7.0-full.bin` (Atom Lite) over USB at address 0, e.g. `esptool.py write_flash 0x0 uzumaru-atoms3-3.7.0-full.bin`, or build from source with PlatformIO.
+- `checksums.txt`: SHA-256 of every file.
+
 ## [3.6.0](https://github.com/costyn/Uzumaru/compare/v3.5.0...v3.6.0) (2026-12-11)
 
 ### Features
