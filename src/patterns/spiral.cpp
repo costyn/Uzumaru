@@ -240,77 +240,139 @@ void SeedRunners(CRGB *ledBuffer)
 
 // Ripples_____________________________________
 // Drops fall on a pond and send out rings, using the LEDs' true positions.
-// With a beatsense board, drops fall on the beat.
+// With a beatsense board, drops fall on the beat. The pond keeps its own clock,
+// signed: at negative speed the film runs backwards and rings close in on the
+// point where they fall still. Ripples colours each drop's rings; DarkRipples
+// lays the palette down still and lets the rings only brighten it.
 
 struct Drop
 {
     uint8_t x, y;  // where it landed (geometry.h coordinates)
     uint8_t color; // palette index
-    float age;     // ms since it landed (default speed)
+    float age;     // ms since it landed (default speed); alive while 0 <= age < life
 };
+
+struct Pond
+{
+    static const uint8_t maxDrops = 4;
+    Drop drops[maxDrops];
+    double lastClock;
+    float untilNextDrop;
+};
+
+static const float rippleLifeMs = 4000;
+static const float rippleSpeed = 0.045f; // coordinate units per ms
+
+static bool dropAlive(const Drop &d) { return d.age >= 0 && d.age < rippleLifeMs; }
+
+// Advance the drops by the speed-scaled clock (backwards too) and let new ones fall.
+static void pondStep(Pond &pond, bool init, float gapMs, float gapSpreadMs)
+{
+    if (init)
+    {
+        for (uint8_t d = 0; d < Pond::maxDrops; d++)
+            pond.drops[d].age = -1;
+        pond.lastClock = g_timeAccumulator;
+        pond.untilNextDrop = 0;
+    }
+    float dt = (g_timeAccumulator - pond.lastClock) / DEFAULT_ANIMATION_SPEED;
+    pond.lastClock = g_timeAccumulator;
+    dt = dt > 500 ? 500 : dt < -500 ? -500 : dt; // after a pause, don't fast-forward
+    for (uint8_t d = 0; d < Pond::maxDrops; d++)
+        pond.drops[d].age += dt;
+
+    pond.untilNextDrop -= fabsf(dt);
+    bool spawn = audioIsLive() ? audioBeatStarted() : pond.untilNextDrop <= 0;
+    if (!spawn)
+        return;
+    pond.untilNextDrop = gapMs + random16((uint16_t)gapSpreadMs);
+    uint8_t slot = 0; // a free slot, else the drop nearest its end
+    float best = -1;
+    for (uint8_t d = 0; d < Pond::maxDrops; d++)
+    {
+        const Drop &q = pond.drops[d];
+        float used = !dropAlive(q) ? 2 * rippleLifeMs : dt >= 0 ? q.age : rippleLifeMs - q.age;
+        if (used > best)
+        {
+            best = used;
+            slot = d;
+        }
+    }
+    uint8_t led = random8(); // land on a random LED, mostly away from the very edge
+    if (ledRadius[led] > 200)
+        led = random8();
+    // backwards, a drop enters at the end of its life: a wide faint ring closing in
+    pond.drops[slot] = {ledX[led], ledY[led], random8(), dt >= 0 ? 0 : rippleLifeMs - 1};
+}
+
+// How much drop d lights LED i (0 .. ~1.5), and the LED's distance from it.
+static float dropLevel(const Drop &d, uint16_t i, float &dist)
+{
+    int16_t dx = ((int16_t)ledX[i] - d.x) / 2;
+    int16_t dy = ((int16_t)ledY[i] - d.y) / 2;
+    dist = 2 * sqrt16(dx * dx + dy * dy);
+    float ring = d.age * rippleSpeed;
+    float t = d.age / rippleLifeMs;
+    float fade = 1.0f - t * t; // rings stay bright most of their way, then die away
+    float off = fabsf(dist - ring);
+    float echo = fabsf(dist - ring * 0.6f);
+    float level = 0;
+    if (off < 15)
+        level += (1 - off / 15) * fade;
+    if (echo < 10)
+        level += (1 - echo / 10) * fade * 0.4f;
+    if (d.age < 150 && dist < 10) // splash
+        level += 1.0f - d.age / 150;
+    return level;
+}
 
 void Ripples(CRGB *ledBuffer)
 {
-    const uint8_t maxDrops = 6;
-    const float ringSpeed = 0.045f; // coordinate units per ms
-    const float lifeMs = 4000;
-    static Drop drops[maxDrops];
-    static double lastClock = 0;
-    static float untilNextDrop = 0;
-
-    if (patternNeedsInit(ledBuffer))
-    {
-        for (uint8_t d = 0; d < maxDrops; d++)
-            drops[d].age = lifeMs;
-        lastClock = g_timeAccumulator;
-        untilNextDrop = 0;
-    }
-
-    float dt = forwardMs(lastClock);
-    for (uint8_t d = 0; d < maxDrops; d++)
-        drops[d].age += dt;
-
-    untilNextDrop -= dt;
-    bool spawn = audioIsLive() ? audioBeatStarted() : untilNextDrop <= 0;
-    if (spawn)
-    {
-        untilNextDrop = 500 + random16(900);
-        uint8_t oldest = 0;
-        for (uint8_t d = 1; d < maxDrops; d++)
-            if (drops[d].age > drops[oldest].age)
-                oldest = d;
-        uint8_t led = random8(); // land on a random LED, mostly away from the very edge
-        if (ledRadius[led] > 200)
-            led = random8();
-        drops[oldest] = {ledX[led], ledY[led], random8(), 0};
-    }
+    static Pond pond;
+    pondStep(pond, patternNeedsInit(ledBuffer), 1100, 1300);
 
     for (uint16_t i = 0; i < NUM_LEDS; i++)
     {
         // still water
         CRGB color = ColorFromPalette(gCurrentPalette, 160 + ledRadius[i] / 4, 10);
-        for (uint8_t d = 0; d < maxDrops; d++)
+        for (uint8_t d = 0; d < Pond::maxDrops; d++)
         {
-            if (drops[d].age >= lifeMs)
+            const Drop &q = pond.drops[d];
+            if (!dropAlive(q))
                 continue;
-            int16_t dx = ((int16_t)ledX[i] - drops[d].x) / 2;
-            int16_t dy = ((int16_t)ledY[i] - drops[d].y) / 2;
-            float dist = 2 * sqrt16(dx * dx + dy * dy);
-            float ring = drops[d].age * ringSpeed;
-            float fade = 1.0f - drops[d].age / lifeMs;
-            float off = fabsf(dist - ring);
-            float echo = fabsf(dist - ring * 0.6f);
-            float level = 0;
-            if (off < 14)
-                level += (1 - off / 14) * fade;
-            if (echo < 10)
-                level += (1 - echo / 10) * fade * 0.4f;
-            if (drops[d].age < 150 && dist < 10) // splash
-                level += 1.0f - drops[d].age / 150;
+            float dist;
+            float level = dropLevel(q, i, dist) * 1.5f; // fewer rings than before, so brighter ones
             if (level > 0)
-                color += ColorFromPalette(gCurrentPalette, (uint8_t)(drops[d].color + (uint8_t)(dist / 3)), level > 1 ? 255 : (uint8_t)(level * 255));
+                color += ColorFromPalette(gCurrentPalette, (uint8_t)(q.color + (uint8_t)(dist / 3)), level > 1 ? 255 : (uint8_t)(level * 255));
         }
         ledBuffer[i] = color;
+    }
+}
+
+// DarkRipples_____________________________________
+// The palette lies still across the pond, dimmed; the rings carry no colour of
+// their own but lift the water they pass to full brightness.
+
+void DarkRipples(CRGB *ledBuffer)
+{
+    static Pond pond;
+    pondStep(pond, patternNeedsInit(ledBuffer), 1000, 1200);
+    uint8_t drift = phase16(0.004f) >> 8; // the colours creep round, barely
+
+    for (uint16_t i = 0; i < NUM_LEDS; i++)
+    {
+        float level = 0;
+        for (uint8_t d = 0; d < Pond::maxDrops; d++)
+            if (dropAlive(pond.drops[d]))
+            {
+                float dist;
+                level += dropLevel(pond.drops[d], i, dist) * 1.4f;
+            }
+        uint8_t lift = level >= 1 ? 255 : (uint8_t)(level * 255);
+        uint8_t bright = 50 + scale8(lift, 205);
+        // a gentle sweep of the palette: by angle, nudged by radius so it isn't a pie
+        uint8_t pos = drift + ledAngle[i] + ledRadius[i] / 5;
+        ledBuffer[i] = ColorFromPalette(gCurrentPalette, pos, scale8(bright, bright) / 2 + bright / 2);
     }
 }
 

@@ -3,6 +3,11 @@
 Finished work, kept for the record. From v3.1.0 on, releases and their notes are in [CHANGELOG.md](../CHANGELOG.md)
 and on GitHub. Open work: [TODO.md](TODO.md).
 
+## Patterns (December 2026)
+
+- **12 December, at the lamp:** Ripples with fewer, brighter rings that run backwards at negative speed, and the new
+  DarkRipples (the palette still and dim, the rings only brighten it): both approved by the owner.
+
 ## Show edition (December 2026)
 
 - **2 December:** design approved; profile 1 (10 channels), control layer, colour override, generated DMX chart.

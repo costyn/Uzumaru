@@ -123,6 +123,7 @@ const uzumaruLink = (() => {
 .uzc .lab b{font-size:20px;font-weight:300;font-variant-numeric:tabular-nums}
 .uzc .lab.l b{color:var(--amber)}.uzc .lab.r b{color:var(--cyan)}
 .uzc .lab em{font-style:normal;font-size:11px;color:var(--dmx);margin-top:-2px}
+.uzc .lab b.off{color:var(--faint)}.uzc .lab em.off{color:var(--mute)}
 .uzc .hint{position:absolute;bottom:6px;font-size:11px;color:var(--faint);pointer-events:none}
 .uzc .hint.l{left:4px}.uzc .hint.r{right:4px}
 .uzc .offhint{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);pointer-events:none}
@@ -141,8 +142,11 @@ const uzumaruLink = (() => {
 .uzc .pat canvas{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px transparent;transition:box-shadow .2s}
 .uzc .pat span{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .uzc .pat.on{color:var(--ink)}.uzc .pat.on canvas{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--amber)}
-.uzc .row{display:flex;align-items:center;gap:10px;padding:12px 8px 6px}
+.uzc .row{display:flex;align-items:center;gap:12px;padding:12px 8px 6px}
+.uzc .row>div{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .uzc .row b{font-weight:400;font-size:14px}
+.uzc .row span:not(.k){font-size:12px;color:var(--mute)}
+.uzc .pals.own{opacity:.3;filter:grayscale(1);pointer-events:none;transition:opacity .3s,filter .3s}
 .uzc .pals{display:flex;gap:8px;overflow-x:auto;padding:4px 8px 10px;scrollbar-width:none}
 .uzc .pal{flex:none;width:58px;height:44px;border-radius:10px;border:1.5px solid #23252b;background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;color:var(--mute);font-size:10px;overflow:hidden;white-space:nowrap}
 .uzc .pal i{width:44px;height:10px;border-radius:5px}
@@ -187,7 +191,7 @@ const uzumaruLink = (() => {
   <div class="side">
     <div class="now"><div><b id="uz-patName">–</b><span id="uz-patStatus"></span></div><button type="button" class="chip" id="uz-auto">Autoplay</button></div>
     <div class="pats" id="uz-pats"></div>
-    <div class="row"><span class="k">Palette</span><b id="uz-palName"></b></div>
+    <div class="row"><div><span class="k">Palette</span><b id="uz-palName"></b><span id="uz-palStatus"></span></div><button type="button" class="chip" id="uz-palAuto">Autoplay</button></div>
     <div class="pals" id="uz-pals"></div>
     <details class="more">
       <summary><span class="k">Colour &amp; fade</span></summary>
@@ -242,7 +246,6 @@ const uzumaruLink = (() => {
     /** @param {number[][]} stops */
     const gradCss = (stops) =>
       'linear-gradient(90deg,' + stops.map((q) => `rgb(${q[1]},${q[2]},${q[3]}) ${(q[0] / 2.55).toFixed(0)}%`).join(',') + ')';
-    const AUTO_GRAD = 'linear-gradient(90deg,#b31600,#ff6800,#e2a,#00c8e0,#00ff60)';
     /** A few palettes keep their source names in the firmware: "es_ocean_breeze_068_gp" -> "Ocean breeze".
      *  @param {string} name */
     const paletteName = (name) => {
@@ -308,17 +311,12 @@ const uzumaruLink = (() => {
 
     /** @param {CanvasRenderingContext2D} ctx @param {number} cx @param {number} cy @param {number} R @param {any} o @param {number} t @param {boolean} glow */
     function lamp(ctx, cx, cy, R, o, t, glow) {
-      const f = lookFor(o.pat), g = o.from != null ? lookFor(o.from) : null;
+      const f = lookFor(o.pat);
       const bf = shown(o), ta = (o.tint || 0) / 100, de = (o.desat || 0) / 100;
       const tc = ta ? hueRgb(o.hue) : null;
       ctx.globalCompositeOperation = 'lighter';
       for (const q of SEEDS) {
         let [v, pos] = f(q.n, q.a, q.r, t), c = pc(o.stops, pos);
-        if (g) {
-          const w = Math.max(0, Math.min(1, o.mix * 1.6 - q.r * 0.6)), [v2, p2] = g(q.n, q.a, q.r, t), c2 = pc(o.stops, p2);
-          v = v2 + (v - v2) * w;
-          c = c.map((x, j) => c2[j] + (x - c2[j]) * w);
-        }
         if (tc) { const l = Math.max(c[0], c[1], c[2]) / 255; c = c.map((x, j) => x + (tc[j] * l - x) * ta); }
         if (de) c = c.map((x) => x + (255 - x) * de * 0.85);
         const k = (0.06 + 0.94 * v) * bf, x = cx + q.c * R, y = cy + q.s * R, rad = R * (0.028 + 0.018 * q.r);
@@ -332,7 +330,7 @@ const uzumaruLink = (() => {
       ctx.globalCompositeOperation = 'source-over';
     }
     /** The two arcs: brightness left, speed right. @param {CanvasRenderingContext2D} ctx @param {number} bri @param {number} spd @param {string} look */
-    function petalSeeds(ctx, bri, spd, look) {
+    function petalSeeds(ctx, bri, spd, look, spdOff = false) {
       const N = 31, R = 128, bf = (bri - 1) / 249, sv = spd / 0.4, dim = look !== 'live';
       const cA = look === 'gone' ? '#3a3731' : '#e6a761', cS = look === 'gone' ? '#3a3731' : '#7fcbd3';
       for (let i = 0; i < N; i++) {
@@ -346,13 +344,14 @@ const uzumaruLink = (() => {
         const i = k & 1 ? N - 1 - (k >> 1) : k >> 1, u = i / (N - 1), sz = 1.4 + 4.6 * Math.sin(Math.PI * u);
         const s = -70 + 140 * u, a = (s * Math.PI) / 180, x = 170 + R * Math.cos(a), y = 150 + R * Math.sin(a);
         const pv = -s / 70;
-        const lit = sv >= 0 ? pv >= 0 && pv <= sv + 0.001 : pv <= 0 && pv >= sv - 0.001;
+        const lit = !spdOff && (sv >= 0 ? pv >= 0 && pv <= sv + 0.001 : pv <= 0 && pv >= sv - 0.001);
         if (lit && !dim) glow(ctx, x, y, sz * 3.2, '127,203,211', 0.5);
         dot(ctx, x, y, sz, lit ? cS : '#24221d');
       }
       if (look === 'gone') return;
       let a = ((110 + 140 * bf) * Math.PI) / 180;
       ring(ctx, 170 + R * Math.cos(a), 150 + R * Math.sin(a), 11, look === 'off' ? '#7a6248' : cA, 2);
+      if (spdOff) return;
       a = (-sv * 70 * Math.PI) / 180;
       ring(ctx, 170 + R * Math.cos(a), 150 + R * Math.sin(a), 11, cS, 2);
     }
@@ -367,6 +366,10 @@ const uzumaruLink = (() => {
     /** @type {{fps: number, speed: number, seeds: Array<{c: number, s: number, r: number}>} | null} */
     let real = null;
     /** @type {Record<string, Uint8Array>} */ const thumbs = {};
+    /** The patterns that ignore the palette (thumbs.json): the palettes are greyed out while one plays */
+    let ownColours = new Set();
+    /** The patterns that ignore the speed (thumbs.json): the speed arc is greyed out while one plays */
+    let fixedSpeed = new Set();
     /** name -> the clip's frames, null while loading or if there is none. @type {Map<string, Uint8Array | null>} */
     const clips = new Map();
     /** LED light to screen brightness, as the preview page does */
@@ -397,25 +400,25 @@ const uzumaruLink = (() => {
             return { c: dx, s: dy, r: Math.hypot(dx, dy) };
           }),
         };
+        ownColours = new Set(t.ownColours || []);
+        fixedSpeed = new Set(t.fixedSpeed || []);
         for (const name in t.frames) thumbs[name] = Uint8Array.from(atob(t.frames[name]), (ch) => ch.charCodeAt(0));
         drawThumbs();
       })
       .catch(() => {});
 
     /** One frame of LED values as the lamp would show it: brightness, then the colour override as the firmware
-     *  applies it (color_override.cpp). from/mix: the frame it crossfades from.
+     *  applies it (color_override.cpp).
      *  @param {CanvasRenderingContext2D} ctx @param {number} cx @param {number} cy @param {number} R
-     *  @param {Uint8Array} frame @param {number} at frame index @param {any} o state @param {boolean} glow
-     *  @param {Uint8Array | null} [from] @param {number} [fromAt] @param {number} [mix] */
-    function drawReal(ctx, cx, cy, R, frame, at, o, glow, from, fromAt = 0, mix = 1) {
+     *  @param {Uint8Array} frame @param {number} at frame index @param {any} o state @param {boolean} glow */
+    function drawReal(ctx, cx, cy, R, frame, at, o, glow) {
       if (!real) return;
       const bf = shown(o);
       const amount = (o.tint || 0) / 100, de = (o.desat || 0) / 100, tc = amount ? hueRgb(o.hue) : null;
-      const base = at * 768, fromBase = fromAt * 768;
+      const base = at * 768;
       ctx.globalCompositeOperation = 'lighter';
       real.seeds.forEach((q, i) => {
         let c = [frame[base + i * 3], frame[base + i * 3 + 1], frame[base + i * 3 + 2]];
-        if (from && mix < 1) c = c.map((v, j) => from[fromBase + i * 3 + j] + (v - from[fromBase + i * 3 + j]) * mix);
         if (tc) { const m = Math.max(c[0], c[1], c[2]) / 255; c = c.map((v, j) => v + (tc[j] * m - v) * amount); }
         if (de) { const m = Math.max(c[0], c[1], c[2]); c = c.map((v) => v + (m - v) * de); }
         const d = c.map((v) => LUT[Math.min(255, Math.round(v))] * bf), x = cx + q.c * R, y = cy + q.s * R;
@@ -432,7 +435,7 @@ const uzumaruLink = (() => {
 
     // ---------------------------------------------------------------- state
     let T = 0;
-    /** A crossfade the preview shows. @type {{from: number, start: number} | null} */
+    /** A pattern change in progress, for the status line. @type {{from: number, start: number} | null} */
     let xf = null;
     const HUES = [0, 25, 45, 60, 100, 150, 185, 210, 250, 300], XF = [0, 1, 2, 4, 7, 10];
     const gone = () => link.gone();
@@ -500,7 +503,6 @@ const uzumaruLink = (() => {
         b.onclick = fn;
         box.append(b);
       };
-      add('Auto', AUTO_GRAD, 'Automatic: the palette changes by itself', () => local({ palAuto: true }));
       L.forEach((p, k) => {
         const name = paletteName(p.name);
         add(name.split(' ')[0], gradCss(p.stops), name, () => local({ pal: k, palAuto: false }));
@@ -559,7 +561,7 @@ const uzumaruLink = (() => {
         if (st.tap) { if (Math.hypot(p.x - st.x, p.y - st.y) > 12) st.tap = false; return; }
         const deg = ((Math.atan2(p.y - 150, p.x - 170) * 180) / Math.PI + 360) % 360;
         if (st.side === 'L') local({ bri: Math.round(1 + 249 * clamp((deg - 110) / 140)), power: true });
-        else if (st.side === 'R') {
+        else if (st.side === 'R' && !fixedSpeed.has(P[S.pat])) {
           const s = deg >= 180 ? deg - 360 : deg;
           local({ spd: Math.round(Math.max(-1, Math.min(1, -s / 70)) * 40) / 100 });
         }
@@ -629,7 +631,10 @@ const uzumaruLink = (() => {
       $('vBri').textContent = S.power ? pct(S.bri) : 'off';
       $('vSpd').textContent = sp(S.spd);
       $('dBri').textContent = desk.bri && !g ? 'from desk' : '';
-      $('dSpd').textContent = desk.spd && !g ? 'from desk' : '';
+      const spdOff = fixedSpeed.has(P[S.pat]);
+      $('vSpd').classList.toggle('off', spdOff);
+      $('dSpd').classList.toggle('off', spdOff);
+      $('dSpd').textContent = spdOff ? 'not used here' : desk.spd && !g ? 'from desk' : '';
       $('offHint').hidden = S.power || g;
       const changing = xf && !g;
       $('patName').innerHTML = '';
@@ -656,8 +661,15 @@ const uzumaruLink = (() => {
         }
       });
       const pal = L[S.pal] ? paletteName(L[S.pal].name) : '';
-      $('palName').textContent = S.palAuto ? 'Automatic · ' + pal : pal;
-      [...$('pals').children].forEach((b, k) => b.classList.toggle('on', k === 0 ? S.palAuto : !S.palAuto && k - 1 === S.pal));
+      $('palName').textContent = pal;
+      const own = ownColours.has(P[S.pat]);
+      $('pals').classList.toggle('own', own);
+      $('palStatus').textContent = own ? 'not used: this pattern has its own colours'
+        : S.palAuto ? 'changes by itself' : 'stays until you change it';
+      const pb = $('palAuto');
+      pb.classList.toggle('on', S.palAuto);
+      pb.textContent = S.palAuto ? 'Autoplay' : 'Paused';
+      [...$('pals').children].forEach((b, k) => b.classList.toggle('on', k === S.pal));
       $('vTint').textContent = S.tint ? S.tint + '%' : 'off';
       $('vDesat').textContent = S.desat ? S.desat + '%' : 'off';
       [...$('hues').children].forEach((b, k) => b.classList.toggle('on', S.tint > 0 && HUES[k] === S.hue));
@@ -678,36 +690,50 @@ const uzumaruLink = (() => {
       if (pctx && visible()) {
         const g = gone();
         T += dt * S.spd * 10;
-        let mix = 1;
-        if (xf) {
-          mix = (now - xf.start) / (S.xfade * 1000);
-          if (mix >= 1) { xf = null; mix = 1; render(); }
-        }
+        if (xf && now - xf.start >= S.xfade * 1000) { xf = null; render(); }
         pctx.clearRect(0, 0, 340, 300);
         if (g) SEEDS.forEach((q) => ring(/** @type {CanvasRenderingContext2D} */ (pctx), 170 + q.c * 92, 150 + q.s * 92, 92 * (0.028 + 0.018 * q.r), '#2e2b26', 1));
         else {
           // The real clip, played at the lamp's speed (backwards below 0); else its thumbnail, else the look
-          const clip = clipFor(P[S.pat]), fromClip = xf ? clipFor(P[xf.from]) : null;
+          // A pattern change shows the new pattern at once (the status line counts the crossfade down)
+          const clip = clipFor(P[S.pat]);
           if (real && clip) {
             clipPos += dt * real.fps * (S.spd / real.speed);
             const at = (/** @type {number} */ n) => ((Math.floor(clipPos) % n) + n) % n;
-            const fromAt = fromClip ? at(fromClip.length / 768) : 0;
-            drawReal(pctx, 170, 150, 92, clip, at(clip.length / 768), S, true, fromClip, fromAt, mix);
+            drawReal(pctx, 170, 150, 92, clip, at(clip.length / 768), S, true);
           } else if (real && thumbs[P[S.pat]]) drawReal(pctx, 170, 150, 92, thumbs[P[S.pat]], 0, S, true);
-          else if (L[S.pal]) lamp(pctx, 170, 150, 92, { ...S, stops: L[S.pal].stops, from: xf ? xf.from : null, mix }, T, true);
+          else if (L[S.pal]) lamp(pctx, 170, 150, 92, { ...S, stops: L[S.pal].stops }, T, true);
         }
-        petalSeeds(pctx, S.bri, S.spd, g ? 'gone' : S.power ? 'live' : 'off');
+        petalSeeds(pctx, S.bri, S.spd, g ? 'gone' : S.power ? 'live' : 'off', fixedSpeed.has(P[S.pat]));
         drawSlider(tctx, S.tint / 100, S.tint ? `hsl(${S.hue} 75% 62%)` : '#a39c91');
         drawSlider(dctx, S.desat / 100, '#efe9de');
       }
       requestAnimationFrame(frame);
     }
 
+    /** Fade a scroller's ends where there is more to scroll to. @param {HTMLElement} el */
+    function edgeFade(el) {
+      const set = () => {
+        const across = el.scrollWidth > el.clientWidth + 1, down = el.scrollHeight > el.clientHeight + 1;
+        if (!across && !down) { el.style.maskImage = el.style.webkitMaskImage = ''; return; }
+        const at = across ? el.scrollLeft : el.scrollTop, room = across ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
+        const a = at > 2 ? 'transparent' : '#000', b = at < room - 2 ? 'transparent' : '#000';
+        el.style.maskImage = el.style.webkitMaskImage =
+          `linear-gradient(${across ? '90deg' : '180deg'}, ${a}, #000 36px, #000 calc(100% - 36px), ${b})`;
+      };
+      el.addEventListener('scroll', set, { passive: true });
+      new ResizeObserver(set).observe(el);
+      set();
+    }
+
     buildPatterns();
     buildPalettes();
+    edgeFade($('pats'));
+    edgeFade($('pals'));
     buildMore();
     setupCanvases();
     $('auto').onclick = () => local({ autoplay: !S.autoplay });
+    $('palAuto').onclick = () => local({ palAuto: !S.palAuto });
     render();
     requestAnimationFrame(frame);
   }

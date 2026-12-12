@@ -344,6 +344,7 @@
               <ChannelSet Name="RGB_hiphotic" DMXFrom="106/1"/>
               <ChannelSet Name="Spiral" DMXFrom="109/1"/>
               <ChannelSet Name="fire2021" DMXFrom="112/1"/>
+              <ChannelSet Name="DarkRipples" DMXFrom="115/1"/>
             </ChannelFunction>
           </LogicalChannel>
         </DMXChannel>

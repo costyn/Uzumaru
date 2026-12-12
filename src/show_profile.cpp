@@ -13,7 +13,7 @@ const char *const gGoboNames[] = {
     "hypnoticWings", "hypnoticWaves", "DigitalRain", "SoftTwinkles", "cylindrical_Pattern", "FireComets",
     "Swirl", "DiagonalPattern", "spiralCylinderWave", "RGBTunnel", "Flower", "Distortion_Waves_cylinder",
     "colorwaves", "Distortion_Waves_planar", "FireButterfly", "Spiral2", "pride", "pridePalette",
-    "RGB_Caleidoscope2", "RGB_Caleidoscope1", "RGB_hiphotic", "Spiral", "fire2021",
+    "RGB_Caleidoscope2", "RGB_Caleidoscope1", "RGB_hiphotic", "Spiral", "fire2021", "DarkRipples",
 };
 const uint8_t gGoboCount = sizeof(gGoboNames) / sizeof(gGoboNames[0]);
 

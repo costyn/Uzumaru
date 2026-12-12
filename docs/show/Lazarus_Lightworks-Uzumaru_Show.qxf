@@ -51,7 +51,8 @@
   <Capability Min="103" Max="105" Preset="GoboMacro">RGB_Caleidoscope1</Capability>
   <Capability Min="106" Max="108" Preset="GoboMacro">RGB_hiphotic</Capability>
   <Capability Min="109" Max="111" Preset="GoboMacro">Spiral</Capability>
-  <Capability Min="112" Max="255" Preset="GoboMacro">fire2021</Capability>
+  <Capability Min="112" Max="114" Preset="GoboMacro">fire2021</Capability>
+  <Capability Min="115" Max="255" Preset="GoboMacro">DarkRipples</Capability>
  </Channel>
  <Channel Name="Speed">
   <Group Byte="0">Speed</Group>

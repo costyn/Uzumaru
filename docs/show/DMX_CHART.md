@@ -60,7 +60,8 @@ Over sACN (default, universe 1) or Art-Net (universe 0), chosen on the lamp's we
 | 103-105 | 35 | RGB_Caleidoscope1 |
 | 106-108 | 36 | RGB_hiphotic |
 | 109-111 | 37 | Spiral |
-| 112-255 | 38 | fire2021 |
+| 112-114 | 38 | fire2021 |
+| 115-255 | 39 | DarkRipples |
 
 ## Colour macros (channel 4)
 

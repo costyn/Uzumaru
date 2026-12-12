@@ -42,9 +42,9 @@ def geometry():
     return tab("ledX"), tab("ledY")
 
 
-def render(pattern, seconds=SECONDS):
+def render(pattern, seconds=SECONDS, palette=PALETTE, speed=SPEED):
     raw = subprocess.run(
-        [BIN, pattern, str(seconds), PALETTE, str(FRAME_MS), str(STRIDE), SPEED],
+        [BIN, pattern, str(seconds), str(palette), str(FRAME_MS), str(STRIDE), str(speed)],
         check=True, capture_output=True).stdout
     return raw
 
@@ -115,17 +115,25 @@ THUMB_SECONDS = 8
 
 
 def thumbs(out, names):
-    """thumbs.json for the control app: {"version": 1, "fps": 28, "x": [...], "y": [...], "frames": {name: base64}}.
-    x, y: each LED's position (physical order, 0-255, y down), as in the clips; a frame is 256 RGB triplets
-    as the LEDs get them. The clips/<name>.dat next to it hold whole animations in the same form."""
+    """thumbs.json for the control app: {"version": 1, "fps": 28, "x": [...], "y": [...], "frames": {name: base64},
+    "ownColours": [name, ...], "fixedSpeed": [name, ...]}. x, y: each LED's position (physical order, 0-255, y down), as in the clips; a frame
+    is 256 RGB triplets as the LEDs get them. The clips/<name>.dat next to it hold whole animations in the same
+    form. ownColours: the patterns that ignore the lamp's palette (same output with another palette), for which
+    the tab greys out the palettes. fixedSpeed: the patterns that ignore the speed setting (same output at
+    another speed), for which it greys out the speed arc."""
     xs, ys = geometry()
-    frames = {}
+    frames, own, fixed = {}, [], []
+    other = "3" if PALETTE != "3" else "9"
     for name in names:
         raw = render(name, THUMB_SECONDS + 0.1)
         f = int(THUMB_SECONDS * 1000 / FRAME_MS / STRIDE)
         frames[name] = base64.b64encode(raw[f * N * 3:(f + 1) * N * 3]).decode()
+        if render(name, THUMB_SECONDS + 0.1, other) == raw:
+            own.append(name)
+        if render(name, THUMB_SECONDS + 0.1, speed=float(SPEED) * 2.5) == raw:
+            fixed.append(name)
     data = {"version": 1, "fps": round(1000 / (FRAME_MS * STRIDE), 2), "speed": float(SPEED), "x": xs, "y": ys,
-            "frames": frames}
+            "frames": frames, "ownColours": own, "fixedSpeed": fixed}
     Path(out).write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
 
 

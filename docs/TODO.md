@@ -52,27 +52,14 @@ automatic; v3.1.0 was the first (9 December).
 - **P2 🔦 Home lamps on Wi-Fi, still to try:** sACN/Art-Net over Wi-Fi together with the knob (pickup).
 - **P2 Atom Lite flash is ~92% full** with Wi-Fi (1.25 MB app slot). The control page may need a bigger slot
   (`min_spiffs` partitions), which takes one full USB install from the web installer.
-- **P1 🔦 Web page: control the lamp** (branch `control-page`). The design is in `docs/design/control-page/` (read
-  its README first). Built on the branch: the firmware API (`web_control.cpp`: the websocket `/ws`, `GET/POST
-  /api/state`, `/api/patterns`, `/api/palettes`, through `controls.h`); the Control tab (`web/control.js`, from
-  `prototype.html`; built in, gzipped with the rest of the page), previews from real renders; the mock in
-  `tools/web_dev.py` (`--desk`). To do:
-  - **At the lamp:** polling was replaced by the websocket `/ws` (owner, 11 December: requests piled up, lag, the
-    full app couldn't pick patterns). On the Show lamp: smooth (owner); two sockets see a change in 30-45 ms.
-    Still to see: knob changes on a home lamp. Drag brightness and speed, tap for off/on, patterns, palettes, autoplay, tint, towards white, crossfade
-    time; with a desk sending, that a change holds until the desk moves that channel. "Off" is brightness 0: a knob
-    turn then starts from the bottom, not from the level before (fine? or should the knob go back to that level).
-  - **Previews follow the renders:** after adding or changing patterns, regenerate `web/thumbs.json` and run
-    `publish.sh` (AGENTS.md), or the tab shows older renders or the approximate look.
-  - **Autoplay/Paused for palettes** too, like the pattern one (owner): the palette row has "Auto" as a swatch now.
-  - patterns without palettes should have the palettes grayed out/disabled so it's clear tapping a palette doesn't do anything
-  Later: favourites or a personal playlist; a page for all lamps at once.
+- **P2 🔦 Control tab at the lamp, still to see** (the tab itself shipped in 3.6.0; design in
+  `docs/design/control-page/`): knob changes reaching the page on a home lamp; with a desk sending, that a change
+  holds until the desk moves that channel. "Off" is brightness 0: a knob turn then starts from the bottom, not from
+  the level before (fine? or should the knob go back to that level).
+- **P3 Control tab, later:** favourites or a personal playlist; a page for all lamps at once.
 - **P3 Multi-lamp light show** over sACN on the home lamps.
 
 ## Firmware: bugs and fixes
-- existing pattern fixes:
-  - ripples has too many ripples. less ripples would be better; they need to be slightly brighter. Also reversing the animation has no effect... might be cool if they go backwards? 
-  - or we could try, a static gradient palette as background, and the ripples only brightnen the leds; instead of different color ripples 
 - scrolling through patterns quickly feels janky. sometimes it jumps quickly between patterns, and sometimes its stuck on crossfading. the "do not crossfade" threshold needs to be longer.
 
 
