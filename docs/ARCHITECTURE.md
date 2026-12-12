@@ -8,7 +8,7 @@ How the Uzumaru firmware works. What is open: [TODO.md](TODO.md). What was done 
 
 ```
 TaskScheduler loop
- ├─ runPattern (every 1 ms, i.e. as fast as it can)
+ ├─ runPattern (polled every 1 ms; a frame every 10 ms, FRAMES_PER_SECOND 100)
  │    audioUpdate()                      beat clock (synthetic or beatsense)
  │    orientationUpdate()                 a lamp mounted turned (System tab): turns ledX/ledY/ledAngle
  │                                        and the grid maps (orientation.cpp), not the finished frame

@@ -251,9 +251,14 @@ void runPattern()
     }
     return;
   }
-#ifdef UZUMARU_FRAME_STATS
+  // Frames start every 1/FRAMES_PER_SECOND (this task polls every millisecond)
+  static uint32_t s_nextFrameUs = 0;
   uint32_t frameStartUs = micros();
-#endif
+  if ((int32_t)(frameStartUs - s_nextFrameUs) < 0)
+    return;
+  s_nextFrameUs += 1000000 / FRAMES_PER_SECOND;
+  if ((int32_t)(frameStartUs - s_nextFrameUs) >= 0) // a slow frame: carry on from now, don't rush to catch up
+    s_nextFrameUs = frameStartUs + 1000000 / FRAMES_PER_SECOND;
   // Update global time accumulator
   // Use g_animationSpeed to control the speed of the patterns
   static unsigned long lastUpdate = 0;

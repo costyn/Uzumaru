@@ -26,12 +26,6 @@ automatic; v3.1.0 was the first (9 December).
 
 ## Firmware: runtime and patterns
 
-- **P2 Cap the frame rate.** `runPattern` runs every 1 ms, so the frame rate is whatever the pattern pair allows:
-  measured ~131/s on the Show lamp (Uzumaki/Parastichy), almost all of it `show()` (7.5 ms; build with
-  `-D UZUMARU_FRAME_STATS` to log it). Feedback patterns (`nblend(..., 16)`, `fadeToBlackBy`, SoftTwinkles,
-  FireComets, PlasmaBall) and `EVERY_N_MILLISECONDS` ones then run at a speed that depends on the other pattern in
-  the frame. A fixed rate makes them consistent but slows some down; the alternative is elapsed-time fades
-  (`fadeByTime()`).
 - **P3 Patterns that ignore the speed knob:** fire2021 (on purpose), DigitalRain and F_lying (fixed
   `EVERY_N_MILLISECONDS`), SoftTwinkles (per frame), PlasmaBall and FireComets (speed only shifts a `beatsin8` BPM, so
   they never run backwards). Could be marked per pattern, so the knob LED shows "speed not supported".

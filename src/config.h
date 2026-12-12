@@ -48,6 +48,10 @@
 #define BLEND_INTERVAL_MS 40
 #define CROSSFADE_TIME 4000 // milliseconds
 #define CROSSFADE_STEPS 255 // 255 = max (8 bit)
+// A steady frame rate, so patterns that fade or blend by the frame (SoftTwinkles, FireComets, the nblend and
+// fadeToBlackBy ones) run at one speed. Uncapped, sending the LEDs sets it: ~128/s on the S3, ~122/s on the
+// Atom Lite, less during a crossfade (two patterns render). 100/s holds on both, fades included.
+#define FRAMES_PER_SECOND 100
 #define QUICK_CROSSFADE_MS 600 // a pattern picked while another fades in (browsing): fade in this fast
 
 // Playlist mode: a knob step back in the other direction within this time is
