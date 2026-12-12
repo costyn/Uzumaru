@@ -353,6 +353,13 @@ void Ripples(CRGB *ledBuffer)
 // The palette lies still across the pond, dimmed; the rings carry no colour of
 // their own but lift the water they pass to full brightness.
 
+// The still water the pond patterns lie on: a gentle sweep of the palette by
+// angle, nudged by radius so it isn't a pie, drifting round slowly.
+static uint8_t stillWater(uint16_t i, uint8_t drift)
+{
+    return drift + ledAngle[i] + ledRadius[i] / 5;
+}
+
 void DarkRipples(CRGB *ledBuffer)
 {
     static Pond pond;
@@ -370,9 +377,191 @@ void DarkRipples(CRGB *ledBuffer)
             }
         uint8_t lift = level >= 1 ? 255 : (uint8_t)(level * 255);
         uint8_t bright = 50 + scale8(lift, 205);
-        // a gentle sweep of the palette: by angle, nudged by radius so it isn't a pie
-        uint8_t pos = drift + ledAngle[i] + ledRadius[i] / 5;
-        ledBuffer[i] = ColorFromPalette(gCurrentPalette, pos, scale8(bright, bright) / 2 + bright / 2);
+        ledBuffer[i] = ColorFromPalette(gCurrentPalette, stillWater(i, drift), scale8(bright, bright) / 2 + bright / 2);
+    }
+}
+
+// Waterbug_____________________________________
+// A water strider skims straight across the pond, leaving a V-shaped wake that
+// slowly spreads and fades; at the edge it turns back in, in a new direction.
+// The wake isn't drawn as a V: the bug drops a small ring every few
+// milliseconds, and because it moves faster than the rings spread, they pile up
+// along two lines behind it (a Kelvin wake), which stay in the water after it
+// turns.
+
+struct Wavelet
+{
+    uint8_t x, y; // where the bug was
+    float age;    // ms (default speed)
+};
+
+static const uint8_t maxWavelets = 56;
+static const float bugSpeed = 0.035f;  // coordinate units per ms: across the disc in ~6 s
+static const float wakeSpeed = 0.016f; // rings spread at under half the bug's speed: a ~27 degree V
+static const float waveletEveryMs = 80;
+static const float waveletLifeMs = 4400; // maxWavelets * waveletEveryMs must cover it
+static const float bugRim = 112;         // turn back in this far from the centre
+
+static void aimBug(float &vx, float &vy, float fromX, float fromY)
+{
+    // towards the centre, give or take 50 degrees
+    float a = atan2f(128 - fromY, 128 - fromX) + ((int)random8() - 128) / 128.0f * 0.87f;
+    vx = cosf(a) * bugSpeed;
+    vy = sinf(a) * bugSpeed;
+}
+
+void Waterbug(CRGB *ledBuffer)
+{
+    static Wavelet wavelets[maxWavelets];
+    static uint8_t nextWavelet;
+    static float bugX, bugY, vx, vy, untilWavelet;
+    static double lastClock;
+    if (patternNeedsInit(ledBuffer))
+    {
+        for (uint8_t w = 0; w < maxWavelets; w++)
+            wavelets[w].age = waveletLifeMs;
+        uint8_t led = random8();
+        if (ledRadius[led] > 180)
+            led = random8();
+        bugX = ledX[led];
+        bugY = ledY[led];
+        aimBug(vx, vy, bugX, bugY);
+        lastClock = g_timeAccumulator;
+        untilWavelet = 0;
+    }
+
+    float dt = forwardMs(lastClock); // the bug never swims backwards; the knob sets its pace
+    for (uint8_t w = 0; w < maxWavelets; w++)
+        wavelets[w].age += dt;
+    bugX += vx * dt;
+    bugY += vy * dt;
+    float ox = bugX - 128, oy = bugY - 128;
+    float r = sqrtf(ox * ox + oy * oy);
+    if (r > bugRim)
+    {
+        bugX = 128 + ox * bugRim / r;
+        bugY = 128 + oy * bugRim / r;
+        aimBug(vx, vy, bugX, bugY);
+    }
+    for (untilWavelet -= dt; untilWavelet <= 0; untilWavelet += waveletEveryMs)
+    {
+        wavelets[nextWavelet] = {(uint8_t)bugX, (uint8_t)bugY, -untilWavelet};
+        nextWavelet = (nextWavelet + 1) % maxWavelets;
+    }
+
+    const float width = 8; // of each ring
+    uint8_t drift = phase16(0.004f) >> 8;
+    for (uint16_t i = 0; i < NUM_LEDS; i++)
+    {
+        float level = 0;
+        for (uint8_t w = 0; w < maxWavelets; w++)
+        {
+            const Wavelet &q = wavelets[w];
+            if (q.age >= waveletLifeMs)
+                continue;
+            float ring = q.age * wakeSpeed;
+            int16_t dx = (int16_t)ledX[i] - q.x, dy = (int16_t)ledY[i] - q.y;
+            if (abs(dx) > ring + width || abs(dy) > ring + width)
+                continue;
+            float off = fabsf(2 * sqrt16((dx / 2) * (dx / 2) + (dy / 2) * (dy / 2)) - ring);
+            if (off < width)
+            {
+                level += (1 - off / width) * (1 - q.age / waveletLifeMs) * 0.15f;
+            }
+        }
+        uint8_t lift = level >= 1 ? 255 : (uint8_t)(level * 255);
+        lift = scale8(lift, lift); // only where the rings pile up: the arms of the V
+        uint8_t bright = 50 + scale8(lift, 205);
+        CRGB color = ColorFromPalette(gCurrentPalette, stillWater(i, drift), scale8(bright, bright) / 2 + bright / 2);
+        // the bug: a bright, nearly white point
+        int16_t bx = (int16_t)ledX[i] - (int16_t)bugX, by = (int16_t)ledY[i] - (int16_t)bugY;
+        int32_t d2 = (int32_t)bx * bx + (int32_t)by * by;
+        if (d2 < 196)
+            color += CRGB(200, 200, 180).nscale8(255 - d2 * 255 / 196);
+        ledBuffer[i] = color;
+    }
+}
+
+// Wavepool_____________________________________
+// Slow, even waves roll out from one point on the pond. Every 20-28 seconds the
+// source moves: the new waves spread out across the old ones for a few
+// seconds, then the old ones stop and roll away.
+
+struct WaveSource
+{
+    uint8_t x, y;
+    bool sending;      // still sending waves; else they end at stop
+    float start, stop; // pool clock ms
+};
+
+static const float poolWaveSpeed = 0.03f; // coordinate units per ms (default speed)
+static const float poolWavelength = 48;   // coordinate units: about five crests across
+static const float poolSwitchMs = 20000;
+static const float poolOverlapMs = 4000;
+
+void Wavepool(CRGB *ledBuffer)
+{
+    static WaveSource sources[2];
+    static uint8_t current;
+    static float poolClock, untilSwitch;
+    static double lastClock;
+    bool init = patternNeedsInit(ledBuffer);
+    float dt = forwardMs(lastClock);
+    if (init)
+    {
+        poolClock = 0;
+        dt = 0;
+        current = 0;
+        untilSwitch = poolSwitchMs;
+    }
+    poolClock += dt;
+    untilSwitch -= dt;
+    if (init || untilSwitch <= 0)
+    {
+        if (!init)
+        {
+            sources[current].stop = poolClock + poolOverlapMs; // a few more waves, crossing the new ones
+            sources[current].sending = false;
+            current ^= 1;
+            untilSwitch = poolSwitchMs + random16(8000);
+        }
+        uint8_t led = random8(); // anywhere but the very edge
+        while (ledRadius[led] > 190)
+            led = random8();
+        // the first one has been going for a while already: the pool starts full
+        sources[current] = {ledX[led], ledY[led], true, init ? -poolSwitchMs : poolClock, 0};
+        if (init)
+            sources[current ^ 1] = {0, 0, false, -1e9f, -1e9f}; // its waves are long gone
+    }
+
+    // crests move out at poolWaveSpeed: the knob speeds them up or runs them backwards
+    uint16_t phase = phase16(poolWaveSpeed * 1000 / poolWavelength);
+    const float edge = 24; // soft front and tail
+    uint8_t drift = phase16(0.004f) >> 8;
+    for (uint16_t i = 0; i < NUM_LEDS; i++)
+    {
+        float level = 0;
+        for (uint8_t s = 0; s < 2; s++)
+        {
+            const WaveSource &w = sources[s];
+            float front = (poolClock - w.start) * poolWaveSpeed;
+            float tail = w.sending ? -edge : (poolClock - w.stop) * poolWaveSpeed;
+            int16_t dx = ((int16_t)ledX[i] - w.x) / 2, dy = ((int16_t)ledY[i] - w.y) / 2;
+            float dist = 2 * sqrt16(dx * dx + dy * dy);
+            float env = (front - dist) / edge;
+            float out = (dist - tail) / edge;
+            if (env <= 0 || out <= 0)
+                continue;
+            env = (env > 1 ? 1 : env) * (out > 1 ? 1 : out);
+            uint16_t at = (uint16_t)(int32_t)(dist * (65536.0f / poolWavelength));
+            uint8_t crest = (sin16(at - phase) + 32768) >> 8;
+            crest = scale8(crest, crest); // narrower crests, wider troughs
+            float wave = crest / 255.0f * env * (1 - dist / 600);
+            level = wave > level ? wave : level; // where they cross, the higher wave shows: calmer than adding
+        }
+        uint8_t lift = level >= 1 ? 255 : (uint8_t)(level * 255);
+        uint8_t bright = 60 + scale8(lift, 195);
+        ledBuffer[i] = ColorFromPalette(gCurrentPalette, stillWater(i, drift), scale8(bright, bright) / 2 + bright / 2);
     }
 }
 

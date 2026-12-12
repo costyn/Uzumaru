@@ -37,9 +37,10 @@ automatic; v3.1.0 was the first (9 December).
   busier patterns; poll every second frame if polling costs too much.
 
 ## Firmware: misc features / ideas
-- new pattern ideas: 
-  - waterbug; like the ripples water effect, it would be cool if a single point ran across the disc, causing a slowly fading V wake, then bouncing off the side and going in another random direction 
-  - wavepool: instead of random ripples, have slow waves eminating from one point on the disc. change wave generator spot every 20 seconds or so.
+- **🔦 Waterbug and Wavepool, to judge at the lamp** (new, December 2026). Waterbug: a bright point crosses the disc
+  in straight lines, its V wake built from small rings it drops (they pile up into the two arms), turning back in at
+  the rim; sparse (average output 12). Wavepool: even waves from one point over the still palette, the source moving
+  every 20-28 s with 4 s of crossing waves (29). Tunables at the top of each in `spiral.cpp`.
 - **🔦 Atom Lite on the new flash layout** (`min_spiffs`, from 3.8.0): the other Atom Lite owner installs 3.8.0
   over USB from the web installer (his lamp is still on 2.x). Lamps on the old layout keep updating over the
   network until the app outgrows 1.25 MB; then the System tab says to install over USB once.
