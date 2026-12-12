@@ -12,9 +12,10 @@ TaskScheduler loop
  │    audioUpdate()                      beat clock (synthetic or beatsense)
  │    orientationUpdate()                 a lamp mounted turned (System tab): turns ledX/ledY/ledAngle
  │                                        and the grid maps (orientation.cpp), not the finished frame
- │    gPatterns[n1].render(buffer1)       both buffers render every frame
- │    gPatterns[n2].render(buffer2)
- │    blend(buffer1, buffer2 -> leds)     _bufferBlendAmount: 0 = buffer1, 255 = buffer2
+ │    gPatterns[n].render(visible buffer) the buffers take turns being the visible one; the other renders
+ │    gPatterns[m].render(other buffer)   only during a crossfade (or holds a still frame, when a pick
+ │                                        interrupted one: a quick fade from the frame as shown)
+ │    blend(buffer1, buffer2 -> leds)     during a crossfade (0 = buffer1, 255 = buffer2), else a copy
  │    colour override pass                Show edition (color_override.cpp)
  │    FastLED.show()                      ~7.7 ms for 256 WS2812B; on the S3 sent by
  │                                        RMT with DMA in the background (led_output_rmt_dma.h)

@@ -32,8 +32,6 @@ automatic; v3.1.0 was the first (9 December).
   FireComets, PlasmaBall) and `EVERY_N_MILLISECONDS` ones then run at a speed that depends on the other pattern in
   the frame. A fixed rate makes them consistent but slows some down; the alternative is elapsed-time fades
   (`fadeByTime()`).
-- **P2 Render only the visible buffer outside a crossfade:** halves the CPU per frame (room for beatsense polling).
-  Needs `patternNeedsInit` on the incoming buffer, which `changePattern()` already sets.
 - **P3 Patterns that ignore the speed knob:** fire2021 (on purpose), DigitalRain and F_lying (fixed
   `EVERY_N_MILLISECONDS`), SoftTwinkles (per frame), PlasmaBall and FireComets (speed only shifts a `beatsin8` BPM, so
   they never run backwards). Could be marked per pattern, so the knob LED shows "speed not supported".
@@ -59,7 +57,6 @@ automatic; v3.1.0 was the first (9 December).
 
 - **P3 🔦 Crossfades under fader moves:** a desk moving the gobo or crossfade-time channel while a pattern crossfade
   is running (the code re-applies only changed channels so a running fade doesn't stall; not seen with a desk).
-- **P2 Upload the current GDTF to GDTF Share** (owner): Share has the first version; the repo's lists sACN too.
 - **P2 Combined mode:** profile 1 + pixels (+ a pixel-mix channel); decide how modes switch.
 - **P3 sACN universe discovery** (E1.31 section 8) so desks list the lamp, as Art-Net's ArtPoll does.
 

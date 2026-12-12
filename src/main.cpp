@@ -54,7 +54,7 @@ void changeToBrightness();
 void runPattern();
 void autoNextPattern();
 #ifdef UZUMARU_FRAME_STATS
-static void logFrameStats(uint32_t frameUs);
+static void logFrameStats(uint32_t frameUs, uint32_t renderUs);
 #endif
 void changePalette();
 void blendPalette();
@@ -266,38 +266,47 @@ void runPattern()
   }
   audioUpdate();
   orientationUpdate(); // a new turn of the picture: turn the patterns' coordinates
-  // Yes, it's a bit inefficient to render both buffers all the time,
-  // when most of the time only one is showing, but it's not a big deal
-  if (!s_buffer1Still)
+  // Both buffers only during a crossfade; otherwise the visible one alone, copied as it is. The buffers
+  // take turns being the visible one, so a pattern stays in its buffer (and its state) from start to end.
+  bool fading = _taskBufferCrossfade.isEnabled();
+  if (!s_buffer1Still && (fading || _renderBuffer == BUFFER1))
     gPatterns[gBuffer1PatternNumber].render(buffer1);
-  if (!s_buffer2Still)
+  if (!s_buffer2Still && (fading || _renderBuffer == BUFFER2))
     gPatterns[gBuffer2PatternNumber].render(buffer2);
 
-  blend(buffer1, buffer2, leds, NUM_LEDS, _bufferBlendAmount);
+  if (fading)
+    blend(buffer1, buffer2, leds, NUM_LEDS, _bufferBlendAmount);
+  else
+    memcpy(leds, _renderBuffer == BUFFER1 ? buffer1 : buffer2, sizeof(CRGB) * NUM_LEDS);
   applyColorOverride(leds, NUM_LEDS, g_colorOverride);
+#ifdef UZUMARU_FRAME_STATS
+  uint32_t renderUs = micros() - frameStartUs;
+#endif
 
   FastLED.show();
 #ifdef UZUMARU_FRAME_STATS
-  logFrameStats(micros() - frameStartUs);
+  logFrameStats(micros() - frameStartUs, renderUs);
 #endif
 }
 
 #ifdef UZUMARU_FRAME_STATS
-// -D UZUMARU_FRAME_STATS: frames per second and the slowest frame (render + show), every 10 s
-static void logFrameStats(uint32_t frameUs)
+// -D UZUMARU_FRAME_STATS: frames per second, the slowest frame (render + show) and the time spent
+// rendering (patterns, blend, colour override), every 10 s
+static void logFrameStats(uint32_t frameUs, uint32_t renderUs)
 {
-  static uint32_t frames = 0, maxUs = 0, sumUs = 0, startMs = millis();
+  static uint32_t frames = 0, maxUs = 0, sumUs = 0, renderSumUs = 0, startMs = millis();
   frames++;
   sumUs += frameUs;
+  renderSumUs += renderUs;
   if (frameUs > maxUs)
     maxUs = frameUs;
   uint32_t elapsed = millis() - startMs;
   if (elapsed < 10000)
     return;
-  logPrintf("frames: %.1f/s, render+show avg %.1f ms, max %.1f ms (%s / %s)\n",
-            frames * 1000.0f / elapsed, sumUs / 1000.0f / frames, maxUs / 1000.0f,
+  logPrintf("frames: %.1f/s, render+show avg %.1f ms, max %.1f ms, render alone avg %.2f ms (%s / %s)\n",
+            frames * 1000.0f / elapsed, sumUs / 1000.0f / frames, maxUs / 1000.0f, renderSumUs / 1000.0f / frames,
             gPatterns[gBuffer1PatternNumber].name, gPatterns[gBuffer2PatternNumber].name);
-  frames = maxUs = sumUs = 0;
+  frames = maxUs = sumUs = renderSumUs = 0;
   startMs = millis();
 }
 #endif
