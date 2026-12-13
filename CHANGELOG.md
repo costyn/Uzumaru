@@ -1,3 +1,25 @@
+## [3.8.0](https://github.com/costyn/Uzumaru/compare/v3.7.0...v3.8.0) (2026-12-13)
+
+### Features
+
+* Atom Lite gets two 1.875 MB app slots (install 3.8.0 over USB once) ([66775f3](https://github.com/costyn/Uzumaru/commit/66775f3783bd492180408e2ab682c650bd9cb7df))
+* Wavepool, slow waves from a point that moves; hypnoticWaves at full brightness ([2d67608](https://github.com/costyn/Uzumaru/commit/2d6760839c716a649c1a9a46b0d253ee29c428cd))
+
+### Bug Fixes
+
+* browsing patterns quickly no longer jumps or stalls ([afe9963](https://github.com/costyn/Uzumaru/commit/afe99634c8042f464c2bda10f4733e1a5b89abb2))
+* FireComets keeps its purple glow on every lamp, at a fixed speed ([cbf4d13](https://github.com/costyn/Uzumaru/commit/cbf4d13db5a5becf455e0e2ae01bada970513416))
+
+### Performance
+
+* render only the visible pattern outside a crossfade ([64c915f](https://github.com/costyn/Uzumaru/commit/64c915f750057232b44c72c13155761121ac400d))
+* steady 100 frames per second ([f7993c4](https://github.com/costyn/Uzumaru/commit/f7993c45412fa4ec153c36af983e465a2e5899eb))
+## Installing
+
+- **Show edition:** upload `uzumaru-show-3.8.0.bin` on the lamp's web page (System tab, Firmware update, or `http://<lamp>/update`).
+- **Home lamps** (no network updates): flash `uzumaru-atoms3-3.8.0-full.bin` (Atom S3 Lite) or `uzumaru-atomlite-3.8.0-full.bin` (Atom Lite) over USB at address 0, e.g. `esptool.py write_flash 0x0 uzumaru-atoms3-3.8.0-full.bin`, or build from source with PlatformIO.
+- `checksums.txt`: SHA-256 of every file.
+
 ## [3.7.0](https://github.com/costyn/Uzumaru/compare/v3.6.0...v3.7.0) (2026-12-12)
 
 ### Features
