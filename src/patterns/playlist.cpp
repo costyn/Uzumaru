@@ -11,6 +11,7 @@ const Pattern gPatterns[] = {
     PATTERN(SeedRunners),
     PATTERN(Ripples),
     PATTERN(DarkRipples),
+    PATTERN(Wavepool),
     PATTERN(Vortex),
     // PATTERN(Heartbeat), // too intense on a loop; kept for one-shot music reactions
     PATTERN(ColorWheel), // replaces testCylinderMapping2

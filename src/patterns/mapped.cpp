@@ -141,7 +141,7 @@ void hypnoticWaves(CRGB *ledBuffer)
     // Animation parameters
     const float speedMultiplier = 0.025;                // Speed of the inward movement
     const float frequency = 1.0;                        // Controls the number of waves
-    const float amplitude = g_currentBrightness * 0.5f; // Half of 255 for brightness calculation
+    const float amplitude = 127.5; // half of 255: FastLED applies the brightness setting itself
 
     // Time variable for animation
     float time = fmod(g_timeAccumulator * speedMultiplier, 2 * PI);

@@ -79,6 +79,7 @@ void Bloom(CRGB *buffer);
 void SeedRunners(CRGB *buffer);
 void Ripples(CRGB *buffer);
 void DarkRipples(CRGB *buffer);
+void Wavepool(CRGB *buffer);
 void Vortex(CRGB *buffer);
 void Heartbeat(CRGB *buffer);
 void ColorWheel(CRGB *buffer);

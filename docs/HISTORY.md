@@ -14,6 +14,10 @@ and on GitHub. Open work: [TODO.md](TODO.md).
   (the latest change wins, per channel), recovering from a wrong static address without unplugging.
 - **13 December, at the lamp:** quick pattern browsing with the knob (a pick during a crossfade fades in over the
   frame as shown, in 0.6 s): approved.
+- **13 December, shelved after the lamp:** Waterbug, a point crossing the disc with a V wake built from the rings it
+  drops (they pile up into the two arms), turning back in at the rim. Fine in renders, but at 256 LEDs the wake
+  didn't read on the lamp, with a soft or a single-LED bug. Code kept at tag `archive/waterbug` (commit 521e4b9,
+  `spiral.cpp`): `git show archive/waterbug:src/patterns/spiral.cpp`.
 - **13 December:** the owner's Atom Lite moved to the `min_spiffs` layout over USB (settings kept), then updated
   over the network into the second slot.
 

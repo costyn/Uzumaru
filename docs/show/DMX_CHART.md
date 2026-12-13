@@ -61,7 +61,8 @@ Over sACN (default, universe 1) or Art-Net (universe 0), chosen on the lamp's we
 | 106-108 | 36 | RGB_hiphotic |
 | 109-111 | 37 | Spiral |
 | 112-114 | 38 | fire2021 |
-| 115-255 | 39 | DarkRipples |
+| 115-117 | 39 | DarkRipples |
+| 118-255 | 40 | Wavepool |
 
 ## Colour macros (channel 4)
 

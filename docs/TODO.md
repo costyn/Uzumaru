@@ -33,15 +33,12 @@ automatic; v3.1.0 was the first (9 December).
 - **P3 FastLED 3.10's `blend8` rounds to nearest** (3.9.15 truncates): `nblend` with a small amount stalls up to 7
   short of its target, so feedback patterns can look different on the Atom Lite than on the S3 (FireComets' leftover
   glow was one; it now steps towards its colours itself). Others that `nblend` small amounts may differ the same way.
-- **P3 hypnoticWaves scales by `g_currentBrightness`** while FastLED also applies brightness, so it is squared: at
-  brightness 100 it peaks at about 15% output. If not intended, use 127.5 like hypnoticWings.
 - **P3 Music reactivity:** decide which patterns react (a per-pattern flag); use `energy`/`groove` to pick calmer or
   busier patterns; poll every second frame if polling costs too much.
 
 ## Firmware: misc features / ideas
-- new pattern ideas: 
-  - waterbug; like the ripples water effect, it would be cool if a single point ran across the disc, causing a slowly fading V wake, then bouncing off the side and going in another random direction 
-  - wavepool: instead of random ripples, have slow waves eminating from one point on the disc. change wave generator spot every 20 seconds or so.
+- **🔦 Wavepool, to judge at the lamp** (new, December 2026; the owner liked it on the Show lamp): even waves from one
+  point over the still palette, the source moving every 20-28 s with 4 s of crossing waves (average output 29).
 - **🔦 Atom Lite on the new flash layout** (`min_spiffs`, from 3.8.0): the other Atom Lite owner installs 3.8.0
   over USB from the web installer (his lamp is still on 2.x). Lamps on the old layout keep updating over the
   network until the app outgrows 1.25 MB; then the System tab says to install over USB once.
