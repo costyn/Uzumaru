@@ -451,6 +451,8 @@ void Waterbug(CRGB *ledBuffer)
 
     const float width = 8; // of each ring
     uint8_t drift = phase16(0.004f) >> 8;
+    uint16_t bugLed = 0;
+    int32_t bugD2 = INT32_MAX;
     for (uint16_t i = 0; i < NUM_LEDS; i++)
     {
         float level = 0;
@@ -473,13 +475,17 @@ void Waterbug(CRGB *ledBuffer)
         lift = scale8(lift, lift); // only where the rings pile up: the arms of the V
         uint8_t bright = 50 + scale8(lift, 205);
         CRGB color = ColorFromPalette(gCurrentPalette, stillWater(i, drift), scale8(bright, bright) / 2 + bright / 2);
-        // the bug: a bright, nearly white point
+        ledBuffer[i] = color;
         int16_t bx = (int16_t)ledX[i] - (int16_t)bugX, by = (int16_t)ledY[i] - (int16_t)bugY;
         int32_t d2 = (int32_t)bx * bx + (int32_t)by * by;
-        if (d2 < 196)
-            color += CRGB(200, 200, 180).nscale8(255 - d2 * 255 / 196);
-        ledBuffer[i] = color;
+        if (d2 < bugD2)
+        {
+            bugD2 = d2;
+            bugLed = i;
+        }
     }
+    // the bug: one nearly white LED, the one nearest to it
+    ledBuffer[bugLed] += CRGB(200, 200, 180);
 }
 
 // Wavepool_____________________________________

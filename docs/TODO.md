@@ -38,7 +38,7 @@ automatic; v3.1.0 was the first (9 December).
 
 ## Firmware: misc features / ideas
 - **🔦 Waterbug and Wavepool, to judge at the lamp** (new, December 2026). Waterbug: a bright point crosses the disc
-  in straight lines, its V wake built from small rings it drops (they pile up into the two arms), turning back in at
+  in straight lines (one white LED), its V wake built from small rings it drops (they pile up into the two arms), turning back in at
   the rim; sparse (average output 12). Wavepool: even waves from one point over the still palette, the source moving
   every 20-28 s with 4 s of crossing waves (29). Tunables at the top of each in `spiral.cpp`.
 - **🔦 Atom Lite on the new flash layout** (`min_spiffs`, from 3.8.0): the other Atom Lite owner installs 3.8.0
