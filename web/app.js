@@ -26,6 +26,12 @@ const LOG_SOCKET = /** @type {any} */ (window).LAMP_WS || `ws://${location.host}
       r="${(0.55 + i / 90).toFixed(2)}"/>`;
   }
   $('seeds').innerHTML = seeds;
+  // The same spiral as the tab's icon
+  const icon = document.createElement('link');
+  icon.rel = 'icon';
+  icon.href = 'data:image/svg+xml,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><g fill="#e6a761">${seeds}</g></svg>`);
+  document.head.appendChild(icon);
 })();
 
 // ---------------------------------------------------------------- tabs
@@ -117,6 +123,7 @@ async function refresh() {
   const d = s.dmx, n = s.network, l = s.lamp;
   $('host').textContent = n.hostname;
   setEdition(n.wifi);
+  if (n.hostname) document.title = n.hostname; // the tab says which lamp
 
   const universes = d.universes > 1 ? `universes ${d.universe}-${d.universe + d.universes - 1}` : `universe ${d.universe}`;
   const source = d.source ? esc(d.source) + (d.sourceName ? ` (${esc(d.sourceName)})` : '') : 'none yet';
@@ -182,7 +189,8 @@ function setEdition(wifi) {
   if (isWifi === wifi) return;
   isWifi = wifi;
   const name = wifi ? 'Uzumaru' : 'Uzumaru Show';
-  $('title').textContent = document.title = name;
+  $('title').textContent = name;
+  if (!lastStatus || !lastStatus.network.hostname) document.title = name;
   $('wifiSection').hidden = !wifi;
   $('ethHeading').hidden = wifi;
   $('factoryWifi').hidden = !wifi;

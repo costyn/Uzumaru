@@ -16,6 +16,7 @@
 #include "show_network.h"
 #include "show_settings.h"
 #include "globals.h"
+#include "version.h"
 
 #define AP_AFTER_MS 15000 // not on the saved network this long: open the setup access point
 #define RETRY_MS 20000    // meanwhile, try the saved network again this often
@@ -99,7 +100,13 @@ static void startMdns()
         return;
     s_mdnsStarted = MDNS.begin(s_hostname);
     if (s_mdnsStarted)
+    {
         MDNS.addService("http", "tcp", 80);
+        // "This is an Uzumaru", whatever its name: tools/fleet.py finds the lamps by this
+        MDNS.addService("uzumaru", "tcp", 80);
+        MDNS.addServiceTxt("uzumaru", "tcp", "version", g_firmwareVersion);
+        MDNS.addServiceTxt("uzumaru", "tcp", "board", BOARD_NAME);
+    }
     logPrintf("%s: network: mDNS %s.local %s\n", timeToString().c_str(), s_hostname,
               s_mdnsStarted ? "started" : "FAILED");
 }

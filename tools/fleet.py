@@ -3,7 +3,8 @@
 
     python3 tools/fleet.py [--port 8001] [extra-host ...]
 
-Finds the lamps by mDNS (uzumaru-*.local, with macOS's dns-sd or Linux's avahi-browse),
+Finds the lamps by mDNS (the _uzumaru._tcp service, and older firmware's uzumaru-*.local web
+pages; with macOS's dns-sd or Linux's avahi-browse),
 reads each one's /api/status every few seconds and shows them in one table: version
 (against the latest release on GitHub), board, network, DMX, uptime, with a link to each
 lamp's own page, and a meadow with a flower for each lamp. It never writes to a lamp. Lamps mDNS can't see (another subnet) can be
@@ -33,20 +34,29 @@ lamps = {}        # name -> {"ip", "status", "error", "seen"}
 latest = {"version": None}
 
 
-def discover_names(seconds=3):
-    """uzumaru-* names advertising a web page over mDNS."""
+def browse(service, seconds):
+    """Instance names advertising an mDNS service, e.g. "_http._tcp"."""
     if platform.system() == "Darwin" and shutil.which("dns-sd"):
         # dns-sd -B never exits by itself: read what it found in a few seconds
-        p = subprocess.Popen(["dns-sd", "-B", "_http._tcp", "local."], stdout=subprocess.PIPE, text=True)
+        p = subprocess.Popen(["dns-sd", "-B", service, "local."], stdout=subprocess.PIPE, text=True)
         time.sleep(seconds)
         p.terminate()
         out = p.communicate()[0]
-        return {line.split()[-1] for line in out.splitlines() if " Add " in line and "uzumaru" in line.split()[-1]}
+        return {line.split()[-1] for line in out.splitlines() if " Add " in line}
     if shutil.which("avahi-browse"):
-        out = subprocess.run(["avahi-browse", "-tp", "_http._tcp"], capture_output=True, text=True,
+        out = subprocess.run(["avahi-browse", "-tp", service], capture_output=True, text=True,
                              timeout=seconds + 5).stdout
-        return {f.split(";")[3] for f in out.splitlines() if f.count(";") >= 3 and "uzumaru" in f.split(";")[3]}
+        return {f.split(";")[3] for f in out.splitlines() if f.count(";") >= 3}
     return set()
+
+
+def discover_names(seconds=3):
+    """The lamps on the network: _uzumaru._tcp (any name; newer firmware), and older firmware's
+    uzumaru-* names advertising a web page."""
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        lamps_ = pool.submit(browse, "_uzumaru._tcp", seconds)
+        web = pool.submit(browse, "_http._tcp", seconds)
+        return lamps_.result() | {n for n in web.result() if "uzumaru" in n}
 
 
 def resolve(name):
@@ -70,6 +80,9 @@ def discover(extra):
         if not known:
             ip = resolve(name)
             with lock:
+                # A lamp already listed under another name (renamed, or given by address): not a new lamp
+                if ip and any(l.get("ip") == ip for n, l in lamps.items() if n != name):
+                    continue
                 lamps.setdefault(name, {"status": None, "error": None, "seen": None})["ip"] = ip
 
 
@@ -92,6 +105,10 @@ def poll():
                 if status:
                     lamp["status"] = status
                     lamp["seen"] = time.time()
+                    # List the lamp under the name it gives itself: it changes when renamed on its Network tab
+                    hostname = status.get("network", {}).get("hostname")
+                    if hostname and hostname != name:
+                        lamps[hostname] = lamps.pop(name)
 
 
 def fetch_latest():
@@ -123,6 +140,7 @@ def snapshot():
 PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Uzumaru meadow</title>
+<link rel="icon" href="data:,">
 <style>
 :root{--bg:#0b0c0f;--panel:#121419;--line:#2a2a2e;--text:#d8d6d1;--dim:#a39c91;--accent:#e6a761;--ok:#6fc28f;--bad:#df716d;--warn:#e0b357}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column}
@@ -164,6 +182,8 @@ function seeds(cx, cy, scale, n) {
   return out;
 }
 document.getElementById('logo').innerHTML = seeds(13, 13, 1.9, 40);
+document.querySelector('link[rel=icon]').href = 'data:image/svg+xml,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><g fill="#e6a761">${seeds(13, 13, 1.9, 40)}</g></svg>`);
 
 // The meadow: grass, and a flower for each lamp (wilted while it doesn't answer); click one to open its page.
 function rnd(seed) { let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 10000) / 10000; }

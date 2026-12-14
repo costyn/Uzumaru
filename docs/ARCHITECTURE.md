@@ -55,6 +55,16 @@ WATCHDOG...) and each setup stage; with USB serial it waits up to 2 s for a comp
 Pins and the LED power budget are in `src/boards/*.h`. espressif32 is pinned to 8.x (9.0's IDF 6 breaks FastLED
 3.9.15 on the S3).
 
+**Power.** The Atom S3 home lamps take power through a USB-C PD trigger module (PD 3.0, DIP switches set to 5 V),
+wired to the LED breakout board with heavy enough wire, so the LEDs can have the 5 V supply's full 3 A, the most USB-C
+gives at 5 V. `MAX_POWER_MILLIAMPS` is FastLED's estimate, not the real current: its LED model is generous and it
+counts the colours before colour correction, so the real draw is lower (about two-thirds of the budget at full white,
+measured December 2026 with an inline USB-C meter). Set the budget from measurements at the input, not from FastLED's
+numbers. Signs of asking too much: white turning yellow or pink (the 5 V sags and blue, then green, drop out first),
+flicker or random colours (the LEDs' supply too low for their data), resets with the reset reason BROWNOUT in the boot
+log (the Atom's 3.3 V regulator dropping out), or the charger cutting out (a power-on reset, or the lamp going dark
+for a moment).
+
 ## Show edition
 
 PoE, Ethernet, DMX over the network, no knob. Files: `src/show_*.cpp`, `web/`.

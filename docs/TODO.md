@@ -53,7 +53,11 @@ automatic; v3.1.0 was the first (9 December).
 - **P3 🔦 Crossfades under fader moves:** a desk moving the gobo or crossfade-time channel while a pattern crossfade
   is running (the code re-applies only changed channels so a running fade doesn't stall; not seen with a desk).
 - **P2 Combined mode:** profile 1 + pixels (+ a pixel-mix channel); decide how modes switch.
-- **P3 sACN universe discovery** (E1.31 section 8) so desks list the lamp, as Art-Net's ArtPoll does.
+- **P3 sACN: no way for desks to list the lamp.** E1.31 universe discovery (section 8) is sent by *sources* (the
+  universes they transmit, on universe 64214), so a receiver can't announce itself with it; receiver discovery in the
+  ANSI world is RDMnet (E1.33), far too heavy here. What the lamp could do: listen to universe discovery and show on
+  its DMX tab which universes the sources on the network send, to help pick its universe. Art-Net already lists the
+  lamp (ArtPollReply).
 
 
 ## Web page

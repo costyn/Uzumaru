@@ -9,6 +9,7 @@
 #include "show_network.h"
 #include "show_settings.h"
 #include "globals.h"
+#include "version.h"
 
 #define AP_AFTER_DOWN_MS 10000 // Ethernet down this long: start the setup access point
 #define LINK_MODE_SWITCH_S 5   // no link this long: try the other link mode
@@ -154,7 +155,13 @@ static void startMdns()
         return;
     s_mdnsStarted = MDNS.begin(s_hostname);
     if (s_mdnsStarted)
+    {
         MDNS.addService("http", "tcp", 80); // the web page and firmware update
+        // "This is an Uzumaru", whatever its name: tools/fleet.py finds the lamps by this
+        MDNS.addService("uzumaru", "tcp", 80);
+        MDNS.addServiceTxt("uzumaru", "tcp", "version", g_firmwareVersion);
+        MDNS.addServiceTxt("uzumaru", "tcp", "board", BOARD_NAME);
+    }
     logPrintf("%s: network: mDNS %s.local %s\n", timeToString().c_str(), s_hostname,
               s_mdnsStarted ? "started" : "FAILED");
 }
