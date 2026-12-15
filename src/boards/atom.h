@@ -10,6 +10,6 @@
 #define I2C_SDA_PIN 33
 #define I2C_SCL_PIN 23
 #define I2C_INT_PIN 19
-#define MAX_POWER_MILLIAMPS 800 // power budget for the LEDs
+#define MAX_POWER_MILLIAMPS 1500 // power budget for the LEDs
 
 #endif
