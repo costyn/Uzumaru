@@ -8,8 +8,8 @@
 #define FIRMWARE_EDITION "show" // release file names (uzumaru-show-<version>.bin); the update check
 #define HAS_ENCODER 0
 #define DATA_PIN 8 // LED data out: same pin as the home lamp, so the breakout board fits
-// PoE splitter: 5 V 2.4 A. The Atom and the W5500 take about 0.3 A.
-#define MAX_POWER_MILLIAMPS 2000 // power budget for the LEDs
+#include "show_power.h"
+#define MAX_POWER_MILLIAMPS SHOW_MAX_POWER_MILLIAMPS
 
 // W5500 module (powered from the 5 V; its own regulator makes 3.3 V).
 // PLACEHOLDERS until the owner picks the pins on the breakout board.

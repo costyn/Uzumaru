@@ -11,6 +11,7 @@
 #include "show_settings.h"
 #include "improv_protocol.h"
 #include "firmware_edition.h"
+#include "boards/show_power.h" // the GDTF is the Show fixture: its budget, not the home lamp's this is built as
 #include "orientation.h"
 uint16_t XY_fibon_PLANAR(byte x, byte y); // patterns/common.cpp
 uint16_t XY_CYLINDER(byte x, byte y);
@@ -904,7 +905,7 @@ static int printGdtf()
            "LampType=\"LED\" PowerConsumption=\"%d\" LuminousFlux=\"400\" ColorTemperature=\"6500\" BeamAngle=\"120\" "
            "FieldAngle=\"160\" BeamRadius=\"0.0925\" BeamType=\"Glow\" ColorRenderingIndex=\"80\"/>\n"
            ,
-           (int)(MAX_POWER_MILLIAMPS * 5 / 1000));
+           (int)(SHOW_MAX_POWER_MILLIAMPS * 5 / 1000));
     // Pixel mode: one light per LED at its place on the disc (geometry.h; 0-255 spans PIXEL_SPAN_M)
     for (int p = 0; p < PIXEL_COUNT; p++)
     {

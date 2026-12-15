@@ -34,7 +34,7 @@
     </Models>
     <Geometries>
       <Geometry Name="Body" Model="Body" Position="{1,0,0,0}{0,1,0,0}{0,0,1,0}{0,0,0,1}">
-        <Beam Name="Beam" Model="Face" Position="{1,0,0,0}{0,1,0,0}{0,0,1,-0.0275}{0,0,0,1}" LampType="LED" PowerConsumption="7" LuminousFlux="400" ColorTemperature="6500" BeamAngle="120" FieldAngle="160" BeamRadius="0.0925" BeamType="Glow" ColorRenderingIndex="80"/>
+        <Beam Name="Beam" Model="Face" Position="{1,0,0,0}{0,1,0,0}{0,0,1,-0.0275}{0,0,0,1}" LampType="LED" PowerConsumption="13" LuminousFlux="400" ColorTemperature="6500" BeamAngle="120" FieldAngle="160" BeamRadius="0.0925" BeamType="Glow" ColorRenderingIndex="80"/>
         <Beam Name="Pixel 1" Model="Pixel" Position="{1,0,0,0.0041}{0,1,0,-0.0009}{0,0,1,-0.0285}{0,0,0,1}" LampType="LED" PowerConsumption="0.2" LuminousFlux="2" BeamAngle="120" FieldAngle="120" BeamRadius="0.004" BeamType="Glow"/>
         <Beam Name="Pixel 2" Model="Pixel" Position="{1,0,0,-0.0047}{0,1,0,-0.0041}{0,0,1,-0.0285}{0,0,0,1}" LampType="LED" PowerConsumption="0.2" LuminousFlux="2" BeamAngle="120" FieldAngle="120" BeamRadius="0.004" BeamType="Glow"/>
         <Beam Name="Pixel 3" Model="Pixel" Position="{1,0,0,0.0016}{0,1,0,0.0072}{0,0,1,-0.0285}{0,0,0,1}" LampType="LED" PowerConsumption="0.2" LuminousFlux="2" BeamAngle="120" FieldAngle="120" BeamRadius="0.004" BeamType="Glow"/>
