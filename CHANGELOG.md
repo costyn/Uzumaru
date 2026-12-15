@@ -1,3 +1,19 @@
+## [3.9.0](https://github.com/costyn/Uzumaru/compare/v3.8.0...v3.9.0) (2026-12-15)
+
+### Features
+
+* lamp name in the browser tab, _uzumaru._tcp over mDNS; the meadow follows renamed lamps ([928a664](https://github.com/costyn/Uzumaru/commit/928a66407c71015d0287c76255c00673c9003f63))
+
+### Bug Fixes
+
+* power levels ([c4f8f59](https://github.com/costyn/Uzumaru/commit/c4f8f590cc56a0111557502ad7b4f835f1565729))
+* **show:** GDTF power from the Show's own budget; Show budget 2700 mA ([00bee9a](https://github.com/costyn/Uzumaru/commit/00bee9afcb93487f239458f4cdbc0bc981d44eeb))
+## Installing
+
+- **Show edition:** upload `uzumaru-show-3.9.0.bin` on the lamp's web page (System tab, Firmware update, or `http://<lamp>/update`).
+- **Home lamps** (no network updates): flash `uzumaru-atoms3-3.9.0-full.bin` (Atom S3 Lite) or `uzumaru-atomlite-3.9.0-full.bin` (Atom Lite) over USB at address 0, e.g. `esptool.py write_flash 0x0 uzumaru-atoms3-3.9.0-full.bin`, or build from source with PlatformIO.
+- `checksums.txt`: SHA-256 of every file.
+
 ## [3.8.0](https://github.com/costyn/Uzumaru/compare/v3.7.0...v3.8.0) (2026-12-13)
 
 ### Features
